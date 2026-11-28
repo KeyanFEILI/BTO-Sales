@@ -2,6 +2,8 @@
 
 Date: **2026-11-28**. Scope: local validation of version 0.1.0 before uploading it to the private [BTO-Sales repository](https://github.com/KeyanFEILI/BTO-Sales). This is not a public plugin-directory release or a team deployment record.
 
+Documentation patch **0.1.1** adds [BTO Sales Team Setup](../docs/BTO_Sales_Team_Setup.pdf) without changing the prospecting workflow. All three guide pages were rendered and visually inspected; PDF text extraction confirmed the setup prompt, installation/update commands, version and acceptance checklist are readable by an agent. The three package checks passed again for this patch. A colleague's authenticated Git installation remains a per-machine setup check.
+
 ## Package and lifecycle
 
 - The bundled skill-creator `quick_validate.py` accepted the final `prospect` skill. Its PyYAML requirement was installed only in a temporary validation directory, outside the plugin; the plugin has no runtime package dependency.

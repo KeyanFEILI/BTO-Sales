@@ -1,8 +1,14 @@
 # BTO Sales
 
-Version **0.1.0** is a separate, instruction-only Codex plugin containing `$prospect`. It qualifies companies first, stops for company approval, then finds up to 15 verified LinkedIn contacts per approved company. It uses the host's supported public research tools. There is no application, scraper, MCP server, runtime library, custom updater or connection to BTO HR.
+Version **0.1.1** adds the team setup guide to the separate, instruction-only Codex plugin containing `$prospect`. The prospecting workflow is unchanged from 0.1.0: it qualifies companies first, stops for company approval, then finds up to 15 verified LinkedIn contacts per approved company. It uses the host's supported public research tools. There is no application, scraper, MCP server, runtime library, custom updater or connection to BTO HR.
 
 Source repository: [KeyanFEILI/BTO-Sales](https://github.com/KeyanFEILI/BTO-Sales), a private Git marketplace for the team. Colleagues need repository access and supported Git authentication. This repository is separate from BTO HR; it is not a public plugin-directory listing. Installing the package does not grant access to financial databases or LinkedIn.
+
+## Team setup guide
+
+Download [BTO Sales Team Setup](docs/BTO_Sales_Team_Setup.pdf), attach it to a local Codex chat, and send the setup message on page 1. The three-page guide includes the agent installation checklist, a first-use check, update instructions and an acceptance report. It follows the BTO HR guide's structure and visual style, adapted to BTO Sales.
+
+To rebuild the PDF during maintenance, run `python docs/build_team_setup.py` with ReportLab available, then render and inspect all three pages. ReportLab is needed only to rebuild the guide; colleagues do not need Python to use the plugin.
 
 ## Install a local copy
 
@@ -16,7 +22,7 @@ codex plugin add bto-sales@bto-sales-marketplace
 codex plugin list --marketplace bto-sales-marketplace --json
 ```
 
-Inspect an existing `bto-sales-marketplace` registration before adding it; reuse it if it already points to the intended source. Verify that `bto-sales@bto-sales-marketplace` is installed, enabled and reports version `0.1.0`. Start a new chat and select **BTO Sales / Prospect**, or request `$prospect`. Keep BTO HR installed separately. [OpenAI's plugin guide](https://learn.chatgpt.com/docs/plugins) explains supported surfaces and the new-chat requirement.
+Inspect an existing `bto-sales-marketplace` registration before adding it; reuse it if it already points to the intended source. Verify that `bto-sales@bto-sales-marketplace` is installed, enabled and reports the version in the current `plugin.json` (`0.1.1` for this guide release). Start a new chat and select **BTO Sales / Prospect**, or request `$prospect`. Keep BTO HR installed separately. [OpenAI's plugin guide](https://learn.chatgpt.com/docs/plugins) explains supported surfaces and the new-chat requirement.
 
 The startup questionnaire keeps optional inputs visible. Defaults are Luxembourg/Germany/Austria/Switzerland, either headquarters or local-office presence, annual revenue at least €100m with no upper limit, and any employee count. A location override replaces the default geography. Company names restrict assessment to those companies; they do not approve contact research.
 
