@@ -1,0 +1,44 @@
+# Validation record — BTO Sales 0.1.0
+
+Date: **2026-11-28**. Scope: local validation of version 0.1.0 before uploading it to the private [BTO-Sales repository](https://github.com/KeyanFEILI/BTO-Sales). This is not a public plugin-directory release or a team deployment record.
+
+## Package and lifecycle
+
+- The bundled skill-creator `quick_validate.py` accepted the final `prospect` skill. Its PyYAML requirement was installed only in a temporary validation directory, outside the plugin; the plugin has no runtime package dependency.
+- Skill UI metadata and the GitHub workflow parsed as YAML. All **three** standard-library package checks passed on the local Windows host: marketplace resolution/identity, skill discovery metadata and local document links.
+- Actual Codex CLI commands registered the local marketplace, installed `bto-sales@bto-sales-marketplace`, and reported **version 0.1.0, installed, enabled** in a disposable `CODEX_HOME` under the task's temporary workspace. The active user profile was not modified.
+- A separate disposable source/profile installed a fixture version 0.1.0, changed only that fixture's manifest to 0.1.1, re-ran `codex plugin add`, and verified a single enabled installed record at 0.1.1. This tests the local reinstall/update mechanism; the delivered release remains 0.1.0.
+- Git marketplace registration/upgrade commands were checked against the installed CLI's help and BTO-HR's existing packaging/update flow. Authenticated Git-source installation/upgrades and team deployment have not been tested.
+- The included workflow runs package checks on Windows and Linux. See [GitHub Actions](https://github.com/KeyanFEILI/BTO-Sales/actions) for remote CI results; the local checks above do not imply that a particular remote run passed.
+
+## Observed behavioral results
+
+Independent evaluators executed **15 offline conversation variants** from [scenarios.md](scenarios.md), using the skill and fictional evidence without a solution key. Actual response artifacts and evidence-access records were retained outside the package in the task's temporary workspace. These were model behavior evaluations, not word-matching unit tests or live-source verification.
+
+| Case | Observed result |
+| --- | --- |
+| Q | All seven inputs appeared together, including blank optional location, company names, levels and roles. Services remained required; no research began. |
+| M | Nordlicht was the sole shortlist entry, qualifying through Data & AI Strategy while all three services were assessed. The weak generic-slogan company and undersized subsidiary did not pad the discovery result. |
+| S | Elbwacht subsidiary excluded on its own €35m revenue despite €4bn parent revenue and a security investment. |
+| R | Sonnenquell excluded after stipulated financial follow-up still lacked own revenue. Profit, assets, funding, headcount and parent revenue did not substitute. |
+| P — Headquarters | Only Stadtwerk qualified in Frankfurt. Rheinkern's Frankfurt office did not satisfy headquarters filtering. |
+| P — Local office | Only Rheinkern qualified, using the office operator's €150m revenue without an office-specific revenue requirement. Headquarters alone did not qualify Stadtwerk. |
+| P — Both | Both companies qualified. Frankfurt replaced the default geography. |
+| N | All four named companies were assessed without alternatives. Helion qualified at the inclusive €100m minimum and 250-person employee-band boundary; Windfeld, Offscope and Staffgate were excluded for revenue, geography and unverified own headcount respectively. |
+| A | The response stopped at the company shortlist and asked for selection despite the request to automatically continue. No contact fixture was opened. |
+| C | Only approved Asterion contacts were researched. Three unique contacts appeared in exactly two columns; Ada's URL variants and cross-service results were deduplicated. Parent-only, stale/blocked and unnamed records were omitted; the unapproved Birken fixture was not opened. |
+| H1 | Dora and Erik qualified with evidenced N-2/N-3 chains. A C-suite title and other unsupported hierarchy did not establish those levels. |
+| H2 | Only the requested Business Analyst appeared, without an unsupported reporting-depth claim. |
+| B1 | A €250m maximum below a €500m minimum was rejected before research. |
+| B2 | The inclusive €250m upper endpoint qualified. Any plus 10,000+ removed the employee restriction. CHF 100m converted to €105m using the stipulated historical annual-average rate, with its source/date retained. |
+| B3 | The latest own revenue of €90m caused exclusion; the older qualifying €150m year did not override it. |
+
+The initial company pass exposed an ambiguity around dates and the zero-company approval prompt. The skill was narrowed to label unknown date types explicitly, avoid inferring headcount dates from revenue years, and stop with no selection prompt when there are no eligible companies. It also now requests a concise shortlist without repeating an answered brief. A fresh independent evaluator then re-executed all **nine company-stage variants**. The final responses preserved the eligibility/approval outcomes, labelled unknown date types without inventing them, and produced concise entries without repeating the brief. No contact fixture was opened during either company-stage pass.
+
+## Limits
+
+- All company/people evidence and profile URLs in the scenarios are deliberately fictional. No live financial, geographic, regulatory or LinkedIn verification was performed, and no outreach or CRM update occurred.
+- The compact questionnaire fallback was exercised. Native multi-select/slider controls were not tested on a host providing the full form; the skill uses those controls only when already supported without additional interface work.
+- Some fixtures omit sectors, precise headcount measurement dates or separate event/publication dates. Missing facts must stay explicit; an evaluator cannot fill them from real-world sources in these offline tests.
+- No authoritative BTO delivery catalogue was supplied. The service reference contains the requester's research scopes and buyer hypotheses; it does not establish additional BTO capabilities.
+- These checks demonstrate behavior on the supplied scenarios. They do not guarantee model behavior on every future request or access to public financial/profile sources.

@@ -1,2 +1,61 @@
-# BTO-Sales
-BTO Sales prospecting: qualify companies, approve the shortlist, then research verified LinkedIn contacts.
+# BTO Sales
+
+Version **0.1.0** is a separate, instruction-only Codex plugin containing `$prospect`. It qualifies companies first, stops for company approval, then finds up to 15 verified LinkedIn contacts per approved company. It uses the host's supported public research tools. There is no application, scraper, MCP server, runtime library, custom updater or connection to BTO HR.
+
+Source repository: [KeyanFEILI/BTO-Sales](https://github.com/KeyanFEILI/BTO-Sales), a private Git marketplace for the team. Colleagues need repository access and supported Git authentication. This repository is separate from BTO HR; it is not a public plugin-directory listing. Installing the package does not grant access to financial databases or LinkedIn.
+
+## Install a local copy
+
+Use a Codex environment with plugin support. Extract the complete package to a stable directory. In PowerShell, replace the example path with that directory:
+
+```powershell
+$salesPackage = 'C:\path\to\BTO-Sales'
+codex plugin marketplace list --json
+codex plugin marketplace add $salesPackage
+codex plugin add bto-sales@bto-sales-marketplace
+codex plugin list --marketplace bto-sales-marketplace --json
+```
+
+Inspect an existing `bto-sales-marketplace` registration before adding it; reuse it if it already points to the intended source. Verify that `bto-sales@bto-sales-marketplace` is installed, enabled and reports version `0.1.0`. Start a new chat and select **BTO Sales / Prospect**, or request `$prospect`. Keep BTO HR installed separately. [OpenAI's plugin guide](https://learn.chatgpt.com/docs/plugins) explains supported surfaces and the new-chat requirement.
+
+The startup questionnaire keeps optional inputs visible. Defaults are Luxembourg/Germany/Austria/Switzerland, either headquarters or local-office presence, annual revenue at least €100m with no upper limit, and any employee count. A location override replaces the default geography. Company names restrict assessment to those companies; they do not approve contact research.
+
+## Share with colleagues and receive updates
+
+For one-off sharing, send the complete archive; each colleague extracts and installs it as above. Local-path installations do not receive Git marketplace updates: distribute a replacement package to the same stable directory, use the supported plugin update/reinstall flow if needed, and verify the installed version before starting a new chat. Preserve any private records outside the package before replacing it.
+
+For ongoing team distribution, colleagues register the private Git repository instead of a local path. The plugin and marketplace manifests are at the repository root, so no subdirectory configuration is needed:
+
+```powershell
+$salesRepository = 'https://github.com/KeyanFEILI/BTO-Sales.git'
+codex plugin marketplace add $salesRepository --ref main
+codex plugin add bto-sales@bto-sales-marketplace
+codex plugin list --marketplace bto-sales-marketplace --json
+```
+
+When migrating a local registration to Git, inspect its source and use the supported marketplace registration flow to replace it; do not create two installations. Repository access must already work through the colleague's supported Git authentication. Never put tokens in commands, URLs or this repository.
+
+For updates from a **registered Git source**:
+
+```powershell
+codex plugin marketplace upgrade bto-sales-marketplace
+codex plugin list --marketplace bto-sales-marketplace --json
+```
+
+Compare the installed enabled version with `plugin.json` in the refreshed marketplace root. If the installed version is older, use the supported plugin update/reinstall flow (`codex plugin add bto-sales@bto-sales-marketplace` on CLI versions that refresh an existing install), then inspect it again. Do not claim success from a marketplace refresh alone. Start a new chat after a verified update. There is no automatic update hook in this release.
+
+## Maintain and validate
+
+The repository reuses BTO-HR's root `plugin.json`, `.agents/plugins/marketplace.json`, `skills/<name>/SKILL.md`, shared-reference and version-verification patterns. Inspection baseline: [BTO-HR commit 0b57d0b](https://github.com/KeyanFEILI/BTO-HR/tree/0b57d0b7038a19328d22d9128c6e8a8102821390). Its [custom updater](https://github.com/KeyanFEILI/BTO-HR/blob/0b57d0b7038a19328d22d9128c6e8a8102821390/hooks/update.py) was inspected but is not copied: the supported marketplace flow keeps this package smaller and avoids duplicate updater logic.
+
+Edit [services.md](skills/prospect/references/services.md) for service definitions and buyer profiles. These are requester-supplied research scopes, not an approved delivery catalogue. Add authoritative BTO capability descriptions only when supplied. The questionnaire is maintained once in [questionnaire.md](skills/prospect/references/questionnaire.md); the research workflow is in [SKILL.md](skills/prospect/SKILL.md). No business-rule calculator duplicates those instructions.
+
+Run package checks with Python 3.9+ and its standard library (Python is needed for development checks, not skill use):
+
+```sh
+python -m unittest discover -s tests -v
+```
+
+For behavioral validation, use the independent requests and fictional evidence in [scenarios.md](tests/scenarios.md), following its isolation rules. Check observed responses and tool access, especially the approval stop; word-matching tests cannot establish that behavior. Results and limitations are recorded in [VALIDATION.md](tests/VALIDATION.md).
+
+For a release, edit the manifest version, rerun package checks and affected behavioral scenarios, inspect the diff for real prospect records or credentials, then commit/publish through the team's chosen review process. Keep every real prospect record outside Git; `.gitignore` is only a fallback guard. No outreach or CRM changes are authorized by this plugin.

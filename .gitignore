@@ -1,0 +1,19 @@
+# Keep all real prospect records outside the checkout. These are fallback guards.
+/work/
+/outputs/
+/private/
+/prospects/
+/contacts/
+*.local.*
+.env
+.env.*
+!.env.example
+credentials*
+secrets*
+*.pem
+*.key
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+Thumbs.db

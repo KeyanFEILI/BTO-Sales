@@ -1,0 +1,4 @@
+interface:
+  display_name: "Prospect"
+  short_description: "Qualify companies, approve, then find LinkedIn contacts"
+  default_prompt: "Use $prospect to shortlist eligible companies for BTO services and wait for my company approval before researching contacts."
