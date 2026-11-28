@@ -4,7 +4,7 @@ Date: **2026-11-28**. Scope: local validation of version 0.1.0 before uploading 
 
 Documentation patch **0.1.1** adds [BTO Sales Team Setup](../docs/BTO_Sales_Team_Setup.pdf) without changing the prospecting workflow. All three guide pages were rendered and visually inspected; PDF text extraction confirmed the setup prompt, installation/update commands, version and acceptance checklist are readable by an agent. The three package checks passed again for this patch. A colleague's authenticated Git installation remains a per-machine setup check.
 
-## Clickable-form release 0.2.0
+## Clickable-form release 0.2.1
 
 The user approved the interactive preview in chat. The same layout is now bundled as the default form, with private JSON prefills, a documented host follow-up bridge and native clickable questions as the fallback on hosts without inline rendering. The company eligibility and contact-approval rules are retained.
 
@@ -12,7 +12,7 @@ All **seven Python checks** passed, including the JavaScript contract suite (thr
 
 A fresh independent evaluator executed two new-start conversations on a stipulated inline-capable host: a request without answers and a partial request with Data & AI Strategy, Berlin and Business Analysts only. Both returned the form and waited; the partial request produced exact private prefills, including empty contact levels. These were next-response checks and did not trigger company/contact research or a real host follow-up. The browser automation preview could not reach the local test server, so no additional browser interaction or complete host submission is claimed by this validation run.
 
-The 0.2.0 team guide was rebuilt, text-checked as three pages and visually inspected. The installed enabled version and remote CI status are verified separately during release. Use a new chat after updating to test the installed skill's form renderer in that host.
+The team guide was rebuilt, text-checked as three pages and visually inspected. Installed-file comparison of the first 0.2.0 checkout exposed Git line-ending conversion of the PDF; 0.2.1 marks PDF files binary and pins HTML/JavaScript line endings. The installed enabled version, all packaged file contents and remote CI status are verified separately during release. Use a new chat after updating to test the installed skill's form renderer in that host.
 
 ## Package and lifecycle
 
