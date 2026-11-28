@@ -9,9 +9,9 @@ Find financially eligible companies with credible demand for selected BTO servic
 
 ## Start and retain the brief
 
-Read [questionnaire.md](references/questionnaire.md) and present the unanswered inputs together. Preserve answers already in the request; show them as filled values without asking again. Keep blank optional fields visible. Wait for the questionnaire response before research; after that apply documented defaults to unanswered defaultable fields. At least one service is required. Correct invalid revenue bounds before researching.
+Read [questionnaire.md](references/questionnaire.md). When inputs are needed, show the bundled **clickable form inside the chat** and end the response, waiting for submission. Preserve already-known answers as prefills; keep blank optional fields visible. A submitted `bto_prospecting_brief` is the completed questionnaire: validate it and proceed without showing the form again. If the initial request already supplies a complete valid brief, proceed directly. At least one service is required; correct invalid revenue bounds before researching.
 
-Use native controls only when the available tool can represent the full questionnaire together, including multiple selections and optional text. Otherwise use its compact chat form. Do not build an application, custom slider or tool dependency for this.
+The HTML asset provides multi-select checkboxes, radio choices, revenue dropdowns and optional text fields. Use the rendering and prefill instructions in the questionnaire reference; do not replace the working asset with a prose questionnaire. On a host without inline rendering, use available native clickable question controls. A text fallback is a last resort only when neither interactive route exists, with that limitation stated. No separate application or hosted site is needed.
 
 Read [services.md](references/services.md) for the selected services' research criteria and buyer profiles. This is the single editable service reference. It contains research scopes and buyer hypotheses, not an approved delivery catalogue. Do not invent BTO capabilities, certifications, partnerships, deliverables or promises.
 

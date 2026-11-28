@@ -4,6 +4,16 @@ Date: **2026-11-28**. Scope: local validation of version 0.1.0 before uploading 
 
 Documentation patch **0.1.1** adds [BTO Sales Team Setup](../docs/BTO_Sales_Team_Setup.pdf) without changing the prospecting workflow. All three guide pages were rendered and visually inspected; PDF text extraction confirmed the setup prompt, installation/update commands, version and acceptance checklist are readable by an agent. The three package checks passed again for this patch. A colleague's authenticated Git installation remains a per-machine setup check.
 
+## Clickable-form release 0.2.0
+
+The user approved the interactive preview in chat. The same layout is now bundled as the default form, with private JSON prefills, a documented host follow-up bridge and native clickable questions as the fallback on hosts without inline rendering. The company eligibility and contact-approval rules are retained.
+
+All **seven Python checks** passed, including the JavaScript contract suite (three Node tests) invoked from Python. The new checks exercise missing-service rejection, inclusive equal revenue bounds, reversed-bound rejection, multiple services, employee-band union/Any semantics, role-only and optional text preservation in the submitted payload, and safe private prefills. A supplied `</script>` string round-trips as data without becoming executable markup, generated instances are rejected inside the plugin, and the packaged empty asset remains unchanged.
+
+A fresh independent evaluator executed two new-start conversations on a stipulated inline-capable host: a request without answers and a partial request with Data & AI Strategy, Berlin and Business Analysts only. Both returned the form and waited; the partial request produced exact private prefills, including empty contact levels. These were next-response checks and did not trigger company/contact research or a real host follow-up. The browser automation preview could not reach the local test server, so no additional browser interaction or complete host submission is claimed by this validation run.
+
+The 0.2.0 team guide was rebuilt, text-checked as three pages and visually inspected. The installed enabled version and remote CI status are verified separately during release. Use a new chat after updating to test the installed skill's form renderer in that host.
+
 ## Package and lifecycle
 
 - The bundled skill-creator `quick_validate.py` accepted the final `prospect` skill. Its PyYAML requirement was installed only in a temporary validation directory, outside the plugin; the plugin has no runtime package dependency.

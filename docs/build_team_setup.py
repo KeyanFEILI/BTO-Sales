@@ -78,7 +78,8 @@ def build():
           'The technical skill name is <b>bto-sales:prospect</b>. A new chat is needed to load '
           'newly installed or updated instructions.'),
         p('What happens next', 'h'),
-        p('Choose services and company filters in one questionnaire. Prospect checks company '
+        p('Choose services and company filters in the clickable form: checkboxes, choices, '
+          'revenue dropdowns and optional text. Click <b>Find eligible companies</b> to submit. Prospect checks company '
           'eligibility and shows a shortlist for your approval. Only after you choose companies '
           'does it research current LinkedIn contacts. It sends no outreach and makes no CRM changes.'),
         p('Need help?', 'h'),
@@ -88,8 +89,9 @@ def build():
         p('Agent installation checklist', 'title'),
         p('For the local Codex agent when the user requests setup. Complete page 3 as well.', 'sub'),
         p('1. Inspect the environment and Git access', 'h'),
-        p('Use an existing Git installation and plugin-capable Codex CLI. Python is not required '
-          'to use this plugin. Inspect the installed CLI help if syntax differs. Guide supported '
+        p('Use an existing Git installation and plugin-capable Codex CLI. The form runs in the '
+          'chat; the optional private-prefill helper uses Python 3.9+ or equivalent file tools. '
+          'Inspect the installed CLI help if syntax differs. Guide supported '
           'installation or user-controlled sign-in for missing tools. Verify Git access '
           'non-interactively; browser access alone is insufficient. Never request, print or store credentials.'),
         command(f'git ls-remote {SOURCE}.git refs/heads/main'),
@@ -112,8 +114,8 @@ def build():
           f'<b>{PLUGIN}</b> entry, enabled and matching that manifest version. '
           'If an existing install remains older, use the supported update/reinstall flow and verify again. '
           'A marketplace refresh alone is not proof of a plugin update.'),
-        p('Check that the installed package contains <b>skills/prospect/SKILL.md</b> and both '
-          '<b>references/questionnaire.md</b> and <b>references/services.md</b> inside that skill. '
+        p('Check that the installed package contains <b>skills/prospect/SKILL.md</b>, '
+          '<b>assets/questionnaire.html</b>, and the questionnaire/service references inside that skill. '
           'Avoid installing a second standalone Prospect skill. Preserve any older copy until '
           'the plugin is verified; resolve duplicates without discarding private records.'),
         p('5. Research tools and scope', 'h'),
@@ -126,12 +128,13 @@ def build():
         p('Verify the new-chat experience, then keep the registered Git installation current.', 'sub'),
         p('1. Run a minimal first-use check', 'h'),
         p('After installation, ask the user to start a new chat and send:'),
-        p('Use $prospect. Show the starting questionnaire for BTO prospecting and wait for my '
-          'answers. Do not begin company or contact research yet.', 'box'),
-        p('Confirm that all seven inputs appear together, including optional location override, '
-          'company names and specific roles. Use native controls when the full form is supported; '
-          'otherwise one compact chat questionnaire is expected. A service choice is required. '
-          'Stop this installation check at the questionnaire.'),
+        p('Use $prospect. Show the clickable BTO prospecting form and wait for my submission. '
+          'Do not begin company or contact research yet.', 'box'),
+        p('Confirm that all seven inputs appear together as clickable controls, including optional '
+          'location override, company names and specific roles. Check that multiple services can '
+          'be selected and invalid revenue bounds are rejected. Stop before submitting this setup '
+          'check. If inline forms are unsupported, verify the native clickable question fallback '
+          'and report that host limitation; a prose-only form does not pass the clickable check.'),
         p('2. Use the two-stage workflow', 'h'),
         p('After the user answers, qualify the specific company or office operator using its own '
           'verified revenue and any selected employee filter. Research every selected service, '
