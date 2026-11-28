@@ -1,6 +1,6 @@
 # BTO Sales
 
-Version **0.2.1** makes the approved clickable questionnaire the default for `$prospect`: multi-select checkboxes, presence choices, revenue dropdowns and optional text fields, all inside the chat. **Find eligible companies** submits the selected brief for company research. The company-approval stop still precedes all contact research. The package includes the form, a small private-prefill helper and the updated team guide; no separate application, hosted site, scraper, MCP server or custom updater is required. PDF guides are marked binary so Git preserves their bytes during installation.
+Version **0.2.2** fixes the installed form's rendering path: every run creates a copy in the current chat's writable visualization/work area, including runs without prefills. It never renders directly from the plugin cache. The helper returns correctly serialized renderer JSON, and a reported rendering failure switches immediately to native clickable questions. The approved checkbox/dropdown form and company-approval stop remain in place. No separate application, hosted site, scraper, MCP server or API key is required.
 
 Source repository: [KeyanFEILI/BTO-Sales](https://github.com/KeyanFEILI/BTO-Sales), a private Git marketplace for the team. Colleagues need repository access and supported Git authentication. This repository is separate from BTO HR; it is not a public plugin-directory listing. Installing the package does not grant access to financial databases or LinkedIn.
 
@@ -8,7 +8,7 @@ Source repository: [KeyanFEILI/BTO-Sales](https://github.com/KeyanFEILI/BTO-Sale
 
 Download [BTO Sales Team Setup](docs/BTO_Sales_Team_Setup.pdf), attach it to a local Codex chat, and send the setup message on page 1. The three-page guide includes the agent installation checklist, a first-use check, update instructions and an acceptance report. It follows the BTO HR guide's structure and visual style, adapted to BTO Sales.
 
-To rebuild the PDF during maintenance, run `python docs/build_team_setup.py` with ReportLab available, then render and inspect all three pages. ReportLab is needed only to rebuild the guide. The form has no external library dependencies; optional prefilling uses standard-library Python 3.9+ or equivalent file tools.
+To rebuild the PDF during maintenance, run `python docs/build_team_setup.py` with ReportLab available, then render and inspect all three pages. ReportLab is needed only to rebuild the guide. The form has no external library dependencies; creating its chat-owned instance uses standard-library Python 3.9+ or equivalent file tools.
 
 ## Install a local copy
 
@@ -22,7 +22,7 @@ codex plugin add bto-sales@bto-sales-marketplace
 codex plugin list --marketplace bto-sales-marketplace --json
 ```
 
-Inspect an existing `bto-sales-marketplace` registration before adding it; reuse it if it already points to the intended source. Verify that `bto-sales@bto-sales-marketplace` is installed, enabled and reports the version in the current `plugin.json` (`0.2.1` for this release). Start a new chat and select **BTO Sales / Prospect**, or request `$prospect`. Keep BTO HR installed separately. [OpenAI's plugin guide](https://learn.chatgpt.com/docs/plugins) explains supported surfaces and the new-chat requirement.
+Inspect an existing `bto-sales-marketplace` registration before adding it; reuse it if it already points to the intended source. Verify that `bto-sales@bto-sales-marketplace` is installed, enabled and reports the version in the current `plugin.json` (`0.2.2` for this release). Start a new chat and select **BTO Sales / Prospect**, or request `$prospect`. Keep BTO HR installed separately. [OpenAI's plugin guide](https://learn.chatgpt.com/docs/plugins) explains supported surfaces and the new-chat requirement.
 
 The startup form keeps optional inputs visible and prefills answers already supplied. Defaults are Luxembourg/Germany/Austria/Switzerland, either headquarters or local-office presence, annual revenue at least €100m with no upper limit, and any employee count. A location override replaces the default geography. Company names restrict assessment to those companies; they do not approve contact research. The combined form requires the host's inline visualization support; native clickable questions are the fallback on other supported hosts. Text-only collection is reserved for hosts with neither interactive capability, with that limitation stated.
 

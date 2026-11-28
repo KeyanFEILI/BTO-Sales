@@ -1,8 +1,18 @@
-# Validation record — BTO Sales 0.1.0
+# BTO Sales validation history
 
 Date: **2026-11-28**. Scope: local validation of version 0.1.0 before uploading it to the private [BTO-Sales repository](https://github.com/KeyanFEILI/BTO-Sales). This is not a public plugin-directory release or a team deployment record.
 
 Documentation patch **0.1.1** adds [BTO Sales Team Setup](../docs/BTO_Sales_Team_Setup.pdf) without changing the prospecting workflow. All three guide pages were rendered and visually inspected; PDF text extraction confirmed the setup prompt, installation/update commands, version and acceptance checklist are readable by an agent. The three package checks passed again for this patch. A colleague's authenticated Git installation remains a per-machine setup check.
+
+## Render-path fix 0.2.2 — 29 November 2026
+
+The user's failed 0.2.1 run was inspected: its final visualization reference pointed directly to the installed plugin-cache asset. The earlier successful preview used a writable chat-owned file. The fix requires a new chat-owned copy for every invocation, including an empty brief, and the helper now prints serialized renderer JSON with a forward-slash absolute path. A reported rendering failure switches immediately to native clickable questions, retaining known answers and the company-approval stop.
+
+All **eight Python checks** passed, including the three Node contract tests. The added regression executes the actual helper from a simulated installed-cache layout, creates an empty form in a separate chat directory, parses the returned JSON, confirms the target is readable and outside the cache, and verifies the packaged source remains unchanged.
+
+An independent evaluator executed a fresh request and a reported rendering failure with AI Act/Luxembourg already known. The fresh request generated a chat-owned file and used the helper's exact JSON. Recovery produced native question-tool arguments for unanswered fields without another visualization reference or any research. The evaluator used a supplied native-tool schema and did not exercise the real host UI. The generic rendering error does not expose its underlying host diagnostics; actual display and submission remain a host-level check, not something these tests claim to prove.
+
+The updated setup guide was rebuilt and visually inspected as three pages. Repository contents, installed files and CI status are verified during release; use a new chat to load the repaired skill instructions.
 
 ## Clickable-form release 0.2.1
 

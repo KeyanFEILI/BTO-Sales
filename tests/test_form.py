@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -15,6 +16,27 @@ SPEC.loader.exec_module(PREPARE)
 
 
 class FormTests(unittest.TestCase):
+    def test_fresh_form_from_installed_cache_is_copied_to_chat_path(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            cached_skill = root / 'plugin-cache/bto-sales/version/skills/prospect'
+            (cached_skill / 'assets').mkdir(parents=True)
+            (cached_skill / 'scripts').mkdir()
+            shutil.copyfile(PREPARE.ASSET, cached_skill / 'assets/questionnaire.html')
+            cached_helper = cached_skill / 'scripts/prepare_form.py'
+            shutil.copyfile(Path(PREPARE.__file__), cached_helper)
+            output = root / 'chat-visualizations/prospect-form.html'
+            result = subprocess.run([sys.executable, str(cached_helper), '--output', str(output)],
+                                    text=True, capture_output=True, encoding='utf-8', timeout=30)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            reference = json.loads(result.stdout)
+            self.assertEqual(reference, {'path': output.resolve().as_posix()})
+            self.assertNotIn('\\', reference['path'])
+            self.assertTrue(Path(reference['path']).is_file())
+            self.assertFalse(Path(reference['path']).is_relative_to(cached_skill))
+            self.assertIn('bto_prospecting_brief', output.read_text(encoding='utf-8'))
+            self.assertEqual((cached_skill / 'assets/questionnaire.html').read_bytes(), PREPARE.ASSET.read_bytes())
+
     def test_partial_answers_are_private_data_and_do_not_modify_asset(self):
         original = PREPARE.ASSET.read_bytes()
         answers = {'services': ['AI Act', 'Data & AI Strategy'], 'geographyOverride': 'Berlin',

@@ -1,4 +1,4 @@
-"""Copy the bundled form with private, inert JSON prefills. Standard library only."""
+"""Create a chat-owned form instance and print its renderer JSON. Standard library only."""
 import argparse
 import json
 from pathlib import Path
@@ -33,7 +33,8 @@ def main():
     parser.add_argument('--output', type=Path, required=True, help='Private output path outside the plugin')
     args = parser.parse_args()
     answers = json.loads(args.answers.read_text(encoding='utf-8')) if args.answers else None
-    print(prepare(args.output, answers))
+    output = prepare(args.output, answers)
+    print(json.dumps({'path': output.as_posix()}, ensure_ascii=True))
 
 
 if __name__ == '__main__':

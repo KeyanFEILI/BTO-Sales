@@ -10,7 +10,7 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, PageBreak
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = json.loads((ROOT / 'plugin.json').read_text(encoding='utf-8'))['version']
-DATE = '28 November 2026'
+DATE = '29 November 2026'
 SOURCE = 'https://github.com/KeyanFEILI/BTO-Sales'
 MARKET = 'bto-sales-marketplace'
 PLUGIN = 'bto-sales@' + MARKET
@@ -90,7 +90,7 @@ def build():
         p('For the local Codex agent when the user requests setup. Complete page 3 as well.', 'sub'),
         p('1. Inspect the environment and Git access', 'h'),
         p('Use an existing Git installation and plugin-capable Codex CLI. The form runs in the '
-          'chat; the optional private-prefill helper uses Python 3.9+ or equivalent file tools. '
+          'chat; its file-copy/prefill helper uses Python 3.9+ or equivalent file tools. '
           'Inspect the installed CLI help if syntax differs. Guide supported '
           'installation or user-controlled sign-in for missing tools. Verify Git access '
           'non-interactively; browser access alone is insufficient. Never request, print or store credentials.'),
@@ -130,11 +130,11 @@ def build():
         p('After installation, ask the user to start a new chat and send:'),
         p('Use $prospect. Show the clickable BTO prospecting form and wait for my submission. '
           'Do not begin company or contact research yet.', 'box'),
-        p('Confirm that all seven inputs appear together as clickable controls, including optional '
-          'location override, company names and specific roles. Check that multiple services can '
-          'be selected and invalid revenue bounds are rejected. Stop before submitting this setup '
-          'check. If inline forms are unsupported, verify the native clickable question fallback '
-          'and report that host limitation; a prose-only form does not pass the clickable check.'),
+        p('Always create the form in this chat\'s writable visualization/work directory, even '
+          'without prefills. Never render the plugin-cache source. Confirm all seven fields, '
+          'optional text, multiple service selection and revenue-bound validation. Stop before '
+          'submitting. If Visualization unavailable appears, switch immediately to native '
+          'clickable questions and retain known answers; prose alone does not pass this check.'),
         p('2. Use the two-stage workflow', 'h'),
         p('After the user answers, qualify the specific company or office operator using its own '
           'verified revenue and any selected employee filter. Research every selected service, '
@@ -154,11 +154,9 @@ def build():
           'flow; this release has no automatic startup updater. Keep prospect records and '
           'credentials outside Git and outside replaceable plugin caches.'),
         p('Acceptance report', 'h'),
-        p('Report the registered source/ref, actual installed enabled version and manifest match, '
-          'packaged Prospect files, public research-tool availability, and new-chat questionnaire '
-          'check. Mark each item verified, pending or blocked. If a new chat has not been tested, '
-          'mark that check pending. Do not claim full setup when a required check remains blocked. '
-          'Live company/contact verification is outside this installation check.'),
+        p('Report source/ref, enabled version/manifest match, packaged files, research-tool access '
+          'and the new-chat form check. Mark each verified, pending or blocked. An untested new '
+          'chat stays pending. This installation check does not include live prospecting.'),
         p('References and recovery', 'h'),
         p(f'<link href="{SOURCE}" color="#00665F">BTO Sales repository and current README</link><br/>'
           '<link href="https://learn.chatgpt.com/docs/plugins" color="#00665F">Official plugin guide</link><br/>'
