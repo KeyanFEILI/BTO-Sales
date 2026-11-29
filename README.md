@@ -1,6 +1,8 @@
 # BTO Sales
 
-Version **0.2.3** targets **10 qualified companies** by default and presents each in two short lines: **Company - Sector - HQ**, then **revenue/year and one dated service signal**. Discovery starts with a wider candidate pool, batches eligibility checks, drops unverifiable candidates after one focused follow-up round and reuses evidence. Revenue, employee and regulatory verification remain mandatory; a shortfall is explained without padding. Named-company requests still assess only the supplied companies.
+Version **0.2.4** consolidates overlapping instructions and fixes form-state restoration. Discovery still targets **10 qualified companies** by default, or the user's requested count, and presents each in two short lines: **Company - Sector - HQ**, then **revenue/year and one dated service signal**. A complete brief proceeds directly to research; launch prompts do not force a new form or override the requested count.
+
+Discovery uses a wider candidate pool, batched eligibility checks, bounded follow-up and evidence reuse. Company-specific revenue and any active employee filter remain mandatory. Every selected service is checked, while only the strongest supported signal is displayed. Named-company requests assess only the supplied companies; unverified candidates never pad the result.
 
 The clickable form is copied into the current chat's writable visualization/work area, including runs without prefills; rendering failures switch to native clickable questions. Company approval is still required before contact research. No separate application, hosted site, scraper, MCP server or API key is required.
 
@@ -24,7 +26,7 @@ codex plugin add bto-sales@bto-sales-marketplace
 codex plugin list --marketplace bto-sales-marketplace --json
 ```
 
-Inspect an existing `bto-sales-marketplace` registration before adding it; reuse it if it already points to the intended source. Verify that `bto-sales@bto-sales-marketplace` is installed, enabled and reports the version in the current `plugin.json` (`0.2.3` for this release). Start a new chat and select **BTO Sales / Prospect**, or request `$prospect`. Keep BTO HR installed separately. [OpenAI's plugin guide](https://learn.chatgpt.com/docs/plugins) explains supported surfaces and the new-chat requirement.
+Inspect an existing `bto-sales-marketplace` registration before adding it; reuse it if it already points to the intended source. Verify that `bto-sales@bto-sales-marketplace` is installed, enabled and reports the version in the current `plugin.json` (`0.2.4` for this release). Start a new chat and select **BTO Sales / Prospect**, or request `$prospect`. Keep BTO HR installed separately. [OpenAI's plugin guide](https://learn.chatgpt.com/docs/plugins) explains supported surfaces and the new-chat requirement.
 
 The startup form keeps optional inputs visible and prefills answers already supplied. Defaults are Luxembourg/Germany/Austria/Switzerland, either headquarters or local-office presence, annual revenue at least €100m with no upper limit, and any employee count. A location override replaces the default geography. Company names restrict assessment to those companies; they do not approve contact research. The combined form requires the host's inline visualization support; native clickable questions are the fallback on other supported hosts. Text-only collection is reserved for hosts with neither interactive capability, with that limitation stated.
 
@@ -32,7 +34,7 @@ The startup form keeps optional inputs visible and prefills answers already supp
 
 For one-off sharing, send the complete archive; each colleague extracts and installs it as above. Local-path installations do not receive Git marketplace updates: distribute a replacement package to the same stable directory, use the supported plugin update/reinstall flow if needed, and verify the installed version before starting a new chat. Preserve any private records outside the package before replacing it.
 
-For ongoing team distribution, colleagues register the private Git repository instead of a local path. The plugin and marketplace manifests are at the repository root, so no subdirectory configuration is needed:
+For ongoing team distribution, colleagues register the private Git repository instead of a local path. The plugin manifest is `plugin.json`; marketplace discovery uses `.agents/plugins/marketplace.json`. Register the repository root, without a subdirectory:
 
 ```powershell
 $salesRepository = 'https://github.com/KeyanFEILI/BTO-Sales.git'

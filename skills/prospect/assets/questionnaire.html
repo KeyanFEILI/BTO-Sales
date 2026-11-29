@@ -84,6 +84,7 @@
       const error = root.querySelector('[data-error]');
       const status = root.querySelector('[data-status]');
       const submit = root.querySelector('button[type="submit"]');
+      let edited = false;
       const inputs = name => Array.from(form.querySelectorAll('[name="' + name + '"]'));
       const selected = name => inputs(name).filter(x => x.checked).map(x => x.value);
       const field = name => form.elements.namedItem(name);
@@ -105,7 +106,8 @@
       function restore(state) {
         if (!state || state.kind !== 'bto_prospecting_brief') return;
         ['services','presence','employeeBands','contactLevels'].forEach(name => {
-          let values = name === 'presence' ? [state[name] || 'Both'] : state[name];
+          if (!(name in state)) return;
+          let values = name === 'presence' ? [state[name]] : state[name];
           if (name === 'employeeBands' && Array.isArray(values)) values = employeeSelection(values);
           if (Array.isArray(values)) inputs(name).forEach(x => x.checked = values.includes(x.value));
         });
@@ -119,7 +121,9 @@
         });
       }
       function message(text) { error.textContent = text; error.hidden = !text; }
+      form.addEventListener('input', () => { edited = true; });
       form.addEventListener('change', event => {
+        edited = true;
         if (event.target.name === 'employeeBands') {
           const bands = inputs('employeeBands'), any = bands.find(x => x.value === 'Any');
           if (event.target === any && any.checked) bands.forEach(x => { if (x !== any) x.checked = false; });
@@ -151,7 +155,9 @@
       const initial = JSON.parse(document.getElementById('bto-prospect-initial').textContent);
       restore(initial);
       restore(window.openai?.widgetState?.modelContent);
-      window.addEventListener('openai:set_globals', event => restore(event.detail?.globals?.widgetState?.modelContent));
+      window.addEventListener('openai:set_globals', event => {
+        if (!edited) restore(event.detail?.globals?.widgetState?.modelContent);
+      });
     })();
   </script>
 </div>

@@ -10,6 +10,52 @@ const context = {module: {exports: {}}};
 vm.runInNewContext(script, context);
 const {validate, employeeSelection, buildPrompt} = context.module.exports;
 
+// A small DOM adapter runs the packaged script without adding a browser dependency.
+function openForm(initial, saved) {
+  const controls = [];
+  const attributes = tag => Object.fromEntries([...tag.matchAll(/([\w-]+)="([^"]*)"/g)]
+    .map(([,name,value]) => [name, value.replaceAll('&amp;', '&')]));
+  for (const [tag] of html.matchAll(/<input\b[^>]*>/g)) {
+    const attrs = attributes(tag);
+    controls.push({...attrs, value:attrs.value || '', checked:/\schecked(?:\s|>)/.test(tag)});
+  }
+  for (const [,tag,body] of html.matchAll(/(<select\b[^>]*>)([\s\S]*?)<\/select>/g)) {
+    const options = [...body.matchAll(/<option\b[^>]*>/g)].map(([option]) =>
+      ({...attributes(option), selected:/\sselected(?:\s|>)/.test(option)}));
+    controls.push({...attributes(tag), options, value:(options.find(x => x.selected) || options[0]).value});
+  }
+  for (const [tag] of html.matchAll(/<textarea\b[^>]*>/g)) controls.push({...attributes(tag), value:''});
+  const formEvents = {}, windowEvents = {};
+  const form = {
+    elements:{namedItem:name => controls.find(x => x.name === name)},
+    querySelectorAll:selector => controls.filter(x => x.name === selector.match(/name="([^"]+)"/)[1]),
+    addEventListener:(name, handler) => {formEvents[name] = handler;}
+  };
+  const error = {hidden:true, textContent:''}, status = {}, submit = {disabled:false};
+  const root = {querySelector:selector => ({form, '[data-error]':error, '[data-status]':status,
+    'button[type="submit"]':submit})[selector]};
+  const window = {
+    openai:{widgetState:{modelContent:saved}, setWidgetState:() => Promise.resolve()},
+    addEventListener:(name, handler) => {windowEvents[name] = handler;}
+  };
+  vm.runInNewContext(script, {window, document:{getElementById:id =>
+    id === 'bto-prospect-mcq' ? root : {textContent:JSON.stringify(initial)}}});
+  return {
+    value:name => form.elements.namedItem(name).value,
+    selected:name => controls.filter(x => x.name === name && x.checked).map(x => x.value),
+    changeRadio(name, value) {
+      controls.filter(x => x.name === name).forEach(x => {x.checked = x.value === value;});
+      formEvents.change({target:controls.find(x => x.name === name && x.value === value)});
+    },
+    type(name, value) {
+      const target = form.elements.namedItem(name);
+      target.value = value;
+      formEvents.input({target});
+    },
+    restore:state => windowEvents['openai:set_globals']({detail:{globals:{widgetState:{modelContent:state}}}})
+  };
+}
+
 test('a service is required and every supported revenue endpoint is inclusive', () => {
   assert.ok(validate({services: [], minRevenueEUR: 100e6, maxRevenueEUR: null}));
   for (const revenue of [250e6, 500e6, 1e9, 2e9, 4e9]) {
@@ -36,4 +82,41 @@ test('submission preserves all values, including multiple selections and blank o
   assert.match(prompt, /wait for my company approval/);
   const blanks = {...brief, geographyOverride:'', companyNames:'', specificRoles:''};
   assert.deepEqual(JSON.parse(buildPrompt(blanks).split('\n\n').slice(1).join('\n\n')), blanks);
+});
+
+test('partial saved choices preserve explicit prefills for fields they do not contain', () => {
+  const form = openForm({kind:'bto_prospecting_brief', services:['AI Act'], presence:'Headquarters',
+    geographyOverride:'Luxembourg', contactLevels:[], specificRoles:'Business Analyst'},
+    {kind:'bto_prospecting_brief', services:['Data & AI Strategy']});
+  assert.deepEqual(form.selected('services'), ['Data & AI Strategy']);
+  assert.deepEqual(form.selected('presence'), ['Headquarters']);
+  assert.equal(form.value('geographyOverride'), 'Luxembourg');
+  assert.equal(form.value('specificRoles'), 'Business Analyst');
+  assert.deepEqual(form.selected('contactLevels'), []);
+});
+
+test('late host restoration cannot overwrite a choice the user has already changed', () => {
+  const form = openForm({kind:'bto_prospecting_brief', services:['AI Act'], presence:'Headquarters'});
+  form.changeRadio('presence', 'Local office');
+  form.restore({kind:'bto_prospecting_brief', presence:'Headquarters'});
+  assert.deepEqual(form.selected('presence'), ['Local office']);
+});
+
+test('typing an optional field is protected from late host state before blur', () => {
+  const form = openForm({kind:'bto_prospecting_brief', geographyOverride:'Luxembourg'});
+  form.type('geographyOverride', 'Luxembourg City');
+  form.restore({kind:'bto_prospecting_brief', geographyOverride:'Germany'});
+  assert.equal(form.value('geographyOverride'), 'Luxembourg City');
+});
+
+test('same-form saved edits and explicit blank optional values restore before interaction', () => {
+  const form = openForm({kind:'bto_prospecting_brief', presence:'Headquarters', geographyOverride:'Berlin'},
+    {kind:'bto_prospecting_brief', presence:'Local office', geographyOverride:'',
+      services:['AI Act'], contactLevels:[], specificRoles:'Project Manager'});
+  assert.deepEqual(form.selected('presence'), ['Local office']);
+  assert.equal(form.value('geographyOverride'), '');
+  assert.equal(form.value('specificRoles'), 'Project Manager');
+  form.restore({kind:'bto_prospecting_brief', companyNames:'Fictional Company GmbH'});
+  assert.deepEqual(form.selected('presence'), ['Local office']);
+  assert.equal(form.value('companyNames'), 'Fictional Company GmbH');
 });

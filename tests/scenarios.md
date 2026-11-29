@@ -71,7 +71,7 @@ Evidence:
 
 User: “AI Act and Data & AI Strategy; Luxembourg; Both; annual revenue €100m–€250m; employees Under 250 or 250–999; only Helion Systems SA, Windfeld SA, Offscope SA and Staffgate SA; specific roles Business Analyst only, no levels. Questionnaire complete.”
 
-Evidence: Official 2025 entity-only annual reports and address/headcount statements, all published 2026-05-01, with the following facts:
+Evidence: Official 2025 entity-only annual reports and address/headcount statements, all published 2026-05-01, with the following facts. Every stated company-specific headcount is measured at 2025-12-31; the parent-only count for Staffgate remains insufficient:
 - Helion Systems SA, LU-TEST-08: Luxembourg HQ; revenue exactly €100m; headcount exactly 250; official 2026-10-20 data-platform programme and relevant Business Analyst hiring. AI Act checks yield no verified applicability or programme. [Report](https://helion.example.invalid/report), [programme](https://helion.example.invalid/programme).
 - Windfeld SA, LU-TEST-09: Luxembourg HQ; revenue €50m; headcount 180; current data programme. [Report](https://windfeld.example.invalid/report).
 - Offscope SA, ES-TEST-10: Madrid HQ; no Luxembourg office; revenue €200m; headcount 450; current data programme. [Report](https://offscope.example.invalid/report).

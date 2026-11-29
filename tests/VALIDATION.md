@@ -4,6 +4,14 @@ Date: **2026-11-28**. Scope: local validation of version 0.1.0 before uploading 
 
 Documentation patch **0.1.1** adds [BTO Sales Team Setup](../docs/BTO_Sales_Team_Setup.pdf) without changing the prospecting workflow. All three guide pages were rendered and visually inspected; PDF text extraction confirmed the setup prompt, installation/update commands, version and acceptance checklist are readable by an agent. The three package checks passed again for this patch. A colleague's authenticated Git installation remains a per-machine setup check.
 
+## Consistency audit 0.2.4 — 29 November 2026
+
+The audit removed phase/count commands from UI launch prompts so the skill can reuse a completed brief and respect a requested count. Form mechanics now have one reference, shared research/prioritisation rules live in SKILL.md, and the service reference contains service-specific scopes and buyer hypotheses. The multi-service rule now explicitly separates checking every selected service from displaying one strongest supported signal. Local-office entries no longer require an unverified headquarters, the README names the actual marketplace-manifest location, and the active employee-filter fixture now supplies measurement dates.
+
+Three runtime regressions reproduced the form-state bug before the fix: partial snapshots reset presence to Both, and late snapshots overwrote user changes. The packaged JavaScript now updates only supplied snapshot fields and stops applying host snapshots after local input begins. Same-form saved edits and intentional blanks still restore before interaction. The JavaScript suite also checks typing before blur; the DOM adapter uses only Node standard libraries and does not claim to exercise the real host UI.
+
+All **eight Python checks** passed, including the expanded **seven-test Node suite**. The skill validator, manifest/UI metadata parsing, matching launch prompts, workflow parsing and whitespace checks passed. The guide was rebuilt for 0.2.4, confirmed as three pages with the current version on each page, rendered with Poppler and visually inspected. The ten-company target, concise two-line output, qualification gates and company-approval stop are retained. Historical results below apply to the versions and fixtures they identify; live host behavior and model-level discovery timing were not benchmarked by this audit.
+
 ## Discovery and presentation update 0.2.3 — 29 November 2026
 
 Discovery now targets ten qualified companies unless the user requests another count. Instructions start with a wider pool, batch independent gate checks, bound missing-evidence follow-up and replenish after exclusions. Named-company scope, company-specific financial/employee verification, per-service checks and the company-approval stop remain in place. Entries use two short lines with one factual dated service signal; employee-filter details and shared legal caveats move to compact source notes.
@@ -68,7 +76,7 @@ The initial company pass exposed an ambiguity around dates and the zero-company 
 ## Limits
 
 - All company/people evidence and profile URLs in the scenarios are deliberately fictional. No live financial, geographic, regulatory or LinkedIn verification was performed, and no outreach or CRM update occurred.
-- The compact questionnaire fallback was exercised. Native multi-select/slider controls were not tested on a host providing the full form; the skill uses those controls only when already supported without additional interface work.
-- Some fixtures omit sectors, precise headcount measurement dates or separate event/publication dates. Missing facts must stay explicit; an evaluator cannot fill them from real-world sources in these offline tests.
+- Historical text/native-question fallback checks are described under their release versions. The packaged checkbox/dropdown form has offline contract and state-restoration checks; a real host's rendering, native question controls and follow-up bridge still require a host-level check.
+- Some fixtures omit sectors or separate event/publication dates. Missing facts must stay explicit; an evaluator cannot fill them from real-world sources. Active employee-filter fixtures supply measurement dates except where missing company-specific evidence is the case being tested.
 - No authoritative BTO delivery catalogue was supplied. The service reference contains the requester's research scopes and buyer hypotheses; it does not establish additional BTO capabilities.
 - These checks demonstrate behavior on the supplied scenarios. They do not guarantee model behavior on every future request or access to public financial/profile sources.

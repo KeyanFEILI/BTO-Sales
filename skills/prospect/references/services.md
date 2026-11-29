@@ -26,6 +26,4 @@ This is the single editable reference for service definitions, research themes a
 
 **Buyer hypotheses:** Chief Data/AI Officer, CIO/CTO where relevant, data/AI strategy or platform owner, transformation lead, and requested Business Analysts or Project Managers with responsibilities connected to the programme.
 
-## Shared prioritisation
-
-Research each selected service even if another already has a strong signal. Record which have support and which do not. One credible selected-service opportunity is enough. Prefer specific current evidence and clear responsible functions. Use reported profitability, margins, and actual investment commitments when available to judge capacity and urgency; annual revenue is the financial eligibility gate and does not establish budget. Keep facts, dates and sources distinct from the opportunity interpretation. Add future service definitions and buyer profiles in this file, updating questionnaire choices when a new service is enabled.
+Maintain service definitions and buyer hypotheses here, updating the form choices when a service is added. The shared qualification, prioritisation and output rules live in [SKILL.md](../SKILL.md).

@@ -48,6 +48,8 @@ Prefill only supplied values, with these keys:
 
 The helper adds `kind: "bto_prospecting_brief"`. Missing keys retain the form's defaults. Do not silently discard an explicitly supplied value that cannot be represented; resolve invalid or ambiguous inputs first. Already answered fields stay visible as filled values, without asking their questions again.
 
+Saved choices from the same form restore over its initial prefills, including intentional blanks. Partial saved snapshots change only fields they contain; a late host snapshot must not overwrite choices after the user starts editing. Saved state is restoration only, never a submitted brief or contact approval.
+
 ## Submission contract
 
 - Require at least one service. Do not assume all services.
