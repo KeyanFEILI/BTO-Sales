@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "bto-sales",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Find financially eligible companies with credible BTO service demand, then research contacts after company approval.",
   "author": { "name": "Keyan FEILI" },
   "repository": "https://github.com/KeyanFEILI/BTO-Sales",
@@ -9,10 +9,10 @@
     "com.openai": {
       "interface": {
         "displayName": "BTO Sales",
-        "shortDescription": "Clickable prospecting form, company approval, then contacts.",
+        "shortDescription": "10 concise company prospects, approval, then contacts.",
         "category": "Productivity",
         "defaultPrompt": [
-          "Use $prospect. Show the clickable prospecting form, then shortlist eligible companies and wait for my approval before researching contacts."
+          "Use $prospect. Show the clickable prospecting form, then target 10 qualified companies in a concise two-line format and wait for my approval before researching contacts."
         ]
       }
     }

@@ -138,8 +138,11 @@ def build():
         p('2. Use the two-stage workflow', 'h'),
         p('After the user answers, qualify the specific company or office operator using its own '
           'verified revenue and any selected employee filter. Research every selected service, '
-          'shortlist up to five discovered companies or assess all supplied names, and stop for '
-          'company approval. Names supplied for assessment are not contact-research approval.'),
+          'target 10 qualified companies by default or assess all supplied names. Screen a wider '
+          'pool in batches and move on after one focused follow-up cannot verify a candidate. '
+          'Use two short lines: <b>Company - Sector - HQ</b>, then <b>revenue/year and one dated '
+          'service signal</b>. Keep sources compact and stop for company approval. '
+          'Names supplied for assessment are not contact-research approval.'),
         p('For approved companies only, return up to 15 unique verified contacts per company '
           'across all selected services. Each company table has exactly two columns: '
           '<b>Linked name | Current role</b>. Link names to verified LinkedIn profiles; put dated '

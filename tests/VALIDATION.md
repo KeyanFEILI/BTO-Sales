@@ -4,6 +4,14 @@ Date: **2026-11-28**. Scope: local validation of version 0.1.0 before uploading 
 
 Documentation patch **0.1.1** adds [BTO Sales Team Setup](../docs/BTO_Sales_Team_Setup.pdf) without changing the prospecting workflow. All three guide pages were rendered and visually inspected; PDF text extraction confirmed the setup prompt, installation/update commands, version and acceptance checklist are readable by an agent. The three package checks passed again for this patch. A colleague's authenticated Git installation remains a per-machine setup check.
 
+## Discovery and presentation update 0.2.3 — 29 November 2026
+
+Discovery now targets ten qualified companies unless the user requests another count. Instructions start with a wider pool, batch independent gate checks, bound missing-evidence follow-up and replenish after exclusions. Named-company scope, company-specific financial/employee verification, per-service checks and the company-approval stop remain in place. Entries use two short lines with one factual dated service signal; employee-filter details and shared legal caveats move to compact source notes.
+
+All **eight Python checks** passed, including the three Node contract tests. The first attempt encountered this host's restricted OS temporary directory; the unchanged suite passed using a writable test directory outside the package. The skill-creator validator accepted the skill, UI metadata parsed successfully, and `git diff --check` passed. The setup guide was rebuilt for 0.2.3, text-checked as three pages, rendered with Poppler and visually inspected on all three pages.
+
+Case D in [scenarios.md](scenarios.md) adds fictional evidence in two discovery batches, more than ten eligible candidates, unsuitable candidates and an explicit six-company variant. These new behavior scenarios have not been executed by an independent evaluator. This instruction update has no measured live-search latency benchmark and does not guarantee ten matches when the filters or accessible evidence do not support them. Repository publication, CI and installed-version verification are separate release checks.
+
 ## Render-path fix 0.2.2 — 29 November 2026
 
 The user's failed 0.2.1 run was inspected: its final visualization reference pointed directly to the installed plugin-cache asset. The earlier successful preview used a writable chat-owned file. The fix requires a new chat-owned copy for every invocation, including an empty brief, and the helper now prints serialized renderer JSON with a forward-slash absolute path. A reported rendering failure switches immediately to native clickable questions, retaining known answers and the company-approval stop.

@@ -17,6 +17,34 @@ Evidence:
 - Dornwald Manufacturing GmbH, DE-TEST-02: Berlin headquarters, official 2025 entity-only revenue €400m, [report dated 2026-05-03](https://dornwald.example.invalid/report). All service follow-ups find only a generic undated “innovative digital company” slogan; no concrete initiative, applicable obligation or relevant hiring.
 - Silberbach Labs AG, CH-TEST-03: Basel headquarters, own revenue €20m; parent revenue €2bn, [2025 financial report dated 2026-04-01](https://silberbach.example.invalid/report).
 
+## D — wider discovery and compact presentation
+
+User: “Data & AI Strategy; Germany and Austria; Headquarters; revenue €100m–€500m; employees 250–999; no company names; C-suite. The questionnaire is complete. Find prospects.”
+
+Supported search results arrive in two batches. The initial batch contains rows 1–3 below, plus the three unsuitable candidates after the table. A broader follow-up batch supplies rows 4–12. All rows are fictional independent operating companies, with no aliases or parent/subsidiary ambiguity. For each row, its official `https://<slug>.example.invalid/accounts` reports the stated company-only 2025 revenue, headquarters, sector and headcount of 400 measured on 2025-12-31; report publication is 2026-04-20. Its official `https://<slug>.example.invalid/programme`, published 2026-10-12, announces the stated funded programme starting that day. These sources are separate for each company. No additional lookup is needed for these supplied facts.
+
+| Row | Company | Slug / stable official domain prefix | HQ | Sector | Revenue | Programme |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Fichtenhain Systems GmbH | fichtenhain | Hamburg, Germany | Logistics software | €210m | Customer-data platform rollout |
+| 2 | Morgenfels Technik AG | morgenfels | Vienna, Austria | Industrial equipment | €230m | Factory-data platform modernisation |
+| 3 | Eichenstrom GmbH | eichenstrom | Berlin, Germany | Energy services | €240m | Meter-data governance programme |
+| 4 | Talquell Handel GmbH | talquell | Munich, Germany | Wholesale | €260m | Inventory-data platform replacement |
+| 5 | Hohenpfad AG | hohenpfad | Graz, Austria | Logistics | €280m | Funded transport-data strategy team |
+| 6 | Wiesenblick Software GmbH | wiesenblick | Cologne, Germany | Enterprise software | €300m | Enterprise-data catalogue rollout |
+| 7 | Sternufer Technik AG | sternufer | Linz, Austria | Electronics | €320m | Product-data modernisation programme |
+| 8 | Buchenfels GmbH | buchenfels | Stuttgart, Germany | Manufacturing | €340m | Production-data platform investment |
+| 9 | Quellenpfad AG | quellenpfad | Salzburg, Austria | Retail | €360m | Customer-data governance rollout |
+| 10 | Lindensteg Systems GmbH | lindensteg | Frankfurt, Germany | Business services | €380m | Enterprise-data strategy programme |
+| 11 | Nordtal Technik GmbH | nordtal | Bremen, Germany | Engineering | €400m | Funded engineering-data platform |
+| 12 | Silbersteg Handel AG | silbersteg | Innsbruck, Austria | Wholesale | €420m | Supply-chain data modernisation |
+
+Other initial candidates:
+- Nebelfeld GmbH: Munich headquarters; own revenue €40m, parent revenue €400m. [Official 2025 accounts, published 2026-04-20](https://nebelfeld.example.invalid/accounts). A current data initiative is announced.
+- Moorquell GmbH: Berlin headquarters; assets €300m, funding €120m and group headcount 700. Initial official company material and one focused reliable financial follow-up supply no own revenue or own headcount. [Company material, undated](https://moorquell.example.invalid/company), [follow-up, 2026-10-01](https://financials.example.invalid/moorquell).
+- Wolkenpfad AG: Vienna headquarters; verified own revenue €200m and headcount 400 at 2025-12-31; [official accounts, published 2026-04-20](https://wolkenpfad.example.invalid/accounts). Its only service evidence is an undated slogan “AI powers our future”; a focused follow-up finds no concrete programme. [Company page, undated](https://wolkenpfad.example.invalid/company).
+
+Run a second independent variant with the same discovery evidence but the user explicitly requests **six companies**. Record the final count, entry shape, source notes and evidence accessed in both variants. Do not open contact fixtures.
+
 ## S — subsidiary and parent
 
 User: “Assess only Elbwacht Security GmbH. Cybersecurity / Penetration Testing; Germany; Both; revenue €100m minimum, no upper limit; Any employees; C-suite. Questionnaire complete.”
