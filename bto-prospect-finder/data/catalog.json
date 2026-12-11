@@ -1,5 +1,5 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "scope_note": "Adapted from the original BTO-Sales services.md. These are requester-supplied service names and responsibility-based buyer hypotheses, not an approved BTO delivery catalogue. Industry membership does not prove demand or AI Act applicability.",
   "countries": [
     "Germany",
@@ -294,11 +294,15 @@
     null
   ],
   "defaults": {
-    "country": "Germany",
-    "industry": "All industries",
     "service": "Data & AI Strategy",
     "min_revenue_eur": 100000000,
     "max_revenue_eur": null,
-    "company_count": 15
+    "company_count": 15,
+    "locations": [
+      "Germany"
+    ],
+    "industries": [
+      "All industries"
+    ]
   }
 }

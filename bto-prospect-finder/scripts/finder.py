@@ -101,32 +101,42 @@ def revenue_bounds(value, catalog):
     return low, high
 
 
+def selection_values(value, plural, singular, allowed):
+    raw = value.get(plural, value.get(singular, []))
+    if plural not in value and isinstance(raw, str):
+        raw = [raw]
+    if not isinstance(raw, list) or not raw or any(not isinstance(item, str) or item not in allowed for item in raw):
+        raise ValueError("Select one or more valid " + plural)
+    selected = list(dict.fromkeys(raw))
+    if plural in value and singular in value:
+        legacy = value[singular] if isinstance(value[singular], list) else [value[singular]]
+        if set(legacy) != set(selected):
+            raise ValueError("Conflicting " + plural + " and legacy " + singular)
+    return ["All industries"] if plural == "industries" and "All industries" in selected else selected
+
+
 def brief(value, catalog):
     value = value.get("bto_prospect_finder", value)
-    for key in ["country", "industry", "service", "company_count"]:
+    for key in ["service", "company_count"]:
         if key not in value:
             raise ValueError("Missing choice: " + key)
-    if value["country"] not in catalog["countries"]:
-        raise ValueError("Unknown country/location")
-    if value["industry"] not in ["All industries", *catalog["industries"]]:
-        raise ValueError("Unknown industry")
+    locations = selection_values(value, "locations", "country", catalog["countries"])
+    industries = selection_values(value, "industries", "industry", ["All industries", *catalog["industries"]])
     if value["service"] not in catalog["services"]:
         raise ValueError("Unknown BTO service")
     count = value["company_count"]
     if isinstance(count, bool) or not isinstance(count, int) or not 1 <= count <= 200:
         raise ValueError("Company count must be an integer from 1 to 200")
     low, high = revenue_bounds(value, catalog)
-    return {**{key: value[key] for key in ["country", "industry", "service", "company_count"]}, "min_revenue_eur": low, "max_revenue_eur": high}
+    return {"locations": locations, "industries": industries, "service": value["service"], "company_count": count, "min_revenue_eur": low, "max_revenue_eur": high}
 
 
 def eligible(company, choices, catalog):
-    location = choices["country"]
-    if location == "Barcelona":
-        if company["country"] != "Spain" or norm(company.get("city", "")) != "barcelona":
-            return False
-    elif company["country"] != location:
+    locations = selection_values(choices, "locations", "country", catalog["countries"])
+    industries = selection_values(choices, "industries", "industry", ["All industries", *catalog["industries"]])
+    if not any((company["country"] == "Spain" and norm(company.get("city", "")) == "barcelona") if location == "Barcelona" else company["country"] == location for location in locations):
         return False
-    if choices["industry"] != "All industries" and company["industry_group"] != choices["industry"]:
+    if "All industries" not in industries and company["industry_group"] not in industries:
         return False
     revenue = company.get("annual_revenue_eur")
     low, high = revenue_bounds(choices, catalog)
@@ -226,6 +236,7 @@ def cache_contacts(cache, company_id, service, as_of):
 
 
 def select(all_companies, choices, cache, catalog, as_of, refresh=False):
+    choices = brief(choices, catalog)
     candidates = [c for c in all_companies if eligible(c, choices, catalog)]
     # Industry filtering supplies relevance; no unsupported demand score is invented.
     candidates.sort(key=lambda c: (c.get("revenue_verification_status") != "verified", -(c.get("financial_year") or 0), -c["annual_revenue_eur"], c["company_id"]))

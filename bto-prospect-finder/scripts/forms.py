@@ -19,13 +19,18 @@ def render_form(catalog, answers=None, inline=False):
     initial = dict(catalog["defaults"])
     provided = (answers or {}).get("bto_prospect_finder", answers or {})
     initial.update(provided)
+    for plural, legacy in [("locations", "country"), ("industries", "industry")]:
+        if legacy in provided and plural not in provided:
+            initial.pop(plural, None)
     if "revenue_range" in provided and not any(k in provided for k in ["min_revenue_eur", "max_revenue_eur"]):
         initial["min_revenue_eur"], initial["max_revenue_eur"] = revenue_bounds(provided, catalog)
     initial.pop("revenue_range", None)
     initial = brief(initial, catalog)
 
-    def radios(field, values):
-        return "".join(f'<label class="bpf-choice"><input type="radio" name="{field}" value="{escape(str(value), quote=True)}"{" checked" if value == initial[field] else ""}><span>{escape(str(value))}</span></label>' for value in values)
+    def choices(field, values, multiple=False):
+        selected = initial[field] if multiple else [initial[field]]
+        kind = "checkbox" if multiple else "radio"
+        return "".join(f'<label class="bpf-choice"><input type="{kind}" name="{field}" value="{escape(str(value), quote=True)}"{" checked" if value in selected else ""}><span>{escape(str(value))}</span></label>' for value in values)
 
     def options(field, values, money=False):
         values = list(values)
@@ -35,10 +40,11 @@ def render_form(catalog, answers=None, inline=False):
 
     fragment = (ROOT / "assets/questionnaire.template.html").read_text(encoding="utf-8")
     substitutions = {
-        "COUNTRIES": radios("country", catalog["countries"]),
-        "SERVICES": radios("service", list(catalog["services"])),
-        "INDUSTRIES": options("industry", ["All industries", *catalog["industries"]]),
-        "COUNTS": radios("company_count", list(dict.fromkeys([*catalog["company_counts"], initial["company_count"]]))),
+        "COUNTRIES": choices("locations", catalog["countries"], True),
+        "SERVICES": choices("service", list(catalog["services"])),
+        "INDUSTRIES": choices("industries", ["All industries", *catalog["industries"]], True),
+        "INDUSTRY_SUMMARY": escape(", ".join(initial["industries"]) if len(initial["industries"]) <= 2 else f'{len(initial["industries"])} industries selected'),
+        "COUNTS": choices("company_count", list(dict.fromkeys([*catalog["company_counts"], initial["company_count"]]))),
         "MINIMUMS": options("min_revenue_eur", catalog["revenue_minimums"], True),
         "MAXIMUMS": options("max_revenue_eur", catalog["revenue_maximums"], True),
     }

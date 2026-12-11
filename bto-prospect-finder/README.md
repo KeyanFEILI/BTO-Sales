@@ -1,4 +1,4 @@
-# BTO Prospect Finder 1.1.0
+# BTO Prospect Finder 1.2.0
 
 Separate skill for the existing BTO-Sales repository. The original `skills/prospect`, plugin manifest and marketplace entry remain unchanged. This folder is distributed as a standalone ChatGPT skill; it is not automatically added to the original Codex plugin.
 
@@ -14,7 +14,7 @@ Updates are explicit: download a new ZIP and replace/update the uploaded skill u
 
 ## Choices and performance
 
-One compact MCQ with location choices, an industry dropdown, three service choices, separate revenue **Minimum** and **Maximum** selectors, and company-count buttons. Defaults are EUR 100m minimum and no upper limit; both endpoints are inclusive. An invalid maximum blocks submission without changing either value. The backend applies these same numeric bounds. Older fixed revenue-range briefs still work.
+One compact MCQ with location checkboxes, a compact industry checklist, three service choices, separate revenue **Minimum** and **Maximum** selectors, and company-count buttons. Defaults are EUR 100m minimum and no upper limit; both endpoints are inclusive. An invalid maximum blocks submission without changing either value. The backend applies these same numeric bounds. Locations and industries each allow multiple selections, with OR inside each group and AND between groups. All industries means no industry restriction. The requested company count applies to the combined result, with no duplicates. Older singular-location/industry and fixed revenue-range briefs still work.
 
 The default form is prebuilt at release time and displays before any database, contact-cache or research work. There is no loading screen, live company-count calculation, network call or Python process needed to display the default form: the agent copies the ready asset into the session and shows it. Host/tool rendering latency still depends on the client; zero end-to-end response latency is not promised. Inline-capable hosts submit directly into the conversation; the same ready form provides a copy/download fallback elsewhere. Separate native question cards are no longer the default.
 

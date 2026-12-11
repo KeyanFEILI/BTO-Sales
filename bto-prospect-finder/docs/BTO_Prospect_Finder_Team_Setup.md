@@ -1,6 +1,6 @@
 # BTO Prospect Finder Team Setup
 
-Version 1.1.0; reviewed 11 December 2026.
+Version 1.2.0; reviewed 11 December 2026.
 
 
 ## Part 1 - For the person: Set up BTO Prospect Finder
@@ -39,7 +39,7 @@ Use $bto-prospect-finder. Show the five-choice questionnaire and wait for my ans
 ### What you will see
 
 
-Choose location, industry, BTO service, separate minimum and maximum revenue, and company count in one compact form. Click Find prospects to submit directly in supported Codex chats. A standalone form with copy/download is available when inline forms are unavailable. Codex uses the bundled database and returns up to three real decision-makers per company, with an Excel download for large requests.
+Choose one or more locations and industries, a BTO service, separate minimum and maximum revenue, and a total company count in one compact form. Click Find prospects to submit directly in supported Codex chats. A standalone form with copy/download is available when inline forms are unavailable. Codex uses the bundled database and returns up to three real decision-makers per company, with an Excel download for large requests.
 
 
 Codex installation makes this skill available locally. Installing it in a ChatGPT workspace is a separate upload of skill.zip; this PDF does not automatically change your ChatGPT account. No outreach or CRM update happens during setup or prospecting.
@@ -123,7 +123,7 @@ Commands use resolved paths in the current shell; angle-bracket paths above are 
 
 
 ```text
-{"country":"Germany","industry":"All industries",
+{"locations":["Germany"],"industries":["All industries"],
  "service":"Data & AI Strategy",
  "min_revenue_eur":100000000,"max_revenue_eur":null,
  "company_count":15}

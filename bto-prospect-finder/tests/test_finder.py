@@ -121,6 +121,29 @@ class FinderTests(unittest.TestCase):
         expired = finder.select(self.companies, self.choices, cache, self.catalog, self.today)
         self.assertEqual(len(expired["research_queue"]), 1)
 
+    def test_multiple_locations_and_industries_are_unions(self):
+        choices = {"locations": ["Germany", "Austria", "Barcelona", "Germany"], "industries": ["Automotive", "Energy & Utilities", "Automotive"], "service": "AI Act", "company_count": 15, "min_revenue_eur": 100000000, "max_revenue_eur": None}
+        normalized = finder.brief(choices, self.catalog)
+        self.assertEqual(normalized["locations"], ["Germany", "Austria", "Barcelona"])
+        self.assertEqual(normalized["industries"], ["Automotive", "Energy & Utilities"])
+        expected = [c for c in self.companies if (c["country"] in ["Germany", "Austria"] or (c["country"] == "Spain" and c["city"] == "Barcelona")) and c["industry_group"] in ["Automotive", "Energy & Utilities"] and c["annual_revenue_eur"] >= 100000000]
+        actual = [c for c in self.companies if finder.eligible(c, normalized, self.catalog)]
+        self.assertEqual({c["company_id"] for c in actual}, {c["company_id"] for c in expected})
+        selected = finder.select(self.companies, normalized, self.empty(), self.catalog, self.today)
+        self.assertEqual(len(selected["companies"]), 15)
+        self.assertEqual(len({c["company_id"] for c in selected["companies"]}), 15)
+        self.assertEqual(selected["brief"]["locations"], normalized["locations"])
+
+    def test_empty_unknown_scopes_and_all_industries(self):
+        choices = finder.brief(self.choices, self.catalog)
+        for update in [{"locations": []}, {"industries": []}, {"locations": ["Spain"]}, {"industries": ["Unknown sector"]}, {"locations": "Germany"}]:
+            with self.assertRaises(ValueError):
+                finder.brief({**choices, **update}, self.catalog)
+        normalized = finder.brief({**choices, "industries": ["All industries", "Automotive"]}, self.catalog)
+        self.assertEqual(normalized["industries"], ["All industries"])
+        self.assertEqual(choices["locations"], ["Germany"])
+        self.assertEqual(choices["industries"], ["All industries"])
+
     def test_service_mismatch_not_reused(self):
         cache = self.empty()
         cache["contacts"] = [self.person()]
@@ -224,7 +247,7 @@ class FinderTests(unittest.TestCase):
         self.assertNotIn("{{COUNTRIES}}", text)
         self.assertIn('value="Barcelona" checked', text)
         self.assertNotIn("https://cdn", text)
-        self.assertEqual(text.count("<select "), 3)
+        self.assertEqual(text.count("<select "), 2)
         self.assertIn('value="200" checked', text)
 
     def test_form_does_not_load_company_or_contact_database(self):
