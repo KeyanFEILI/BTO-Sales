@@ -1,6 +1,6 @@
 # BTO Prospect Finder Team Setup
 
-Version 1.0.0; reviewed 11 December 2026.
+Version 1.1.0; reviewed 11 December 2026.
 
 
 ## Part 1 - For the person: Set up BTO Prospect Finder
@@ -39,7 +39,7 @@ Use $bto-prospect-finder. Show the five-choice questionnaire and wait for my ans
 ### What you will see
 
 
-Choose location, industry, BTO service, revenue and company count. The portable clickable questionnaire is an HTML file: open it, make the five choices, then copy its brief back into the chat or attach the downloaded JSON. Codex uses the bundled database and returns up to three real decision-makers per company, with an Excel download for large requests.
+Choose location, industry, BTO service, separate minimum and maximum revenue, and company count in one compact form. Click Find prospects to submit directly in supported Codex chats. A standalone form with copy/download is available when inline forms are unavailable. Codex uses the bundled database and returns up to three real decision-makers per company, with an Excel download for large requests.
 
 
 Codex installation makes this skill available locally. Installing it in a ChatGPT workspace is a separate upload of skill.zip; this PDF does not automatically change your ChatGPT account. No outreach or CRM update happens during setup or prospecting.
@@ -110,7 +110,7 @@ This repository's existing plugin marketplace installs the original prospect wor
 ### 4. Verify the installed files and run locally
 
 
-Resolve skill to the installed bto-prospect-finder directory and work to a writable test directory outside the skill, plugin cache and Git. Confirm SKILL.md, data/companies.json, data/catalog.json, data/contacts.json, scripts/finder.py, scripts/xlsx_table.py and assets/questionnaire.html exist. Read the installed SKILL.md and catalog version; compare runtime/data files with the fetched source. Do not edit the installed source during this smoke test.
+Resolve skill to the installed bto-prospect-finder directory and work to a writable test directory outside the skill, plugin cache and Git. Confirm SKILL.md, data/companies.json, data/catalog.json, data/contacts.json, scripts/finder.py, scripts/xlsx_table.py and assets/questionnaire.html and assets/questionnaire-inline.html exist. Read the installed SKILL.md and catalog version; compare runtime/data files with the fetched source. Do not edit the installed source during this smoke test.
 
 
 ```text
@@ -125,7 +125,8 @@ Commands use resolved paths in the current shell; angle-bracket paths above are 
 ```text
 {"country":"Germany","industry":"All industries",
  "service":"Data & AI Strategy",
- "revenue_range":"All recorded revenue","company_count":15}
+ "min_revenue_eur":100000000,"max_revenue_eur":null,
+ "company_count":15}
 ```
 
 

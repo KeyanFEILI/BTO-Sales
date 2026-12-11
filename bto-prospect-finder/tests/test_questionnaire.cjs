@@ -1,49 +1,68 @@
-/* Exercise the actual shipped form script without browser/network dependencies. */
+/* Test the actual prebuilt form: numeric bounds, state, host submit and fallback. */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
-const {execFileSync} = require('node:child_process');
-const os = require('node:os');
+const html = fs.readFileSync(path.join(__dirname,'../assets/questionnaire-inline.html'),'utf8');
+const code = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 
-const root = path.resolve(__dirname, '..');
-const directory = fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'bto-form-'));
-try {
-  const file = path.join(directory, 'questionnaire.html');
-  execFileSync(process.env.PYTHON || 'python', [path.join(root, 'scripts/finder.py'), 'form', '--output', file]);
-  const html = fs.readFileSync(file, 'utf8');
-  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
-  const elements = new Map();
+function mount(host={}) {
+  const nodes=new Map(),radios=[],selects=new Map(),events={};let copied='';
   class Element {
-    constructor() {this.value='';this.textContent='';this.hidden=true;this.disabled=false;this.events={};this.options=[];}
-    append(option) {this.options.push(option);}
-    addEventListener(name, callback) {this.events[name]=callback;}
-    focus() {this.focused=true;}
-    select() {this.selected=true;}
-    click() {this.clicked=true;}
+    constructor(id=''){this.id=id;this.hidden=true;this.disabled=false;this.value='';this.textContent='';this.events={};this.options=[];}
+    addEventListener(type,fn){this.events[type]=fn;}
+    setCustomValidity(text){this.validityMessage=text;}
+    focus(){this.focused=true;}
+    select(){this.selected=true;}
+    click(){this.clicked=true;}
   }
-  const document = {getElementById(id) {if(!elements.has(id))elements.set(id,new Element());return elements.get(id);},createElement(){return new Element();}};
-  let copied = '';
-  const context = vm.createContext({document,navigator:{clipboard:{writeText:async text=>{copied=text;}}},Blob,URL,setTimeout:callback=>callback(),console});
-  vm.runInContext(script,context);
-  const element = id=>document.getElementById(id);
-  assert.equal(element('country').options.length,4);
-  assert.equal(element('service').options.length,3);
-  assert.equal(element('company_count').options.length,3);
-  assert.match(element('count').textContent,/1,000 matching companies/);
-  element('country').value='Barcelona';element('country').events.change();
-  assert.match(element('count').textContent,/167 matching companies/);
-  element('industry').value='Automotive';element('industry').events.change();
-  const matches = vm.runInContext('DATA.companies.filter(r=>matches(r,getBrief())).length',context);
-  assert.equal(element('submit').disabled,matches===0);
-  element('country').value='Germany';element('country').events.change();
-  element('brief').events.submit({preventDefault(){}});
-  const brief = JSON.parse(element('payload').value).bto_prospect_finder;
-  assert.deepEqual(brief,{country:'Germany',industry:'Automotive',service:'Data & AI Strategy',revenue_range:'All recorded revenue',company_count:15});
-  assert.equal(element('result').hidden,false);
-  Promise.resolve(element('copy').events.click()).then(()=>{assert.equal(copied,element('payload').value);console.log('PASS: five clickable choices, live match count, submitted JSON and copy action.');});
-} finally {
-  const expectedParent=path.resolve(process.env.TMPDIR || os.tmpdir());
-  assert.ok(path.resolve(directory).startsWith(expectedParent+path.sep) && path.basename(directory).startsWith('bto-form-'));
-  fs.rmSync(directory,{recursive:true,force:true});
+  for(const match of html.matchAll(/id="([^"]+)"/g))nodes.set(match[1],new Element(match[1]));
+  for(const match of html.matchAll(/<input type="radio" name="([^"]+)" value="([^"]*)"([^>]*)>/g))radios.push({name:match[1],value:match[2].replaceAll('&amp;','&'),checked:match[3].includes(' checked')});
+  for(const match of html.matchAll(/<select id="([^"]+)" name="([^"]+)">([\s\S]*?)<\/select>/g)){
+    const node=nodes.get(match[1]);node.name=match[2];
+    node.options=[...match[3].matchAll(/<option value="([^"]*)"([^>]*)>/g)].map(o=>({value:o[1].replaceAll('&amp;','&'),selected:o[2].includes(' selected'),disabled:false}));
+    node.value=node.options.find(o=>o.selected)?.value??node.options[0].value;selects.set(node.name,node);
+  }
+  const query=selector=>{
+    if(selector.startsWith('#'))return nodes.get(selector.slice(1));
+    const r=selector.match(/input\[name="([^"]+)"\]:checked/);if(r)return radios.find(x=>x.name===r[1]&&x.checked)||null;
+    const s=selector.match(/select\[name="([^"]+)"\]/);return s?selects.get(s[1]):null;
+  };
+  const all=selector=>{const r=selector.match(/input\[name="([^"]+)"\]/);return r?radios.filter(x=>x.name===r[1]):[];};
+  nodes.get('bto-finder-form').querySelector=query;nodes.get('bpf-brief').querySelector=query;nodes.get('bpf-brief').querySelectorAll=all;
+  const window={openai:host,addEventListener:(type,fn)=>{events[type]=fn;}};
+  const context=vm.createContext({document:{getElementById:id=>nodes.get(id),createElement:()=>new Element()},window,navigator:{clipboard:{writeText:async text=>{copied=text;}}},URL,Blob,setTimeout:fn=>fn(),console});
+  vm.runInContext(code,context);
+  const node=id=>nodes.get(id);
+  return {node,radios,events,change:()=>node('bpf-brief').events.change(),submit:()=>node('bpf-brief').events.submit({preventDefault(){}}),copied:()=>copied};
 }
+
+(async()=>{
+  assert.ok(html.length<16000);
+  assert.equal((html.match(/<select /g)||[]).length,3);
+  assert.ok(!html.includes('companies.json')&&!html.includes('fetch('));
+  const calls=[],writes=[];
+  const app=mount({sendFollowUpMessage:async value=>calls.push(value),setWidgetState:async value=>writes.push(value)});
+  assert.equal(writes.length,0,'Rendering must not save or submit the brief.');
+  assert.equal(calls.length,0);
+  assert.equal(app.node('bpf-min').value,'100000000');
+  assert.equal(app.node('bpf-max').value,'');
+  app.node('bpf-min').value='1000000000';app.node('bpf-max').value='250000000';app.change();
+  assert.equal(app.node('bpf-submit').disabled,true);
+  assert.equal(app.node('bpf-error').hidden,false);
+  assert.equal(app.node('bpf-max').value,'250000000','Invalid bounds must not silently change.');
+  await app.submit();assert.equal(calls.length,0);
+  app.node('bpf-max').value='1000000000';app.change();assert.equal(app.node('bpf-submit').disabled,false);
+  await app.submit();assert.equal(calls.length,1);
+  await app.submit();assert.equal(calls.length,1,'Duplicate submit must not start another search.');
+  const brief=JSON.parse(calls[0].prompt.slice(calls[0].prompt.indexOf('\n')+1)).bto_prospect_finder;
+  assert.equal(brief.min_revenue_eur,1000000000);assert.equal(brief.max_revenue_eur,1000000000);assert.equal(brief.company_count,15);
+  assert.ok(!('revenue_range' in brief));
+  app.events['openai:set_globals']({detail:{globals:{widgetState:{modelContent:{brief:{min_revenue_eur:100000000}}}}}});
+  assert.equal(app.node('bpf-min').value,'1000000000','Late state must not overwrite edits.');
+  const restored=mount({widgetState:{modelContent:{brief:{country:'Barcelona',min_revenue_eur:250000000,max_revenue_eur:4000000000}}}});
+  assert.equal(restored.radios.find(r=>r.name==='country'&&r.checked).value,'Barcelona');
+  assert.equal(restored.node('bpf-min').value,'250000000');assert.equal(restored.node('bpf-max').value,'4000000000');
+  const standalone=mount();await standalone.submit();assert.equal(standalone.node('bpf-actions').hidden,false);await standalone.node('bpf-copy').events.click();assert.equal(standalone.copied(),standalone.node('bpf-payload').value);
+  console.log('PASS: instant prebuilt controls; independent bounds; invalid-range rejection; exact host submission; saved-state restoration; standalone copy.');
+})().catch(error=>{console.error(error);process.exitCode=1;});

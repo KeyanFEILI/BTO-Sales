@@ -8,6 +8,10 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def build(output):
+    import sys
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from forms import build_assets
+    build_assets()
     output = Path(output).resolve()
     output.parent.mkdir(parents=True, exist_ok=True)
     files = [ROOT / "SKILL.md", ROOT / "README.md"]

@@ -4,6 +4,7 @@ import json
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from datetime import date
 from pathlib import Path
 from xml.etree import ElementTree as ET
@@ -88,6 +89,21 @@ class FinderTests(unittest.TestCase):
         catalog["revenue_ranges"]["All recorded revenue"] = [500, 100]
         with self.assertRaises(ValueError):
             finder.brief(self.choices, catalog)
+
+    def test_numeric_revenue_bounds_and_legacy_normalization(self):
+        choices = {k: v for k, v in self.choices.items() if k != "revenue_range"}
+        choices.update(min_revenue_eur=250000000, max_revenue_eur=2000000000)
+        normalized = finder.brief(choices, self.catalog)
+        for value, expected in [(249999999, False), (250000000, True), (2000000000, True), (2000000001, False)]:
+            self.assertEqual(finder.eligible({**self.companies[0], "annual_revenue_eur": value}, normalized, self.catalog), expected)
+        normalized["max_revenue_eur"] = None
+        self.assertTrue(finder.eligible(self.companies[0], normalized, self.catalog))
+        for low, high in [(500000000, 250000000), (-1, None), (True, None), (100000000, True), (100000000, "500000000")]:
+            with self.assertRaises(ValueError):
+                finder.brief({**choices, "min_revenue_eur": low, "max_revenue_eur": high}, self.catalog)
+        old = finder.brief({**self.choices, "revenue_range": "EUR 250m–500m"}, self.catalog)
+        self.assertEqual((old["min_revenue_eur"], old["max_revenue_eur"]), (250000000, 500000000))
+        self.assertNotIn("revenue_range", old)
 
     def test_cache_hit_and_negative_cache(self):
         cache = self.empty()
@@ -205,10 +221,24 @@ class FinderTests(unittest.TestCase):
             output = Path(target) / "form.html"
             finder.prepare_form(self.catalog, self.companies, output, {"country": "Barcelona", "company_count": 200})
             text = output.read_text(encoding="utf-8")
-        self.assertNotIn("/*BTO_DATA*/null", text)
-        self.assertIn('"country": "Barcelona"', text)
+        self.assertNotIn("{{COUNTRIES}}", text)
+        self.assertIn('value="Barcelona" checked', text)
         self.assertNotIn("https://cdn", text)
-        self.assertEqual(text.count("<select "), 5)
+        self.assertEqual(text.count("<select "), 3)
+        self.assertIn('value="200" checked', text)
+
+    def test_form_does_not_load_company_or_contact_database(self):
+        import forms
+        html = forms.render_form(self.catalog, inline=True)
+        self.assertNotIn("<html", html)
+        self.assertNotIn("Volkswagen", html)
+        self.assertNotIn("fetch(", html)
+        self.assertLess(len(html.encode()), 16000)
+        with tempfile.TemporaryDirectory() as target:
+            path = Path(target) / "instant.html"
+            with patch.object(finder, "companies", side_effect=AssertionError("Database accessed before display")), patch.object(finder, "validate_cache", side_effect=AssertionError("Cache accessed before display")), patch.object(sys, "argv", ["finder.py", "form", "--output", str(path)]):
+                finder.main()
+            self.assertTrue(path.exists())
 
     def test_xlsx_exact_columns_links_and_formula_safety(self):
         rows = [["=HYPERLINK(\"bad\")", "Alice Smith", "CIO", "https://www.linkedin.com/in/synthetic-test", ""]]

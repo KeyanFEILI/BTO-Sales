@@ -1,59 +1,304 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "scope_note": "Adapted from the original BTO-Sales services.md. These are requester-supplied service names and responsibility-based buyer hypotheses, not an approved BTO delivery catalogue. Industry membership does not prove demand or AI Act applicability.",
-  "countries": ["Germany", "Austria", "Switzerland", "Barcelona"],
-  "company_counts": [5, 10, 15],
+  "countries": [
+    "Germany",
+    "Austria",
+    "Switzerland",
+    "Barcelona"
+  ],
+  "company_counts": [
+    5,
+    10,
+    15
+  ],
   "revenue_ranges": {
-    "All recorded revenue": [0, null],
-    "EUR 100m–250m": [100000000, 250000000],
-    "EUR 250m–500m": [250000000, 500000000],
-    "EUR 500m–1bn": [500000000, 1000000000],
-    "EUR 1bn–4bn": [1000000000, 4000000000],
-    "EUR 4bn+": [4000000000, null]
+    "All recorded revenue": [
+      0,
+      null
+    ],
+    "EUR 100m–250m": [
+      100000000,
+      250000000
+    ],
+    "EUR 250m–500m": [
+      250000000,
+      500000000
+    ],
+    "EUR 500m–1bn": [
+      500000000,
+      1000000000
+    ],
+    "EUR 1bn–4bn": [
+      1000000000,
+      4000000000
+    ],
+    "EUR 4bn+": [
+      4000000000,
+      null
+    ]
   },
   "industries": {
-    "Technology & Telecom": ["software", "informat", "ict", "telecom", "telekom", "technolog", "computer", "internet", "it-dienst", "it /", "6210", "6290"],
-    "Automotive": ["automobil", "automotive", "autoZuliefer", "kfz", "motorr", "nutzfahrzeug", "2910"],
-    "Healthcare & Pharma": ["pharma", "gesund", "mediz", "biotech", "arznei", "kranken", "health", "2110", "2120", "4646"],
-    "Energy & Utilities": ["energie", "energy", "strom", "gas", "mineral", "versorgung", "versorger", "wasser", "oil", "solar", "3512", "3522", "3600"],
-    "Financial Services": ["bank", "versicherung", "insurance", "financial", "finanz", "bezahlen"],
-    "Retail & Consumer": ["handel", "retail", "detailhandel", "nahrung", "lebensmittel", "food", "getr", "textil", "bekleid", "schuh", "consumer", "luxury", "uhr", "tabak", "zucker", "schokolade", "sportartikel", "4618", "4621", "4636", "4639", "4664", "4671", "4681", "4685", "4690", "4711", "4727", "4755", "4771", "4781"],
-    "Transport & Logistics": ["logistik", "logistics", "transport", "verkehr", "bahn", "luftfahrt", "luftverkehr", "schifffahrt", "post,", "4912", "4941", "5110"],
-    "Manufacturing & Engineering": ["maschinen", "anlagen", "elektro", "metall", "chemie", "chemisch", "kunststoff", "stahl", "automation", "halbleiter", "engineering", "industri", "papier", "verpack", "2011", "2013", "2016", "2410", "2514", "2712"],
-    "Construction & Real Estate": ["bau", "immobil", "real estate", "construction", "holz", "4102", "4211"],
-    "Business Services & Media": ["dienstleistung", "beratung", "consult", "audit", "wirtschaftspr", "medien", "verlag", "rundfunk", "touris", "hotel", "reise", "6910", "7499", "8299"],
+    "Technology & Telecom": [
+      "software",
+      "informat",
+      "ict",
+      "telecom",
+      "telekom",
+      "technolog",
+      "computer",
+      "internet",
+      "it-dienst",
+      "it /",
+      "6210",
+      "6290"
+    ],
+    "Automotive": [
+      "automobil",
+      "automotive",
+      "autoZuliefer",
+      "kfz",
+      "motorr",
+      "nutzfahrzeug",
+      "2910"
+    ],
+    "Healthcare & Pharma": [
+      "pharma",
+      "gesund",
+      "mediz",
+      "biotech",
+      "arznei",
+      "kranken",
+      "health",
+      "2110",
+      "2120",
+      "4646"
+    ],
+    "Energy & Utilities": [
+      "energie",
+      "energy",
+      "strom",
+      "gas",
+      "mineral",
+      "versorgung",
+      "versorger",
+      "wasser",
+      "oil",
+      "solar",
+      "3512",
+      "3522",
+      "3600"
+    ],
+    "Financial Services": [
+      "bank",
+      "versicherung",
+      "insurance",
+      "financial",
+      "finanz",
+      "bezahlen"
+    ],
+    "Retail & Consumer": [
+      "handel",
+      "retail",
+      "detailhandel",
+      "nahrung",
+      "lebensmittel",
+      "food",
+      "getr",
+      "textil",
+      "bekleid",
+      "schuh",
+      "consumer",
+      "luxury",
+      "uhr",
+      "tabak",
+      "zucker",
+      "schokolade",
+      "sportartikel",
+      "4618",
+      "4621",
+      "4636",
+      "4639",
+      "4664",
+      "4671",
+      "4681",
+      "4685",
+      "4690",
+      "4711",
+      "4727",
+      "4755",
+      "4771",
+      "4781"
+    ],
+    "Transport & Logistics": [
+      "logistik",
+      "logistics",
+      "transport",
+      "verkehr",
+      "bahn",
+      "luftfahrt",
+      "luftverkehr",
+      "schifffahrt",
+      "post,",
+      "4912",
+      "4941",
+      "5110"
+    ],
+    "Manufacturing & Engineering": [
+      "maschinen",
+      "anlagen",
+      "elektro",
+      "metall",
+      "chemie",
+      "chemisch",
+      "kunststoff",
+      "stahl",
+      "automation",
+      "halbleiter",
+      "engineering",
+      "industri",
+      "papier",
+      "verpack",
+      "2011",
+      "2013",
+      "2016",
+      "2410",
+      "2514",
+      "2712"
+    ],
+    "Construction & Real Estate": [
+      "bau",
+      "immobil",
+      "real estate",
+      "construction",
+      "holz",
+      "4102",
+      "4211"
+    ],
+    "Business Services & Media": [
+      "dienstleistung",
+      "beratung",
+      "consult",
+      "audit",
+      "wirtschaftspr",
+      "medien",
+      "verlag",
+      "rundfunk",
+      "touris",
+      "hotel",
+      "reise",
+      "6910",
+      "7499",
+      "8299"
+    ],
     "Other / Not specified": []
   },
   "services": {
     "AI Act": {
       "scope": "AI governance and compliance needs connected to actual AI activities. Verify regulatory applicability before making any claim; a country or industry is insufficient.",
-      "roles": ["Head of AI Governance", "Chief Data Officer", "Chief Compliance Officer", "Head of AI Risk"],
+      "roles": [
+        "Head of AI Governance",
+        "Chief Data Officer",
+        "Chief Compliance Officer",
+        "Head of AI Risk"
+      ],
       "industry_roles": {
-        "Financial Services": ["Head of Model Risk", "Head of AI Governance"],
-        "Healthcare & Pharma": ["Head of Regulatory Affairs", "Head of AI Governance"],
-        "Automotive": ["Head of AI Governance", "Head of AI Compliance"]
+        "Financial Services": [
+          "Head of Model Risk",
+          "Head of AI Governance"
+        ],
+        "Healthcare & Pharma": [
+          "Head of Regulatory Affairs",
+          "Head of AI Governance"
+        ],
+        "Automotive": [
+          "Head of AI Governance",
+          "Head of AI Compliance"
+        ]
       }
     },
     "Cybersecurity / Penetration Testing": {
       "scope": "Cybersecurity, security assurance/testing and cyber risk ownership. Public contact research only; no scanning or penetration testing. Historical incidents alone do not establish current demand.",
-      "roles": ["Chief Information Security Officer", "Head of Cybersecurity", "Head of Application Security", "Head of Security Assurance"],
+      "roles": [
+        "Chief Information Security Officer",
+        "Head of Cybersecurity",
+        "Head of Application Security",
+        "Head of Security Assurance"
+      ],
       "industry_roles": {
-        "Manufacturing & Engineering": ["Head of OT Security", "Chief Information Security Officer"],
-        "Energy & Utilities": ["Head of OT Security", "Chief Information Security Officer"],
-        "Financial Services": ["Chief Information Security Officer", "Head of Cyber Risk"],
-        "Technology & Telecom": ["Chief Information Security Officer", "Head of Product Security"]
+        "Manufacturing & Engineering": [
+          "Head of OT Security",
+          "Chief Information Security Officer"
+        ],
+        "Energy & Utilities": [
+          "Head of OT Security",
+          "Chief Information Security Officer"
+        ],
+        "Financial Services": [
+          "Chief Information Security Officer",
+          "Head of Cyber Risk"
+        ],
+        "Technology & Telecom": [
+          "Chief Information Security Officer",
+          "Head of Product Security"
+        ]
       }
     },
     "Data & AI Strategy": {
       "scope": "Data/AI strategy, platforms and transformation responsibilities. Do not infer a funded initiative, supplier dissatisfaction or a specific BTO delivery capability.",
-      "roles": ["Chief Data Officer", "Chief AI Officer", "Chief Information Officer", "Head of Data and AI"],
+      "roles": [
+        "Chief Data Officer",
+        "Chief AI Officer",
+        "Chief Information Officer",
+        "Head of Data and AI"
+      ],
       "industry_roles": {
-        "Automotive": ["Chief Information Officer", "Head of Data and AI"],
-        "Manufacturing & Engineering": ["Head of Industrial AI", "Chief Information Officer"],
-        "Retail & Consumer": ["Chief Information Officer", "Head of Analytics"],
-        "Financial Services": ["Chief Data Officer", "Head of Data Strategy"],
-        "Healthcare & Pharma": ["Chief Data Officer", "Head of Data and AI"]
+        "Automotive": [
+          "Chief Information Officer",
+          "Head of Data and AI"
+        ],
+        "Manufacturing & Engineering": [
+          "Head of Industrial AI",
+          "Chief Information Officer"
+        ],
+        "Retail & Consumer": [
+          "Chief Information Officer",
+          "Head of Analytics"
+        ],
+        "Financial Services": [
+          "Chief Data Officer",
+          "Head of Data Strategy"
+        ],
+        "Healthcare & Pharma": [
+          "Chief Data Officer",
+          "Head of Data and AI"
+        ]
       }
     }
+  },
+  "revenue_minimums": [
+    0,
+    100000000,
+    250000000,
+    500000000,
+    1000000000,
+    2000000000,
+    4000000000
+  ],
+  "revenue_maximums": [
+    250000000,
+    500000000,
+    1000000000,
+    2000000000,
+    4000000000,
+    null
+  ],
+  "defaults": {
+    "country": "Germany",
+    "industry": "All industries",
+    "service": "Data & AI Strategy",
+    "min_revenue_eur": 100000000,
+    "max_revenue_eur": null,
+    "company_count": 15
   }
 }

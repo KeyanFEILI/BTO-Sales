@@ -7,19 +7,25 @@ description: Select companies locally from the bundled BTO company database and 
 
 Use the bundled database, not company discovery. This is a separate workflow from the original Sales prospect skill: selecting the brief authorizes contact research without an additional company-approval stage.
 
-## Five choices together
+## Show the ready form first
 
-Read `data/catalog.json` for services, industries and revenue choices. Ask only for missing choices: **country/location, industry, BTO service, revenue range, company count**. Country choices are Germany, Austria, Switzerland and Barcelona (city, not all Spain). Count choices are 5, 10 and 15; the engine also accepts an explicitly requested count up to 200. One service is selected per brief. Prefill supplied answers and never repeat a completed questionnaire.
+When choices are missing, display the **prebuilt, single-screen questionnaire immediately**. Do not read the catalog, company database, contacts, browse, perform research or show separate native question cards before displaying it. The controls and defaults are already packaged in the assets. There is no loading screen, company-count calculation or network request on the form's startup path.
 
-Use native clickable controls if the host can display all five choices together. Do not invent a native tool or claim Markdown options are buttons. Otherwise prepare the bundled, self-contained clickable form:
+On a host supporting inline HTML, copy `assets/questionnaire-inline.html` into this chat's explicitly writable visualization directory (otherwise this task's durable work directory). Confirm the copy exists, then emit the host's supported inline content reference to that **chat-owned copy**, never the installed cache or source asset. On Codex's visualization surface the reference is `visualize{"path":"<actual-absolute-path-with-forward-slashes>"}`. End the response and wait for submission. Use no questionnaire-preparation commentary. Do not invent a renderer on hosts that lack it.
+
+On other hosts, immediately copy the prebuilt `assets/questionnaire.html` into the session's output directory and provide its downloadable-file link. It opens the same form. No Python execution, catalog loading or company data is needed for either default display. If the user reports a rendering failure, use this ready standalone form without another failed inline reference. Native question cards or prose are a last resort when both form surfaces are unavailable; explain that specific host limitation.
+
+The five groups are location, industry, BTO service, **independently selectable minimum and maximum annual revenue**, and company count. Defaults: Germany; All industries; Data & AI Strategy; minimum EUR 100m and no upper limit; 15 companies. Bounds are inclusive. Maximum below minimum blocks submission with an inline error and is rejected by the selection engine. Never swap, clamp or silently broaden the bounds. Barcelona means city only. The engine supports explicit requests up to 200 companies.
+
+`Find prospects` sends the submitted brief through the documented host follow-up bridge when present. Saving form choices is draft restoration, not submission. A standalone host provides copy/download of the brief. Do not research before the user submits.
+
+Canonical brief JSON inside `bto_prospect_finder`: `country`, `industry`, `service`, `min_revenue_eur`, `max_revenue_eur`, `company_count`. Use `null` for no upper limit. Legacy `revenue_range` briefs remain accepted and normalize to numeric bounds. Preserve answers already supplied. For partial prefills only, use the lightweight helper below, which reads the small catalog but never companies or contacts:
 
 ```sh
-python <skill>/scripts/finder.py form --output <session>/questionnaire.html
+python <skill>/scripts/finder.py form --answers <partial-brief.json> --inline --output <chat-owned-path>/prospect-form.html
 ```
 
-Optionally add `--answers <partial-brief.json>`. Link the generated file using the host's supported downloadable-file link. It displays all five questions together, shows local match counts and lets the user copy/download a complete brief to return to chat. No account, API, server or visualization renderer is required. Do not emit a Codex visualization marker in ChatGPT. When inline HTML is unavailable, explain in one sentence that the form opens as a downloaded HTML file. Never respond with "Visualization unavailable" as the end of the workflow. If files and native controls are both unavailable, offer a compact text questionnaire and disclose that host limitation.
-
-Brief JSON uses `country`, `industry`, `service`, `revenue_range`, `company_count`. The form returns these inside `bto_prospect_finder`. Defaults are Germany, All industries, Data & AI Strategy, All recorded revenue, 15, but present them for submission rather than silently researching on first invocation. A complete valid user request is already a submission.
+Omit `--inline` for a standalone document. A complete valid user request is already a submission: validate it and proceed without repeating the form. Read `data/catalog.json` for buyer profiles only after the brief has been submitted.
 
 ## Local selection and cached contacts
 

@@ -83,9 +83,27 @@ def companies(catalog, path=None):
     return result
 
 
+def revenue_bounds(value, catalog):
+    if "min_revenue_eur" in value or "max_revenue_eur" in value:
+        if "min_revenue_eur" not in value or "max_revenue_eur" not in value:
+            raise ValueError("Supply both minimum and maximum revenue; use null for no upper limit")
+        low, high = value["min_revenue_eur"], value["max_revenue_eur"]
+        if "revenue_range" in value and catalog["revenue_ranges"].get(value["revenue_range"]) != [low, high]:
+            raise ValueError("Conflicting revenue bounds and legacy range")
+    else:
+        if value.get("revenue_range") not in catalog["revenue_ranges"]:
+            raise ValueError("Select minimum and maximum revenue")
+        low, high = catalog["revenue_ranges"][value["revenue_range"]]
+    if isinstance(low, bool) or not isinstance(low, int) or low < 0:
+        raise ValueError("Revenue minimum must be a nonnegative whole-euro amount")
+    if high is not None and (isinstance(high, bool) or not isinstance(high, int) or high < low):
+        raise ValueError("Revenue maximum must be at least the minimum, or null for no upper limit")
+    return low, high
+
+
 def brief(value, catalog):
     value = value.get("bto_prospect_finder", value)
-    for key in ["country", "industry", "service", "revenue_range", "company_count"]:
+    for key in ["country", "industry", "service", "company_count"]:
         if key not in value:
             raise ValueError("Missing choice: " + key)
     if value["country"] not in catalog["countries"]:
@@ -94,15 +112,11 @@ def brief(value, catalog):
         raise ValueError("Unknown industry")
     if value["service"] not in catalog["services"]:
         raise ValueError("Unknown BTO service")
-    if value["revenue_range"] not in catalog["revenue_ranges"]:
-        raise ValueError("Unknown revenue range")
     count = value["company_count"]
     if isinstance(count, bool) or not isinstance(count, int) or not 1 <= count <= 200:
         raise ValueError("Company count must be an integer from 1 to 200")
-    low, high = catalog["revenue_ranges"][value["revenue_range"]]
-    if low < 0 or (high is not None and high < low):
-        raise ValueError("Revenue maximum below minimum")
-    return {key: value[key] for key in ["country", "industry", "service", "revenue_range", "company_count"]}
+    low, high = revenue_bounds(value, catalog)
+    return {**{key: value[key] for key in ["country", "industry", "service", "company_count"]}, "min_revenue_eur": low, "max_revenue_eur": high}
 
 
 def eligible(company, choices, catalog):
@@ -115,7 +129,7 @@ def eligible(company, choices, catalog):
     if choices["industry"] != "All industries" and company["industry_group"] != choices["industry"]:
         return False
     revenue = company.get("annual_revenue_eur")
-    low, high = catalog["revenue_ranges"][choices["revenue_range"]]
+    low, high = revenue_bounds(choices, catalog)
     return isinstance(revenue, (int, float)) and not isinstance(revenue, bool) and math.isfinite(revenue) and revenue >= low and (high is None or revenue <= high)
 
 
@@ -289,14 +303,10 @@ def markdown(rows):
     return "\n".join(lines) + "\n"
 
 
-def prepare_form(catalog, all_companies, output, answers=None):
-    defaults = {"country": "Germany", "industry": "All industries", "service": "Data & AI Strategy", "revenue_range": "All recorded revenue", "company_count": 15}
-    if answers:
-        defaults.update(answers.get("bto_prospect_finder", answers))
-    brief(defaults, catalog)
-    payload = {"catalog": catalog, "initial": defaults, "companies": [[c["country"], norm(c.get("city", "")), c["industry_group"], c.get("annual_revenue_eur")] for c in all_companies]}
-    html = (ROOT / "assets/questionnaire.html").read_text(encoding="utf-8")
-    html = html.replace("/*BTO_DATA*/null", json.dumps(payload, ensure_ascii=True).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026"))
+def prepare_form(catalog, all_companies, output, answers=None, inline=False):
+    # all_companies is retained for existing callers; opening the form never uses it.
+    from forms import render_form
+    html = render_form(catalog, answers, inline=inline)
     output = Path(output)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(html, encoding="utf-8")
@@ -309,6 +319,7 @@ def main():
     form = sub.add_parser("form")
     form.add_argument("--output", required=True)
     form.add_argument("--answers")
+    form.add_argument("--inline", action="store_true")
     pick = sub.add_parser("select")
     pick.add_argument("--brief", required=True)
     pick.add_argument("--cache", default=str(ROOT / "data/contacts.json"))
@@ -325,12 +336,12 @@ def main():
     sub.add_parser("validate")
     args = parser.parse_args()
     catalog = read_json(ROOT / "data/catalog.json")
-    all_companies = companies(catalog)
-    known_ids = {c["company_id"] for c in all_companies}
     if args.command == "form":
-        prepare_form(catalog, all_companies, args.output, read_json(args.answers) if args.answers else None)
+        prepare_form(catalog, None, args.output, read_json(args.answers) if args.answers else None, inline=args.inline)
         print(json.dumps({"path": Path(args.output).resolve().as_posix()}))
         return
+    all_companies = companies(catalog)
+    known_ids = {c["company_id"] for c in all_companies}
     cache = validate_cache(read_json(getattr(args, "cache", ROOT / "data/contacts.json")), catalog, known_ids, args.as_of)
     if args.command == "select":
         selection = select(all_companies, brief(read_json(args.brief), catalog), cache, catalog, args.as_of, args.refresh)

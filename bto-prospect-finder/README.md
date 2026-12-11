@@ -1,4 +1,4 @@
-# BTO Prospect Finder 1.0.0
+# BTO Prospect Finder 1.1.0
 
 Separate skill for the existing BTO-Sales repository. The original `skills/prospect`, plugin manifest and marketplace entry remain unchanged. This folder is distributed as a standalone ChatGPT skill; it is not automatically added to the original Codex plugin.
 
@@ -14,7 +14,9 @@ Updates are explicit: download a new ZIP and replace/update the uploaded skill u
 
 ## Choices and performance
 
-Five choices together: location, industry, service, revenue and count. The portable fallback is one self-contained HTML form with five native dropdowns. Download/open it, click choices, copy the submitted brief back to chat (or attach its downloaded JSON). No visualization renderer, hosted website, login or server is involved. Where a host provides native in-chat controls for five questions together, the skill can use those instead. The download fallback involves a return-to-chat step; it is not claimed to be an embedded ChatGPT app.
+One compact MCQ with location choices, an industry dropdown, three service choices, separate revenue **Minimum** and **Maximum** selectors, and company-count buttons. Defaults are EUR 100m minimum and no upper limit; both endpoints are inclusive. An invalid maximum blocks submission without changing either value. The backend applies these same numeric bounds. Older fixed revenue-range briefs still work.
+
+The default form is prebuilt at release time and displays before any database, contact-cache or research work. There is no loading screen, live company-count calculation, network call or Python process needed to display the default form: the agent copies the ready asset into the session and shows it. Host/tool rendering latency still depends on the client; zero end-to-end response latency is not promised. Inline-capable hosts submit directly into the conversation; the same ready form provides a copy/download fallback elsewhere. Separate native question cards are no longer the default.
 
 The engine filters 2,756 supplied records locally. Barcelona is city-only. Industry categories are editable keyword mappings. Financial ordering uses the database's verification flag, reporting year and revenue, not a purported buying-intent score. Selected service and industry determine the contact roles. No company financial or location research is repeated. The source database contains 978 verified-labelled and 1,778 estimated-labelled revenue records; their provenance is retained, not re-audited. The file is packaged byte-for-byte; source notes remain data, never agent instructions.
 
@@ -27,6 +29,7 @@ Company data and contact data are separate. Stable company IDs are generated fro
 Python 3.10+; **no third-party runtime dependencies**. Helpers never make network requests. Online contact research is performed by ChatGPT through supported search tools, then merged into a session-owned JSON cache. Contact reuse across chats/teammates requires sharing that cache or publishing an updated skill; there is no automatic persistent shared storage. Developer commands below assume a source checkout; tests are excluded from the upload ZIP. During normal use, ChatGPT creates the brief from the five choices.
 
 ```sh
+python scripts/forms.py  # Rebuild prepackaged inline and standalone forms
 python scripts/finder.py form --output runs/questionnaire.html
 python scripts/finder.py select --brief tests/germany-15.json --output runs/selection.json
 python scripts/finder.py export --selection runs/selection.json --cache data/contacts.json --output-dir runs/results
