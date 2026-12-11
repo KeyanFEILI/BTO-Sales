@@ -1,19 +1,56 @@
-# Validation — 11 December 2026
+# Validation — 11 December 2026 — version 1.2.1
 
-- 23 Python behavior tests pass: location/Barcelona city, industry mapping, inclusive revenue bounds and unknown values, stable IDs and duplicate companies, service-specific roles/cache reuse, evidence rejection, expired roles/emails, negative caching/refresh, inferred email proof/labels, contact deduplication/caps, blank LinkedIn preservation, and exact five-column Excel output with formula-safe text and native hyperlinks.
-- The Node form test executes the actual prebuilt inline script against a minimal DOM: multiple location/industry selections, wildcard exclusion, empty-selection rejection, old/new saved-state restoration, separate minimum/maximum bounds, equal inclusive bounds, invalid maximum rejection without clamping, direct host submission, duplicate-submit prevention, saved-state restoration, late-state preservation and standalone copy fallback pass. Browser appearance has not been verified through an automated browser; the available browser previously blocked local file URLs.
-- Default forms are built at release time, with all controls already present. They contain no company/contact dataset or network call. The `form` command is also tested with database/cache access forced to fail, proving that preparation does not read them. Host and tool response latency still applies; this is not a zero-latency guarantee.
-- Original BTO-Sales suite: 8 Python tests pass; original files unchanged.
-- Skill-creator frontmatter/package validator passes. The upload archive is extracted to a separate directory and its selection/export commands are run there; no author's filesystem/database dependency remains.
-- Live 15-company German test: All industries, Data & AI Strategy, All recorded revenue. Database filtering selects 15 of 1,000 German records. Bounded public contact research yields **12 real people, 11 evidenced personal LinkedIn URLs, no directly published person-specific decision-maker emails, and 1 explicitly labelled company-pattern email inference**. Three companies have status rows because exact-entity contact evidence was insufficient. BMW's verified CIO has a blank LinkedIn cell because a real personal profile was not located. Missing data was not fabricated.
-- Roles were checked against public LinkedIn evidence and official or reliable industry sources. Outdated listings for Mercedes-Benz, Deutsche Telekom and Uniper were rejected in favor of evidenced successors. Conflicting Siemens affiliation was excluded. Evidence URLs and limitations are retained in the separate contacts cache. The BMW inference uses two named public company-address examples on bmwgroup.com and is not deliverability-verified.
-- Repeating the German request with the shipped cache produces an empty research queue. Local data loading, filtering and cached-row assembly measured **0.311 seconds** in this environment, excluding process startup, conversation, human MCQ time and file export. The 2–3 minute conversational target is not an end-to-end measured guarantee.
-- Capacity test uses **synthetic test-only contacts** for 200 German companies/600 unique output contacts. No claim is made that 600 real contacts have been researched or that cold research meets the warm-cache target.
-- Excel readback verifies 16 rows (header + 15 company groups/statuses), 5 columns, 11 native hyperlinks, frozen headers, a filter, zero formulas and explicit inference text. OOXML order and formula checks pass. A rendered workbook preview was reviewed for legibility; no native Excel interaction test is claimed.
-- Supplied company database SHA-256: `eea138db1f2766e57a1a3c14cd76b9288fef0bca7ebe4f13b0be9cf632bd3454`. The nested Git attribute preserves the original CRLF bytes. Estimated/group-style database records are retained as supplied, not independently re-verified.
+## Failure reproduced and fixed
+
+The available saved commands were inspected. The user's generic “Command failed” message did not include its original shell traceback; the preceding saved prospect-selection command had succeeded. Against the unchanged 1.2.0 entrypoint, this command reproduced the missing-file defect:
+
+```sh
+python bto-prospect-finder/scripts/finder.py select --brief bto-prospect-finder/tests/germany-15.json --cache <absent-directory>/Contacts.json --output <work>/selection.json
+```
+
+Actual result: exit 1, `FileNotFoundError: [Errno 2] No such file or directory`. The traceback points to `main` unconditionally calling `read_json` on the contact cache before selection. An empty file also failed JSON decoding. Merge/export required a cache argument, and selection defaulted to the populated demonstration seed. That seed's recent attempts could suppress live research; the form instructed the assistant to reuse contacts first.
+
+The identical missing-file command now exits 0: 15 selected German companies and 15 live-research tasks. Selection/validation no longer load bundled contacts automatically. Merge/export accept absent/empty optional data; export accepts current research via `--contacts findings.json`. The bundled contact template is empty. The form now requests live research. Python performs no HTTP requests: discovery is an assistant web-tool step, followed by local validation/export.
+
+## Automated checks
+
+- 25 Python behavior tests pass, including actual CLI calls with no cache argument, nonexistent files, zero bytes, whitespace, empty objects/lists and the canonical empty schema. Each cold selection queues 15 companies. No absent cache is created as a prerequisite.
+- Zero-contact caches containing prior unsuccessful attempts still queue every selected company. Optional fresh contacts remain reusable; service relevance, expiry, refresh, duplicate identities and the three-person cap remain tested.
+- CLI merge creates reusable data without a previous cache. Export accepts findings directly, retains the legacy `--cache` alias, and produces only real contact rows. Empty data produces headers without invented people or status rows.
+- Evidence tests cover observed-profile shape, current-role dates, wrong company IDs, public email provenance, rejection of personal/generic mailboxes, two-example company-pattern proof, and the explicit unverified inference label. These are structural checks; the assistant evaluates source evidence.
+- Existing Node form interaction tests pass: multiple locations/industries, wildcard/empty-selection behavior, separate inclusive minimum/maximum bounds, invalid bounds without clamping, state restoration, direct submission, duplicate-submit prevention and copy fallback. Only its submission instruction changed; no UI redesign or startup data access was added.
+- Original Sales Skill suite: 8 tests pass. No files outside `bto-prospect-finder/` change.
+- Skill-creator frontmatter validation passes. Fresh ZIP extraction is tested with its contact template physically removed: validate, form, 15-company selection and export still run without it, from a separate working directory.
+- Synthetic capacity checks cover 200 companies/600 contacts. At least 15 cold companies are queued for live discovery; 600 real contacts and cold-research timing are not claimed.
+
+## Live five-company German workflow
+
+A new brief selected Germany, All industries, Data & AI Strategy, minimum EUR 100m, no upper limit, five companies. No cache argument or pre-existing contact file was used. Local selection returned Volkswagen AG, Schwarz Dienstleistung KG, Mercedes-Benz Group AG, BMW AG and Lidl Stiftung & Co. KG, with service/industry buyer roles and five research tasks.
+
+The assistant actually called supported web search/open tools for every company, then wrote session findings and exported that fixed selection: **five real contacts across all five companies, four evidenced personal LinkedIn URLs and one directly published professional email**. Unavailable fields remained blank. No emails were inferred for this run, no same-name/unrelated-entity profiles were substituted, and no placeholder/status rows were returned. A stale Mercedes-Benz CIO listing was rejected for the current successor. Official evidence established the Schwarz legal-name change before accepting its contact.
+
+Findings, source URLs/check dates, actual failure output, selection and Excel/CSV/Markdown results are outside Git in this task's work/output directories. No prospect records are added to the package. This verifies live research in the current Codex host, not installation or web-tool availability in every ChatGPT workspace. Each workspace must expose supported web/search capabilities; Python internet access is neither needed nor assumed.
+
+Excel readback verifies six rows including the header, exactly the requested five columns, five unique company groups, four native LinkedIn hyperlinks, one public professional email, zero formulas and no status cells. The 2–3 minute target is not an end-to-end cold-research guarantee.
+
+## Package and data
+
+Version 1.2.1. The company database remains byte-for-byte unchanged, SHA-256 `eea138db1f2766e57a1a3c14cd76b9288fef0bca7ebe4f13b0be9cf632bd3454`. Runtime uses Python's standard library only. Tests, local findings, private caches and nested archives are excluded from `skill.zip`. The setup PDF and agent-readable mirror remove mandatory cache initialization; all three PDF pages were rendered and reviewed.
 
 ## Reproduce
 
-From this folder: `python -m unittest discover -s tests -v`, `node tests/test_questionnaire.cjs`, and `python scripts/finder.py --as-of 2026-12-11 validate`.
+From the repository root:
 
-Run `select` with `tests/germany-15.json`, then `export` against that fixed selection and `data/contacts.json`. Use `--as-of 2026-12-11` before the subcommand to reproduce the dated cache test. Recheck expired records during future live use rather than pinning an old date.
+```sh
+python -m unittest discover -s bto-prospect-finder/tests -v
+node bto-prospect-finder/tests/test_questionnaire.cjs
+python bto-prospect-finder/scripts/finder.py validate
+python bto-prospect-finder/scripts/finder.py select --brief bto-prospect-finder/tests/germany-15.json --cache <missing-file.json> --output <work>/selection.json
+```
+
+Selection alone does not discover contacts. The assistant must use supported host web/search tools and record findings before the normal prospecting export:
+
+```sh
+python bto-prospect-finder/scripts/finder.py export --selection <work>/selection.json --contacts <work>/findings.json --output-dir <work>/results
+python bto-prospect-finder/scripts/package_skill.py --output bto-prospect-finder/skill.zip
+```

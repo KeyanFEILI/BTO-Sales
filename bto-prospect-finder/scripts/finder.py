@@ -22,6 +22,19 @@ def read_json(path):
     return json.loads(Path(path).read_text(encoding="utf-8-sig"))
 
 
+def load_cache(path=None):
+    """An optional cache never has to exist before the first live research run."""
+    empty = {"schema_version": 1, "contacts": [], "email_patterns": [], "research_attempts": []}
+    if path is None:
+        return empty
+    try:
+        text = Path(path).read_text(encoding="utf-8-sig")
+    except FileNotFoundError:
+        return empty
+    value = json.loads(text) if text.strip() else None
+    return empty if value in (None, {}, []) else value
+
+
 def write_json(path, value):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -164,6 +177,8 @@ def pattern_address(pattern, person):
 
 
 def validate_cache(cache, catalog, known_ids, as_of):
+    if not isinstance(cache, dict):
+        raise ValueError("Contact findings require a JSON object with schema_version and three arrays")
     if cache.get("schema_version") != 1:
         raise ValueError("Unsupported contact cache schema")
     for field in ["contacts", "email_patterns", "research_attempts"]:
@@ -246,7 +261,7 @@ def select(all_companies, choices, cache, catalog, as_of, refresh=False):
         entry["buyer_roles"] = buyer_roles(company, choices["service"], catalog)
         entry["cached_contacts"] = cache_contacts(cache, company["company_id"], choices["service"], as_of)[:3]
         selected.append(entry)
-        checked = any(a["company_id"] == company["company_id"] and a["service"] == choices["service"] and age(a["checked_on"], as_of) <= 14 for a in cache["research_attempts"])
+        checked = bool(entry["cached_contacts"]) and any(a["company_id"] == company["company_id"] and a["service"] == choices["service"] and age(a["checked_on"], as_of) <= 14 for a in cache["research_attempts"])
         expired = any(c["company_id"] == company["company_id"] and choices["service"] in c["services"] and age(c["checked_on"], as_of) > 90 for c in cache["contacts"])
         if len(entry["cached_contacts"]) < 3 and (refresh or expired or not checked):
             queue.append({"company_id": company["company_id"], "company_name": company["company_name"], "roles": entry["buyer_roles"], "existing_profile_keys": [profile_key(c["linkedin_url"]) for c in entry["cached_contacts"] if c.get("linkedin_url")], "existing_names": [c["name"] for c in entry["cached_contacts"]], "remaining_slots": 3 - len(entry["cached_contacts"])})
@@ -297,8 +312,6 @@ def output_rows(selection, cache, as_of):
             emitted += 1
             if emitted == 3:
                 break
-        if not emitted:
-            rows.append([company["company_name"], "Not found", "", "", ""])
     return rows
 
 
@@ -333,18 +346,19 @@ def main():
     form.add_argument("--inline", action="store_true")
     pick = sub.add_parser("select")
     pick.add_argument("--brief", required=True)
-    pick.add_argument("--cache", default=str(ROOT / "data/contacts.json"))
+    pick.add_argument("--cache", help="Optional previous research; omitted or missing means a cold start")
     pick.add_argument("--output", required=True)
     pick.add_argument("--refresh", action="store_true")
     merge = sub.add_parser("merge")
-    merge.add_argument("--cache", required=True)
+    merge.add_argument("--cache", help="Optional previous research to extend")
     merge.add_argument("--incoming", required=True)
     merge.add_argument("--output", required=True)
     export = sub.add_parser("export")
     export.add_argument("--selection", required=True)
-    export.add_argument("--cache", required=True)
+    export.add_argument("--contacts", "--cache", dest="cache", help="Current session findings, optionally including reusable contacts")
     export.add_argument("--output-dir", required=True)
-    sub.add_parser("validate")
+    validate = sub.add_parser("validate")
+    validate.add_argument("--cache", help="Optionally validate an existing contact file too")
     args = parser.parse_args()
     catalog = read_json(ROOT / "data/catalog.json")
     if args.command == "form":
@@ -353,7 +367,7 @@ def main():
         return
     all_companies = companies(catalog)
     known_ids = {c["company_id"] for c in all_companies}
-    cache = validate_cache(read_json(getattr(args, "cache", ROOT / "data/contacts.json")), catalog, known_ids, args.as_of)
+    cache = validate_cache(load_cache(args.cache), catalog, known_ids, args.as_of)
     if args.command == "select":
         selection = select(all_companies, brief(read_json(args.brief), catalog), cache, catalog, args.as_of, args.refresh)
         write_json(args.output, selection)
@@ -379,7 +393,7 @@ def main():
             writer.writerows([["'" + v if v.lstrip().startswith(("=", "+", "-", "@")) else v for v in row] for row in rows])
         write_xlsx(target / "results.xlsx", HEADERS, rows)
         write_json(target / "research-log.json", {"as_of": args.as_of.isoformat(), "brief": selection["brief"], "companies": [{k: v for k, v in c.items() if k != "cached_contacts"} for c in selection["companies"]], "research_attempts": [a for a in cache["research_attempts"] if a["company_id"] in {c["company_id"] for c in selection["companies"]}]})
-        print(json.dumps({"companies": len(selection["companies"]), "contacts": sum(r[1] != "Not found" for r in rows), "xlsx": (target / "results.xlsx").resolve().as_posix()}))
+        print(json.dumps({"companies": len(selection["companies"]), "contacts": len(rows), "xlsx": (target / "results.xlsx").resolve().as_posix()}))
     else:
         print(json.dumps({"companies": len(all_companies), "contacts": len(cache["contacts"]), "status": "valid"}))
 

@@ -1,6 +1,6 @@
 # BTO Prospect Finder Team Setup
 
-Version 1.2.0; reviewed 11 December 2026.
+Version 1.2.1; reviewed 11 December 2026.
 
 
 ## Part 1 - For the person: Set up BTO Prospect Finder
@@ -110,7 +110,7 @@ This repository's existing plugin marketplace installs the original prospect wor
 ### 4. Verify the installed files and run locally
 
 
-Resolve skill to the installed bto-prospect-finder directory and work to a writable test directory outside the skill, plugin cache and Git. Confirm SKILL.md, data/companies.json, data/catalog.json, data/contacts.json, scripts/finder.py, scripts/xlsx_table.py and assets/questionnaire.html and assets/questionnaire-inline.html exist. Read the installed SKILL.md and catalog version; compare runtime/data files with the fetched source. Do not edit the installed source during this smoke test.
+Resolve skill to the installed bto-prospect-finder directory and work to a writable test directory outside the skill, plugin cache and Git. Confirm SKILL.md, data/companies.json, data/catalog.json, scripts/finder.py, scripts/xlsx_table.py and assets/questionnaire.html and assets/questionnaire-inline.html exist. Read the installed SKILL.md and catalog version; compare runtime/data files with the fetched source. Do not edit the installed source during this smoke test.
 
 
 ```text
@@ -135,20 +135,20 @@ python <skill>/scripts/finder.py select
   --brief <work>/brief.json --output <work>/selection.json
 python <skill>/scripts/finder.py export
   --selection <work>/selection.json
-  --cache <skill>/data/contacts.json --output-dir <work>/results
+  --output-dir <work>/results
 ```
 
 
-The last two commands wrap for readability; invoke each as one argument list, not separate shell commands. Verify 15 German company records when available, at most three unique contacts each, and a readable results.xlsx with exactly: Company | Contact Name | Job Title | LinkedIn Profile | Business Email. Missing data stays blank or a Not found status row; inferred emails remain labelled unverified. Use today's date. Expired cache entries may create a research queue: report it without performing live research or backdating checks.
+The last two commands wrap for readability; invoke each as one argument list, not separate shell commands. Verify 15 German company records when available, at most three unique contacts each, and a readable results.xlsx with exactly: Company | Contact Name | Job Title | LinkedIn Profile | Business Email. This offline smoke test must queue all 15 companies and produce a header-only Excel. No pre-existing contacts file is required. Do not claim contacts were researched. Normal prospecting then uses supported host web/search tools before export --contacts findings.json. Unknown fields stay blank; inferred emails remain labelled unverified. Use today's date.
 
 
 ### 5. Preserve contact data and handle updates
 
 
-Create a writable user-data directory outside Git and replaceable skill/plugin folders. If no working cache exists, copy the packaged contact seed there; otherwise keep the existing cache. Tell the user its path and how to attach/export it in later chats. Do not promise automatic cross-chat or team synchronization. No additional application, Node.js, ReportLab, browser driver or pip packages are needed for runtime.
+Create a writable user-data directory outside Git and replaceable skill/plugin folders. Keep any existing cache there without overwriting it. No cache initialization is needed: new requests filter Companies.json and research people online. The packaged contacts.json is an empty optional template. Tell the user how to retain findings for later reuse. Do not promise automatic cross-chat or team synchronization. No additional application, Node.js, ReportLab, browser driver or pip packages are needed for runtime.
 
 
-On update, retain a full backup of the existing skill and user cache outside watched skills roots. Validate the staged version first. Reconcile any packaged seed changes into the writable cache using finder.py merge with preserved evidence/check dates. Do not replace newer verified records with older seed data. If schema or company-ID compatibility fails, preserve the original cache and report that specific blocker. Replace only this skill folder after successful checks; keep the backup for rollback. Never delete unrelated files or change the original Sales/HR plugins.
+On update, retain a full backup of the existing skill and user cache outside watched skills roots. Validate the staged version first. There is no populated seed to merge. Preserve any user contact data and its evidence/check dates; optional finder.py merge can combine actual research findings later. If schema or company-ID compatibility fails, preserve the original cache and report that specific blocker. Replace only this skill folder after successful checks; keep the backup for rollback. Never delete unrelated files or change the original Sales/HR plugins.
 
 
 ### 6. Verify discovery and report the result

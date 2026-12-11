@@ -1,6 +1,7 @@
 import copy
 import importlib.util
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -161,10 +162,46 @@ class FinderTests(unittest.TestCase):
         cache["contacts"] = [self.person()]
         self.assertEqual(len(finder.output_rows(selected, cache, self.today)), 1)
 
-    def test_no_contact_status_row(self):
+    def test_no_contact_means_no_placeholder_or_status_row(self):
         selected = finder.select(self.companies, {**self.choices, "company_count": 1}, self.empty(), self.catalog, self.today)
-        row = finder.output_rows(selected, self.empty(), self.today)[0]
-        self.assertEqual(row[1:], ["Not found", "", "", ""])
+        self.assertEqual(finder.output_rows(selected, self.empty(), self.today), [])
+
+    def test_cli_without_or_with_empty_contact_files(self):
+        with tempfile.TemporaryDirectory() as target:
+            target = Path(target)
+            choices = target / "brief.json"
+            finder.write_json(choices, self.choices)
+            for content in [None, "", "  \n", "{}", "[]", json.dumps(self.empty())]:
+                cache_path = target / ("cache-" + str(len(str(content))) + ".json")
+                if content is not None:
+                    cache_path.write_text(content, encoding="utf-8")
+                for cache_args in [[], ["--cache", str(cache_path)]]:
+                    result = subprocess.run([sys.executable, str(ROOT / "scripts/finder.py"), "--as-of", self.today.isoformat(), "select", "--brief", str(choices), "--output", str(target / "selection.json"), *cache_args], capture_output=True, text=True, cwd=target)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    selection = finder.read_json(target / "selection.json")
+                    self.assertEqual(len(selection["companies"]), 15)
+                    self.assertEqual(len(selection["research_queue"]), 15)
+                    self.assertTrue(all(not c["cached_contacts"] for c in selection["companies"]))
+                if content is None:
+                    self.assertFalse(cache_path.exists())
+
+            incoming = self.empty()
+            incoming["contacts"] = [self.person(selection["companies"][0]["company_id"])]
+            finder.write_json(target / "findings.json", incoming)
+            result = subprocess.run([sys.executable, str(ROOT / "scripts/finder.py"), "--as-of", self.today.isoformat(), "merge", "--incoming", str(target / "findings.json"), "--output", str(target / "merged.json")], capture_output=True, text=True, cwd=target)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(len(finder.read_json(target / "merged.json")["contacts"]), 1)
+            for data_args in [[], ["--cache", str(target / "missing.json")], ["--contacts", str(target / "findings.json")]]:
+                result = subprocess.run([sys.executable, str(ROOT / "scripts/finder.py"), "--as-of", self.today.isoformat(), "export", "--selection", str(target / "selection.json"), "--output-dir", str(target / "results"), *data_args], capture_output=True, text=True, cwd=target)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(json.loads(result.stdout)["contacts"], 1 if "--contacts" in data_args else 0)
+                self.assertNotIn("Not found", (target / "results/results.md").read_text(encoding="utf-8"))
+
+    def test_zero_contact_attempts_do_not_suppress_live_research(self):
+        cache = self.empty()
+        selection = finder.select(self.companies, self.choices, cache, self.catalog, self.today)
+        cache["research_attempts"] = [{"company_id": c["company_id"], "service": self.choices["service"], "checked_on": self.today.isoformat(), "outcome": "not_found", "note": "Synthetic prior attempt with no reusable contacts."} for c in selection["companies"]]
+        self.assertEqual(len(finder.select(self.companies, self.choices, cache, self.catalog, self.today)["research_queue"]), 15)
 
     def test_verified_person_without_profile_keeps_link_blank(self):
         cache = self.empty()

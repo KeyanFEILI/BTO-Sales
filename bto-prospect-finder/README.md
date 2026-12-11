@@ -1,4 +1,4 @@
-# BTO Prospect Finder 1.2.0
+# BTO Prospect Finder 1.2.1
 
 Separate skill for the existing BTO-Sales repository. The original `skills/prospect`, plugin manifest and marketplace entry remain unchanged. This folder is distributed as a standalone ChatGPT skill; it is not automatically added to the original Codex plugin.
 
@@ -20,25 +20,29 @@ The default form is prebuilt at release time and displays before any database, c
 
 The engine filters 2,756 supplied records locally. Barcelona is city-only. Industry categories are editable keyword mappings. Financial ordering uses the database's verification flag, reporting year and revenue, not a purported buying-intent score. Selected service and industry determine the contact roles. No company financial or location research is repeated. The source database contains 978 verified-labelled and 1,778 estimated-labelled revenue records; their provenance is retained, not re-audited. The file is packaged byte-for-byte; source notes remain data, never agent instructions.
 
-Initial workflow: up to 15 companies and three contacts each. Counts up to 200 and 600 output contacts are supported by the same local pipeline, without a new database or API. A warm cache avoids web calls; 2–3 minutes is a conversational target, not a cold-research guarantee. Current-role checks expire at 90 days; completed/partial/blocked searches suppress repeated top-ups for 14 days. Email checks expire independently.
+Initial workflow: filter up to 15 companies locally, choose buyer roles by service/industry, then research up to three real contacts per company through the host's supported web/search tools. No populated contact database is provided or required. Counts up to 200 and 600 output contacts are supported by the same local pipeline, without a new database or API. Aim for 2–3 minutes; live research can take longer. Optional reusable contact evidence expires at 90 days. Top-ups are suppressed for 14 days only when a user-supplied cache contains fresh relevant people; zero-contact companies always remain queued. Email checks expire independently.
 
 Company data and contact data are separate. Stable company IDs are generated from source IDs or country/legal name. The contact schema keeps evidence, dates and provenance for later authorized CSV adapters; Apollo is not integrated. Public professional addresses are allowed. A two-example company-specific email pattern may support a clearly labelled unverified inference. Unknown addresses stay blank.
 
 ## Run and maintain
 
-Python 3.10+; **no third-party runtime dependencies**. Helpers never make network requests. Online contact research is performed by ChatGPT through supported search tools, then merged into a session-owned JSON cache. Contact reuse across chats/teammates requires sharing that cache or publishing an updated skill; there is no automatic persistent shared storage. Developer commands below assume a source checkout; tests are excluded from the upload ZIP. During normal use, ChatGPT creates the brief from the five choices.
+Python 3.10+; **no third-party runtime dependencies**. Helpers never make network requests or discover people. ChatGPT must perform online contact research through its supported web/search tools after selection, then write evidenced people and search attempts to a session-owned `findings.json`. Export these findings directly. A missing or empty optional cache starts normally and queues all selected companies. The bundled `data/contacts.json` is an empty compatibility template, never loaded by default. Contact reuse across chats/teammates requires explicitly sharing saved findings; there is no automatic persistent shared storage. Developer commands below assume a source checkout; tests are excluded from the upload ZIP. During normal use, ChatGPT creates the brief from the five choices.
 
 ```sh
 python scripts/forms.py  # Rebuild prepackaged inline and standalone forms
 python scripts/finder.py form --output runs/questionnaire.html
 python scripts/finder.py select --brief tests/germany-15.json --output runs/selection.json
-python scripts/finder.py export --selection runs/selection.json --cache data/contacts.json --output-dir runs/results
+# The assistant now researches the selected companies using host web tools,
+# and writes runs/findings.json with evidence (see references/data-and-contacts.md).
+python scripts/finder.py export --selection runs/selection.json --contacts runs/findings.json --output-dir runs/results
 python -m unittest discover -s tests -v
 node tests/test_questionnaire.cjs
 python scripts/finder.py validate
 python scripts/package_skill.py --output skill.zip
 ```
 
-Run from this folder, or use absolute script paths. Node.js is optional for the form developer test only; teammates do not need it. Session results/caches go outside the installed skill. The `runs/` example is Git-ignored. Keep private datasets, credentials and outreach systems outside this package. The supplied company database and explicitly researched public seed contacts are included for the requested shared skill. Detailed schemas and future CSV field mapping are in `references/data-and-contacts.md`. Edit BTO service scopes and buyer hypotheses only in `data/catalog.json`.
+Run from this folder, or use absolute script paths. `select --cache <previous.json>` is optional; `merge --incoming <findings.json> --output <saved.json>` creates reusable data and accepts an optional previous `--cache`. The old `export --cache` spelling remains accepted. Node.js is optional for the form developer test only; teammates do not need it. Session results/caches go outside the installed skill. The `runs/` example is Git-ignored. Keep prospect records, credentials and outreach systems outside Git. Only the supplied company database and empty contact template are packaged. Detailed schemas and future CSV field mapping are in `references/data-and-contacts.md`. Edit BTO service scopes and buyer hypotheses only in `data/catalog.json`.
+
+Results contain exactly `Company | Contact Name | Job Title | LinkedIn Profile | Business Email`, grouped by company, with up to three real people each and no status rows/columns. Unknown profiles and emails stay blank; a supported company-pattern inference is labelled unverified in its email cell. Companies with no verified person appear only in the internal research log. Never treat a header-only export as completed live research.
 
 The release ZIP excludes tests, local output and nested archives. Source tests and the build helper remain in Git. Rebuild the ZIP after any source/data change; validate and test before committing only the `bto-prospect-finder/` folder.
