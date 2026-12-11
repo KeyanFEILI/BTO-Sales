@@ -4,6 +4,8 @@ Separate skill for the existing BTO-Sales repository. The original `skills/prosp
 
 ## Install and share
 
+For local Codex setup, give teammates [BTO Prospect Finder Team Setup.pdf](https://github.com/KeyanFEILI/BTO-Sales/blob/main/bto-prospect-finder/docs/BTO_Prospect_Finder_Team_Setup.pdf). Page 1 is for the person; pages 2-3 tell Codex how to install the separate skill, bundled data and scripts, verify them, preserve the contact cache and handle updates. Attach the PDF to Codex and send its setup prompt. GitHub sign-in or normal filesystem/network approvals may still need the person's action. The guide has a text-selectable PDF and a generated Markdown mirror for agent reading.
+
 Download `bto-prospect-finder/skill.zip` from this private repository. In an eligible ChatGPT workspace, open **Plugins → Skills → Add → Upload from your computer**, select the ZIP, allow the upload scan to finish, then enable/install it. Uploading and sharing must be enabled by workspace administrators. Ask: **“Use BTO Prospect Finder.”** Python/code execution and supported web search are needed for the full workflow. No external API key or access to the author's computer is required.
 
 Share the installed skill through **Skills → Share**, or give authorized teammates this ZIP. Availability and controls vary by workspace. Documentation: [Skills in ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt).
