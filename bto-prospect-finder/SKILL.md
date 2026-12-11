@@ -1,0 +1,64 @@
+---
+name: bto-prospect-finder
+description: Select companies locally from the bundled BTO company database and find up to three evidenced decision-makers per company, reusing a contact cache. Use for BTO Prospect Finder requests with LinkedIn profiles, business emails and Excel exports.
+---
+
+# BTO Prospect Finder
+
+Use the bundled database, not company discovery. This is a separate workflow from the original Sales prospect skill: selecting the brief authorizes contact research without an additional company-approval stage.
+
+## Five choices together
+
+Read `data/catalog.json` for services, industries and revenue choices. Ask only for missing choices: **country/location, industry, BTO service, revenue range, company count**. Country choices are Germany, Austria, Switzerland and Barcelona (city, not all Spain). Count choices are 5, 10 and 15; the engine also accepts an explicitly requested count up to 200. One service is selected per brief. Prefill supplied answers and never repeat a completed questionnaire.
+
+Use native clickable controls if the host can display all five choices together. Do not invent a native tool or claim Markdown options are buttons. Otherwise prepare the bundled, self-contained clickable form:
+
+```sh
+python <skill>/scripts/finder.py form --output <session>/questionnaire.html
+```
+
+Optionally add `--answers <partial-brief.json>`. Link the generated file using the host's supported downloadable-file link. It displays all five questions together, shows local match counts and lets the user copy/download a complete brief to return to chat. No account, API, server or visualization renderer is required. Do not emit a Codex visualization marker in ChatGPT. When inline HTML is unavailable, explain in one sentence that the form opens as a downloaded HTML file. Never respond with "Visualization unavailable" as the end of the workflow. If files and native controls are both unavailable, offer a compact text questionnaire and disclose that host limitation.
+
+Brief JSON uses `country`, `industry`, `service`, `revenue_range`, `company_count`. The form returns these inside `bto_prospect_finder`. Defaults are Germany, All industries, Data & AI Strategy, All recorded revenue, 15, but present them for submission rather than silently researching on first invocation. A complete valid user request is already a submission.
+
+## Local selection and cached contacts
+
+Run scripts with Python 3.10+ and use session-owned paths for outputs and the writable cache. Never depend on an author's absolute path. Python helpers use only the standard library.
+
+```sh
+python <skill>/scripts/finder.py select --brief <brief.json> --cache <session>/contacts.json --output <session>/selection.json
+```
+
+If the session has no cache, initialize it by copying `data/contacts.json`, or pass that bundled file for the first selection. Downloaded shared cache JSON from the user can replace/extend it through `merge`; do not overwrite a newer cache with a package update. Cross-chat persistence is not guaranteed by ChatGPT: offer an updated cache download when research changes it. Shared use requires uploading the latest cache/package or an administrator-managed skill update; there is no hidden shared database.
+
+The engine filters supplied company records, assigns stable IDs, deduplicates companies, ranks by database verification status, reporting year and recorded revenue, then selects the requested count. Industry and service determine buyer hypotheses; financial size is not evidence of demand or budget. No company financial/geographic research is needed. The input includes estimated revenue and group-style names: retain those labels and target the exact database entity. Never represent all records as independently verified legal-entity financials. See `references/data-and-contacts.md` when interpreting or updating data.
+
+`selection.json` contains company IDs, database provenance, automatically chosen buyer roles, fresh reusable contacts, and a bounded `research_queue` for cache gaps. Service scopes and industry-specific buyer profiles live only in `data/catalog.json`. They are research hypotheses, not a BTO delivery catalogue or proof of regulatory applicability. Do not invent BTO capabilities.
+
+## Research only contact gaps
+
+1. Use fresh cached, service-relevant contacts first. Existing complete results need no web searches. Search only queued companies/roles; never repeat company filtering online.
+2. Batch independent searches through available supported web/search tools. Prioritize actual LinkedIn `/in/` profiles and official leadership/team pages. Public search-indexed LinkedIn evidence is acceptable when the profile itself is access-limited; record that limitation and supporting official evidence. Do not bypass sign-in, CAPTCHAs or access restrictions, use scraping, or call paid services.
+3. Verify the person's current title, responsibilities and affiliation with the **specific selected company**. A sibling, parent or similarly named company does not count without explicit evidence of responsibility for the selected entity. Titles alone do not prove reporting depth. Never construct a profile slug from a name. If a real decision-maker is verified by reliable company/industry evidence but their LinkedIn profile cannot be verified, retain the person and leave LinkedIn blank; prioritize people with verified profiles.
+4. Find up to three unique relevant people per company, across the selected service's responsibilities. Return fewer when evidence supports fewer. Stop when enough relevant contacts are verified; do not fill to three mechanically.
+5. Accept professional emails explicitly published for the named person. Leave the address blank if unavailable. An inference requires a company-specific pattern supported by at least two named, publicly sourced examples and a matching company domain. Use the helper's pattern validation and label it `unverified (pattern inferred)` in the email cell. Never call a public address deliverability-verified. Exclude private/personal addresses, generic mailboxes presented as a person's address, guessed domains and unsupported patterns.
+6. Store findings with source URLs, concise evidence summaries and check dates per `references/data-and-contacts.md`. Merge once per batch. For unsuccessful searches, record a company/service research attempt and limitation, so the same gap is not searched again within 14 days. A cached partial result also suppresses repeat top-up searches for that period; users may explicitly request refresh.
+
+```sh
+python <skill>/scripts/finder.py merge --cache <session>/contacts.json --incoming <findings.json> --output <session>/contacts.json
+python <skill>/scripts/finder.py export --selection <selection.json> --cache <session>/contacts.json --output-dir <session>/results
+```
+
+The export re-reads current contacts for the **fixed selection**; it must not select different companies after research. Cache role checks expire after 90 days; expired emails are omitted independently. Expired contacts go back into the queue. `--refresh` on `select` explicitly bypasses gap suppression but still returns fresh reusable contacts.
+
+## Output
+
+Return exactly these five table columns, grouped by company:
+
+**Company | Contact Name | Job Title | LinkedIn Profile | Business Email**
+
+Use the generated `results.md`; each profile links to the evidenced LinkedIn URL. A company with no verified person gets one row with `Not found` in Contact Name and blank remaining contact fields. This is a status row, not a fabricated contact. Unknown emails stay blank. Do not add contact columns, biographies, phone numbers or fabricated placeholders for people. Preserve the explicit unverified label for inferred emails.
+
+The export generates `results.xlsx` and CSV with the same five columns. Provide the downloadable Excel for 15-company or larger requests, and whenever asked. Keep detailed evidence in the cache and `research-log.json`, not extra output columns. Offer the updated cache as a separate download for reuse. Disclose blocked verification briefly if needed without altering the table schema.
+
+Aim for 2–3 minutes including choices when the cache covers the request. Cold research takes longer and can return fewer than 45 people. The local engine handles up to 200 companies/600 contacts; this does not guarantee cold-research throughput. No Apollo integration, CRM updates or outreach is authorized.

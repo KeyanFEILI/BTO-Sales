@@ -1,0 +1,2 @@
+/data/companies.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+/skill.zip binary

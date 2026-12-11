@@ -1,0 +1,301 @@
+{
+  "schema_version": 1,
+  "contacts": [
+    {
+      "company_id": "germany-48d6b76ba10ffd99d30f",
+      "name": "Hauke Stars",
+      "title": "Member of the Board of Management, IT",
+      "linkedin_url": "https://de.linkedin.com/in/haukestars/de",
+      "services": [
+        "Data & AI Strategy"
+      ],
+      "role_source_url": "https://www.volkswagen-group.com/de/hauke-stars-ueber-die-neuordnung-des-beteiligungsportfolios-20650",
+      "role_evidence": "Volkswagen identifies Stars as its IT board member in its September 2026 publication; the public LinkedIn profile identifies Volkswagen AG.",
+      "checked_on": "2026-12-11",
+      "email": null
+    },
+    {
+      "company_id": "germany-1ad22b224698c4c5a6db",
+      "name": "Jonas von Malottki",
+      "title": "Chief Information Officer",
+      "linkedin_url": "https://de.linkedin.com/in/jonas-von-malottki",
+      "services": [
+        "Data & AI Strategy"
+      ],
+      "role_source_url": "https://www.cio.de/article/4243218/die-cio-auf-und-aussteiger-im-oktober-2026.html",
+      "role_evidence": "November 2026 industry reporting identifies him as worldwide CIO of Mercedes-Benz Group AG from October; his public LinkedIn profile identifies Mercedes-Benz. Katrin Lehmann is excluded after her departure.",
+      "checked_on": "2026-12-11",
+      "email": null
+    },
+    {
+      "company_id": "germany-e99cb71b5723239ae647",
+      "name": "Franz Decker",
+      "title": "Chief Information Officer & Senior Vice President, BMW Group IT",
+      "linkedin_url": "",
+      "services": [
+        "Data & AI Strategy"
+      ],
+      "role_source_url": "https://newsroom.bmwgroup.com/global/alexander-buresch-appointed-head-of-bmw-group-financial-services-franz-decker-to-lead-bmw-group-it",
+      "role_evidence": "BMW appoints Decker to lead global Group IT from August 2025; 2026 CIO industry coverage corroborates the current role. No genuine personal LinkedIn profile was located.",
+      "checked_on": "2026-12-11",
+      "email": {
+        "address": "franz.decker@bmwgroup.com",
+        "status": "inferred",
+        "pattern_id": "bmw-ag-first-dot-last-bmwgroup-com",
+        "first": "Franz",
+        "last": "Decker",
+        "checked_on": "2026-12-11"
+      }
+    },
+    {
+      "company_id": "germany-51db2f0549205caf062f",
+      "name": "Maxi Hofmann",
+      "title": "Head of Data Driven Marketing & Automation",
+      "linkedin_url": "https://de.linkedin.com/in/maxihofmann",
+      "services": [
+        "Data & AI Strategy"
+      ],
+      "role_source_url": "https://de.linkedin.com/posts/marketing-club-dresden_hunderte-millionen-datenpunkte-und-die-activity-7450807844171313152-4LOn",
+      "role_evidence": "Marketing Club Dresden identifies Hofmann and the Lidl Stiftung role; the matching public profile identifies Lidl International and current data-led marketing activity.",
+      "checked_on": "2026-12-11",
+      "email": null
+    },
+    {
+      "company_id": "germany-1ced42b165f00447070e",
+      "name": "Kanwardeep Singh Ahluwalia",
+      "title": "Group Chief Information Officer",
+      "linkedin_url": "https://de.linkedin.com/in/kanwardeep",
+      "services": [
+        "Data & AI Strategy"
+      ],
+      "role_source_url": "https://corporate-media.telekom.com/adobe/assets/urn%3Aaaid%3Aaem%3A5f06dc2a-d1c8-491d-a4ad-c2ae675f9310/original/as/DT%20AI%20Investor%20Day%20-%20Transcript.pdf#page=1",
+      "role_evidence": "Telekom lists Ahluwalia as Group CIO at its October 2026 AI Investor Day. His LinkedIn profile identifies Deutsche Telekom; predecessor Peter Leukert now identifies BT and is excluded.",
+      "checked_on": "2026-12-11",
+      "email": null
+    },
+    {
+      "company_id": "germany-b53b58a36774f38dad5f",
+      "name": "Christoph Eltze",
+      "title": "Chief Digital & Technology Officer, Management Board",
+      "linkedin_url": "https://de.linkedin.com/in/christoph-eltze",
+      "services": [
+        "Data & AI Strategy"
+      ],
+      "role_source_url": "https://www.rewe-group.com/en/company/management-and-supervisory-board/",
+      "role_evidence": "Current REWE management page identifies Eltze and his Digital and Technology board responsibilities; the public LinkedIn profile identifies REWE Group.",
+      "checked_on": "2026-12-11",
+      "email": null
+    },
+    {
+      "company_id": "germany-eec87f8788ebee4024d3",
+      "name": "Tanja Rueckert",
+      "title": "Member of the Board of Management & Chief Digital Officer",
+      "linkedin_url": "https://de.linkedin.com/in/tanja-rueckert-bosch",
+      "services": [
+        "Data & AI Strategy"
+      ],
+      "role_source_url": "https://www.bosch.com/company/leadership/",
+      "role_evidence": "Bosch leadership page identifies Rueckert as a Robert Bosch GmbH board member responsible for digital business and services. Her public profile identifies Bosch.",
+      "checked_on": "2026-12-11",
+      "email": null
+    },
+    {
+      "company_id": "germany-99235d70737686579a54",
+      "name": "Wolfgang Frisch",
+      "title": "Chief Information Officer, ALDI SÜD",
+      "linkedin_url": "https://de.linkedin.com/in/wolfgang-frisch-b82064205",
+      "services": [
+        "Data & AI Strategy"
+      ],
+      "role_source_url": "https://it-jobs.aldi-sued.de/en/working-for-aldi-dx/values-culture/diversity-inclusion-aldi-south",
+      "role_evidence": "ALDI official IT careers page identifies Frisch as CIO ALDI SUED at ALDI DX, establishing responsibility for the selected ALDI SUED group record; the public profile identifies ALDI DX in Muelheim.",
+      "checked_on": "2026-12-11",
+      "email": null
+    },
+    {
+      "company_id": "germany-9b3c41d83b06b2b157c3",
+      "name": "Sebastian Weber",
+      "title": "Chief Information Officer",
+      "linkedin_url": "https://de.linkedin.com/in/sebastianweber",
+      "services": [
+        "Data & AI Strategy"
+      ],
+      "role_source_url": "https://councils.forbes.com/profile/Sebastian-Weber-Chief-Information-Officer-E-ON-SE/9b8e7a22-f06f-42bb-b16a-9ccc1b3ae9c5",
+      "role_evidence": "Forbes Technology Council explicitly identifies Weber as CIO of E.ON SE. His LinkedIn profile identifies E.ON; the university alumni biography corroborates IT strategy responsibility.",
+      "checked_on": "2026-12-11",
+      "email": null
+    },
+    {
+      "company_id": "germany-60fb9cd2c9a901a32d8f",
+      "name": "Peter Koerte",
+      "title": "Chief Technology Officer & Chief Strategy Officer, Managing Board",
+      "linkedin_url": "https://de.linkedin.com/in/peterkoerte",
+      "services": [
+        "Data & AI Strategy"
+      ],
+      "role_source_url": "https://press.siemens.com/global/en/pressrelease/supervisory-board-siemens-ag-extends-managing-board-contracts-veronika-bienert-and",
+      "role_evidence": "Siemens identifies Koerte as its technology and strategy board member responsible for strategic AI portfolio development. The public profile identifies Siemens. A conflicting Hanna Hennig affiliation was excluded.",
+      "checked_on": "2026-12-11",
+      "email": null
+    },
+    {
+      "company_id": "germany-d29a8a244f452411c0a3",
+      "name": "Hans Pezold",
+      "title": "Chief Information Officer",
+      "linkedin_url": "https://de.linkedin.com/in/hanspezold",
+      "services": [
+        "Data & AI Strategy"
+      ],
+      "role_source_url": "https://www.cio.de/article/4035598/uniper-hat-mit-hans-pezold-einen-neuen-cio.html",
+      "role_evidence": "CIO reporting identifies Pezold as CIO of Uniper SE from July 2025. His own public post announces the role with commercial operations and enterprise reporting responsibility; his profile identifies Uniper.",
+      "checked_on": "2026-12-11",
+      "email": null
+    },
+    {
+      "company_id": "germany-8f5c9b7e6dd517407409",
+      "name": "Dirk Elvermann",
+      "title": "Chief Financial Officer & Chief Digital Officer, Executive Board",
+      "linkedin_url": "https://de.linkedin.com/in/dirk-elvermann",
+      "services": [
+        "Data & AI Strategy"
+      ],
+      "role_source_url": "https://www.basf.com/us/en/who-we-are/organization/management/board-of-executive-directors/dr-dirk-elvermann",
+      "role_evidence": "BASF current board biography identifies the BASF SE role, responsibility for Global Digital Services and directly links the personal LinkedIn profile. LinkedIn direct access was blocked; the official outbound link supplies the observed URL.",
+      "checked_on": "2026-12-11",
+      "email": null
+    }
+  ],
+  "email_patterns": [
+    {
+      "id": "bmw-ag-first-dot-last-bmwgroup-com",
+      "company_id": "germany-e99cb71b5723239ae647",
+      "domain": "bmwgroup.com",
+      "domain_source_url": "https://newsroom.bmwgroup.com/global/imprint/",
+      "format": "{first}.{last}",
+      "note": "Two public BMW AG staff examples support a possible pattern on this domain. BMW also publishes other email domains; this does not verify Decker's address or deliverability.",
+      "examples": [
+        {
+          "first": "Lennart",
+          "last": "Wermke",
+          "address": "lennart.wermke@bmwgroup.com",
+          "source_url": "https://newsroom.bmwgroup.com/global/alexander-buresch-appointed-head-of-bmw-group-financial-services-franz-decker-to-lead-bmw-group-it",
+          "checked_on": "2026-12-11"
+        },
+        {
+          "first": "Moritz",
+          "last": "Schmerbeck",
+          "address": "moritz.schmerbeck@bmwgroup.com",
+          "source_url": "https://www.press.bmwgroup.com/global/article/attachment/T0457513EN/648167#page=2",
+          "checked_on": "2026-12-11"
+        }
+      ]
+    }
+  ],
+  "research_attempts": [
+    {
+      "company_id": "germany-48d6b76ba10ffd99d30f",
+      "service": "Data & AI Strategy",
+      "checked_on": "2026-12-11",
+      "outcome": "partial",
+      "note": "One relevant current decision-maker verified. No additional sufficiently supported people or public person-specific addresses were found in this bounded pass."
+    },
+    {
+      "company_id": "germany-dcb2c6a70edb0c446aac",
+      "service": "Data & AI Strategy",
+      "checked_on": "2026-12-11",
+      "outcome": "not_found",
+      "note": "Searches located Schwarz IT/Digits personnel, but did not substantiate responsibility for the exact database entity; those sibling-company candidates were not substituted."
+    },
+    {
+      "company_id": "germany-1ad22b224698c4c5a6db",
+      "service": "Data & AI Strategy",
+      "checked_on": "2026-12-11",
+      "outcome": "partial",
+      "note": "One relevant current decision-maker verified. No additional sufficiently supported people or public person-specific addresses were found in this bounded pass."
+    },
+    {
+      "company_id": "germany-e99cb71b5723239ae647",
+      "service": "Data & AI Strategy",
+      "checked_on": "2026-12-11",
+      "outcome": "partial",
+      "note": "One relevant current decision-maker verified. No additional sufficiently supported people or public person-specific addresses were found in this bounded pass."
+    },
+    {
+      "company_id": "germany-51db2f0549205caf062f",
+      "service": "Data & AI Strategy",
+      "checked_on": "2026-12-11",
+      "outcome": "partial",
+      "note": "One relevant current decision-maker verified. No additional sufficiently supported people or public person-specific addresses were found in this bounded pass."
+    },
+    {
+      "company_id": "germany-1ced42b165f00447070e",
+      "service": "Data & AI Strategy",
+      "checked_on": "2026-12-11",
+      "outcome": "partial",
+      "note": "One relevant current decision-maker verified. No additional sufficiently supported people or public person-specific addresses were found in this bounded pass."
+    },
+    {
+      "company_id": "germany-b53b58a36774f38dad5f",
+      "service": "Data & AI Strategy",
+      "checked_on": "2026-12-11",
+      "outcome": "partial",
+      "note": "One relevant current decision-maker verified. No additional sufficiently supported people or public person-specific addresses were found in this bounded pass."
+    },
+    {
+      "company_id": "germany-eec87f8788ebee4024d3",
+      "service": "Data & AI Strategy",
+      "checked_on": "2026-12-11",
+      "outcome": "partial",
+      "note": "One relevant current decision-maker verified. No additional sufficiently supported people or public person-specific addresses were found in this bounded pass."
+    },
+    {
+      "company_id": "germany-99235d70737686579a54",
+      "service": "Data & AI Strategy",
+      "checked_on": "2026-12-11",
+      "outcome": "partial",
+      "note": "One relevant current decision-maker verified. No additional sufficiently supported people or public person-specific addresses were found in this bounded pass."
+    },
+    {
+      "company_id": "germany-f45605d40361eb1dc6f8",
+      "service": "Data & AI Strategy",
+      "checked_on": "2026-12-11",
+      "outcome": "not_found",
+      "note": "Searches identified divisional DHL Supply Chain and Freight IT leaders; current responsibility for the exact selected group target was not sufficiently established."
+    },
+    {
+      "company_id": "germany-9b3c41d83b06b2b157c3",
+      "service": "Data & AI Strategy",
+      "checked_on": "2026-12-11",
+      "outcome": "partial",
+      "note": "One relevant current decision-maker verified. No additional sufficiently supported people or public person-specific addresses were found in this bounded pass."
+    },
+    {
+      "company_id": "germany-60fb9cd2c9a901a32d8f",
+      "service": "Data & AI Strategy",
+      "checked_on": "2026-12-11",
+      "outcome": "partial",
+      "note": "One relevant current decision-maker verified. No additional sufficiently supported people or public person-specific addresses were found in this bounded pass."
+    },
+    {
+      "company_id": "germany-eb715dc2602beda52930",
+      "service": "Data & AI Strategy",
+      "checked_on": "2026-12-11",
+      "outcome": "not_found",
+      "note": "Current sources identify EDEKA Zentrale Stiftung & Co. KG; the supplied AG-labelled record and relevant current contact affiliation were not reconciled. No different entity was substituted."
+    },
+    {
+      "company_id": "germany-d29a8a244f452411c0a3",
+      "service": "Data & AI Strategy",
+      "checked_on": "2026-12-11",
+      "outcome": "partial",
+      "note": "One relevant current decision-maker verified. No additional sufficiently supported people or public person-specific addresses were found in this bounded pass."
+    },
+    {
+      "company_id": "germany-8f5c9b7e6dd517407409",
+      "service": "Data & AI Strategy",
+      "checked_on": "2026-12-11",
+      "outcome": "partial",
+      "note": "One relevant current decision-maker verified. No additional sufficiently supported people or public person-specific addresses were found in this bounded pass."
+    }
+  ]
+}

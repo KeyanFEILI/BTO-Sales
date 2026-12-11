@@ -1,0 +1,232 @@
+import copy
+import importlib.util
+import json
+import sys
+import tempfile
+import unittest
+from datetime import date
+from pathlib import Path
+from xml.etree import ElementTree as ET
+from zipfile import ZipFile
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import finder
+from xlsx_table import write_xlsx
+
+
+class FinderTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.catalog = finder.read_json(ROOT / "data/catalog.json")
+        cls.companies = finder.companies(cls.catalog)
+        cls.ids = {c["company_id"] for c in cls.companies}
+        cls.today = date(2026, 12, 11)
+        cls.choices = {"country": "Germany", "industry": "All industries", "service": "Data & AI Strategy", "revenue_range": "All recorded revenue", "company_count": 15}
+
+    def empty(self):
+        return {"schema_version": 1, "contacts": [], "email_patterns": [], "research_attempts": []}
+
+    def person(self, company_id=None, number=0):
+        # Deliberately synthetic; never included in the live cache or packaged results.
+        return {"company_id": company_id or self.companies[0]["company_id"], "name": "Test Person" + str(number), "title": "Chief Information Officer", "linkedin_url": "https://www.linkedin.com/in/synthetic-test-person-" + str(number), "services": ["Data & AI Strategy"], "role_source_url": "https://example.org/team", "role_evidence": "Synthetic test evidence only.", "checked_on": self.today.isoformat(), "email": None}
+
+    def check(self, cache):
+        return finder.validate_cache(cache, self.catalog, self.ids, self.today)
+
+    def test_database_and_stable_ids(self):
+        self.assertEqual(len(self.companies), 2756)
+        self.assertEqual(len(self.ids), 2756)
+        raw = finder.read_json(ROOT / "data/companies.json")
+        changed = copy.deepcopy(raw[:1])
+        changed[0]["annual_revenue_eur"] = 100
+        changed[0]["city"] = "Elsewhere"
+        with tempfile.TemporaryDirectory() as target:
+            path = Path(target) / "database.json"
+            finder.write_json(path, changed + changed)
+            processed = finder.companies(self.catalog, path)
+        self.assertEqual(len(processed), 1)
+        self.assertEqual(processed[0]["company_id"], self.companies[0]["company_id"])
+
+    def test_fifteen_german_companies(self):
+        selected = finder.select(self.companies, self.choices, self.empty(), self.catalog, self.today)
+        self.assertEqual(len(selected["companies"]), 15)
+        self.assertTrue(all(c["country"] == "Germany" for c in selected["companies"]))
+        self.assertEqual(len(selected["research_queue"]), 15)
+        self.assertEqual(selected["companies"][0]["company_name"], "Volkswagen AG")
+
+    def test_countries_and_barcelona_are_separate(self):
+        for country in self.catalog["countries"]:
+            selected = finder.select(self.companies, {**self.choices, "country": country}, self.empty(), self.catalog, self.today)
+            self.assertEqual(len(selected["companies"]), 15)
+            if country == "Barcelona":
+                self.assertEqual(selected["eligible_count"], 167)
+                self.assertTrue(all(c["country"] == "Spain" and c["city"] == "Barcelona" for c in selected["companies"]))
+            else:
+                self.assertTrue(all(c["country"] == country for c in selected["companies"]))
+
+    def test_industry_and_role_selection(self):
+        choices = {**self.choices, "industry": "Automotive"}
+        selected = finder.select(self.companies, choices, self.empty(), self.catalog, self.today)
+        self.assertTrue(all(c["industry_group"] == "Automotive" for c in selected["companies"]))
+        company = {**self.companies[0], "industry_group": "Energy & Utilities"}
+        self.assertIn("Head of OT Security", finder.buyer_roles(company, "Cybersecurity / Penetration Testing", self.catalog))
+        self.assertNotEqual(finder.buyer_roles(company, "AI Act", self.catalog), finder.buyer_roles(company, "Data & AI Strategy", self.catalog))
+
+    def test_revenue_endpoints_and_unknown(self):
+        choices = {**self.choices, "revenue_range": "EUR 100m–250m"}
+        company = self.companies[0]
+        for revenue, expected in [(100000000, True), (250000000, True), (99999999, False), (250000001, False), (None, False), (float("nan"), False), (True, False)]:
+            self.assertEqual(finder.eligible({**company, "annual_revenue_eur": revenue}, choices, self.catalog), expected)
+        self.assertTrue(finder.eligible({**company, "annual_revenue_eur": 100000000, "revenue_verification_status": "estimated"}, choices, self.catalog))
+
+    def test_invalid_briefs(self):
+        for update in [{"company_count": 201}, {"company_count": True}, {"company_count": 1.5}, {"country": "Spain"}, {"service": "Imaginary service"}, {"industry": "Imaginary industry"}]:
+            with self.assertRaises(ValueError):
+                finder.brief({**self.choices, **update}, self.catalog)
+        catalog = copy.deepcopy(self.catalog)
+        catalog["revenue_ranges"]["All recorded revenue"] = [500, 100]
+        with self.assertRaises(ValueError):
+            finder.brief(self.choices, catalog)
+
+    def test_cache_hit_and_negative_cache(self):
+        cache = self.empty()
+        selected = finder.select(self.companies, self.choices, cache, self.catalog, self.today)
+        for i, company in enumerate(selected["companies"]):
+            cache["contacts"].append(self.person(company["company_id"], i))
+            cache["research_attempts"].append({"company_id": company["company_id"], "service": self.choices["service"], "checked_on": self.today.isoformat(), "outcome": "partial", "note": "Synthetic search completed."})
+        self.check(cache)
+        warm = finder.select(self.companies, self.choices, cache, self.catalog, self.today)
+        self.assertFalse(warm["research_queue"])
+        self.assertEqual(len(finder.output_rows(warm, cache, self.today)), 15)
+        refreshed = finder.select(self.companies, self.choices, cache, self.catalog, self.today, refresh=True)
+        self.assertEqual(len(refreshed["research_queue"]), 15)
+        cache["contacts"][0]["checked_on"] = "2026-08-01"
+        expired = finder.select(self.companies, self.choices, cache, self.catalog, self.today)
+        self.assertEqual(len(expired["research_queue"]), 1)
+
+    def test_service_mismatch_not_reused(self):
+        cache = self.empty()
+        cache["contacts"] = [self.person()]
+        self.assertFalse(finder.cache_contacts(cache, self.companies[0]["company_id"], "AI Act", self.today))
+
+    def test_dedup_limit_and_grouping(self):
+        cache = self.empty()
+        cache["contacts"] = [self.person(number=i) for i in range(5)]
+        duplicate = {**self.person(), "linkedin_url": "https://de.linkedin.com/in/synthetic-test-person-0/de", "services": ["AI Act", "Data & AI Strategy"]}
+        cache["contacts"].append(duplicate)
+        selected = finder.select(self.companies, {**self.choices, "company_count": 1}, cache, self.catalog, self.today)
+        rows = finder.output_rows(selected, cache, self.today)
+        self.assertEqual(len(rows), 3)
+        self.assertEqual(len({finder.profile_key(r[3]) for r in rows}), 3)
+        cache["contacts"] = [self.person()]
+        self.assertEqual(len(finder.output_rows(selected, cache, self.today)), 1)
+
+    def test_no_contact_status_row(self):
+        selected = finder.select(self.companies, {**self.choices, "company_count": 1}, self.empty(), self.catalog, self.today)
+        row = finder.output_rows(selected, self.empty(), self.today)[0]
+        self.assertEqual(row[1:], ["Not found", "", "", ""])
+
+    def test_verified_person_without_profile_keeps_link_blank(self):
+        cache = self.empty()
+        cache["contacts"] = [{**self.person(), "linkedin_url": ""}]
+        self.check(cache)
+        selected = finder.select(self.companies, {**self.choices, "company_count": 1}, cache, self.catalog, self.today)
+        rows = finder.output_rows(selected, cache, self.today)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0][1], "Test Person0")
+        self.assertEqual(rows[0][3], "")
+
+    def pattern_cache(self):
+        cache = self.empty()
+        person = self.person()
+        person["name"] = "Alice Smith"
+        person["email"] = {"address": "alice.smith@example.org", "status": "inferred", "pattern_id": "test", "first": "Alice", "last": "Smith", "checked_on": self.today.isoformat()}
+        cache["contacts"] = [person]
+        cache["email_patterns"] = [{"id": "test", "company_id": person["company_id"], "domain": "example.org", "domain_source_url": "https://example.org/legal", "format": "{first}.{last}", "examples": [{"first": first, "last": last, "address": first.lower()+"."+last.lower()+"@example.org", "source_url": "https://example.org/team", "checked_on": self.today.isoformat()} for first, last in [("Bob", "Jones"), ("Carol", "Miller")]]}]
+        return cache
+
+    def test_pattern_requires_proof_and_label(self):
+        cache = self.pattern_cache()
+        self.check(cache)
+        self.assertIn("unverified (pattern inferred)", finder.email_display(cache["contacts"][0], cache, self.today))
+        cache["email_patterns"][0]["examples"].pop()
+        with self.assertRaises(ValueError):
+            self.check(cache)
+
+    def test_wrong_pattern_company_and_personal_email(self):
+        cache = self.pattern_cache()
+        cache["email_patterns"][0]["company_id"] = self.companies[1]["company_id"]
+        with self.assertRaises(ValueError):
+            self.check(cache)
+        for address in ["anyone@gmail.com", "info@example.org", "invalid"]:
+            with self.assertRaises(ValueError):
+                finder.email_address(address)
+
+    def test_email_expiry_and_public_provenance(self):
+        cache = self.empty()
+        person = self.person()
+        person["email"] = {"address": "alice@example.org", "status": "public", "source_url": "https://example.org/team", "checked_on": "2026-08-01"}
+        cache["contacts"] = [person]
+        self.check(cache)
+        self.assertEqual(finder.email_display(person, cache, self.today), "")
+
+    def test_invalid_evidence_is_rejected(self):
+        for update in [{"company_id": "unknown"}, {"linkedin_url": "https://linkedin.com/company/example"}, {"role_source_url": "javascript:alert(1)"}, {"checked_on": "2099-01-01"}, {"title": ""}]:
+            cache = self.empty()
+            cache["contacts"] = [{**self.person(), **update}]
+            with self.assertRaises(ValueError):
+                self.check(cache)
+
+    def test_merge_never_downgrades_newer_contacts(self):
+        previous, incoming = self.empty(), self.empty()
+        previous["contacts"] = [self.person()]
+        incoming["contacts"] = [{**self.person(), "checked_on": "2026-12-01", "title": "Old title"}]
+        merged = finder.merge_cache(previous, incoming)
+        self.assertEqual(merged["contacts"][0]["title"], "Chief Information Officer")
+        incoming["contacts"] = [{**self.person(), "services": ["AI Act"]}]
+        merged = finder.merge_cache(previous, incoming)
+        self.assertEqual(len(merged["contacts"]), 1)
+        self.assertEqual(set(merged["contacts"][0]["services"]), {"AI Act", "Data & AI Strategy"})
+
+    def test_scale_200_companies_600_contacts(self):
+        choices = {**self.choices, "company_count": 200}
+        cache = self.empty()
+        selection = finder.select(self.companies, choices, cache, self.catalog, self.today)
+        for i, company in enumerate(selection["companies"]):
+            cache["contacts"].extend(self.person(company["company_id"], i*3+j) for j in range(3))
+        self.check(cache)
+        warm = finder.select(self.companies, choices, cache, self.catalog, self.today)
+        self.assertFalse(warm["research_queue"])
+        self.assertEqual(len(finder.output_rows(warm, cache, self.today)), 600)
+
+    def test_form_prefill_and_inert_data(self):
+        with tempfile.TemporaryDirectory() as target:
+            output = Path(target) / "form.html"
+            finder.prepare_form(self.catalog, self.companies, output, {"country": "Barcelona", "company_count": 200})
+            text = output.read_text(encoding="utf-8")
+        self.assertNotIn("/*BTO_DATA*/null", text)
+        self.assertIn('"country": "Barcelona"', text)
+        self.assertNotIn("https://cdn", text)
+        self.assertEqual(text.count("<select "), 5)
+
+    def test_xlsx_exact_columns_links_and_formula_safety(self):
+        rows = [["=HYPERLINK(\"bad\")", "Alice Smith", "CIO", "https://www.linkedin.com/in/synthetic-test", ""]]
+        with tempfile.TemporaryDirectory() as target:
+            output = Path(target) / "results.xlsx"
+            write_xlsx(output, finder.HEADERS, rows)
+            with ZipFile(output) as archive:
+                self.assertIsNone(archive.testzip())
+                sheet = ET.fromstring(archive.read("xl/worksheets/sheet1.xml"))
+                ns = {"s": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+                cells = sheet.findall("s:sheetData/s:row/s:c", ns)
+                self.assertEqual(len(cells), 10)
+                self.assertEqual([x.find("s:is/s:t", ns).text for x in cells[:5]], finder.HEADERS)
+                self.assertEqual(cells[5].attrib["t"], "inlineStr")
+                self.assertFalse(sheet.findall(".//s:f", ns))
+                self.assertEqual(sheet.find("s:sheetViews/s:sheetView/s:pane", ns).attrib["topLeftCell"], "A2")
+                self.assertIn(rows[0][3], archive.read("xl/worksheets/_rels/sheet1.xml.rels").decode())
+
+
+if __name__ == "__main__":
+    unittest.main()

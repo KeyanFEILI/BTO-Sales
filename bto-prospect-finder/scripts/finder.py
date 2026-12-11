@@ -1,0 +1,369 @@
+#!/usr/bin/env python3
+"""Local BTO selection, evidence cache and fixed five-column exports. No network calls."""
+import argparse
+import csv
+import hashlib
+import json
+import math
+import re
+import unicodedata
+from datetime import date
+from pathlib import Path
+from urllib.parse import urlsplit
+
+ROOT = Path(__file__).resolve().parents[1]
+HEADERS = ["Company", "Contact Name", "Job Title", "LinkedIn Profile", "Business Email"]
+PERSONAL_DOMAINS = {"gmail.com", "googlemail.com", "hotmail.com", "outlook.com", "yahoo.com", "icloud.com", "proton.me", "protonmail.com", "gmx.de", "gmx.net", "web.de", "aol.com", "live.com"}
+GENERIC_MAILBOXES = {"info", "contact", "sales", "support", "hello", "office", "admin", "press", "presse", "privacy", "dpo", "compliance", "security", "careers", "jobs", "recruitment", "marketing", "service", "webmaster", "noreply", "no-reply"}
+FORMATS = {"{first}.{last}", "{first}{last}", "{f}{last}", "{first}_{last}"}
+
+
+def read_json(path):
+    return json.loads(Path(path).read_text(encoding="utf-8-sig"))
+
+
+def write_json(path, value):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    temporary.replace(path)
+
+
+def norm(value):
+    return " ".join("".join(c for c in unicodedata.normalize("NFKD", str(value)).casefold() if not unicodedata.combining(c)).split())
+
+
+def profile_key(url):
+    parts = urlsplit(url)
+    host = (parts.hostname or "").lower()
+    match = re.fullmatch(r"/in/([^/]+)(?:/[a-z]{2})?/?", parts.path)
+    if parts.scheme != "https" or not (host == "linkedin.com" or host.endswith(".linkedin.com")) or not match:
+        raise ValueError("LinkedIn must be an observed HTTPS /in/ person profile")
+    return match.group(1).casefold()
+
+
+def contact_key(contact):
+    return "profile:" + profile_key(contact["linkedin_url"]) if contact.get("linkedin_url") else "name:" + norm(contact["name"])
+
+
+def web_url(url):
+    parts = urlsplit(str(url))
+    if parts.scheme != "https" or not parts.hostname or parts.username or parts.password:
+        raise ValueError("Evidence requires an HTTPS public source URL")
+
+
+def age(value, as_of):
+    days = (as_of - date.fromisoformat(value)).days
+    if days < 0:
+        raise ValueError("Evidence check date is in the future")
+    return days
+
+
+def category(industry, catalog):
+    text = norm(industry)
+    return next((name for name, words in catalog["industries"].items() if any(norm(w) in text for w in words)), "Other / Not specified")
+
+
+def companies(catalog, path=None):
+    result, seen, ids = [], set(), set()
+    for raw in read_json(path or ROOT / "data/companies.json"):
+        company = dict(raw)
+        key = norm(company["country"]) + "|" + norm(company["company_name"])
+        if key in seen:
+            continue
+        seen.add(key)
+        suffix = str(company.get("company_id") or hashlib.sha256(key.encode()).hexdigest()[:20])
+        company["company_id"] = norm(company["country"]).replace(" ", "-") + "-" + suffix
+        if company["company_id"] in ids:
+            raise ValueError("Conflicting stable company IDs in database")
+        ids.add(company["company_id"])
+        company["industry_group"] = category(company.get("industry", ""), catalog)
+        result.append(company)
+    return result
+
+
+def brief(value, catalog):
+    value = value.get("bto_prospect_finder", value)
+    for key in ["country", "industry", "service", "revenue_range", "company_count"]:
+        if key not in value:
+            raise ValueError("Missing choice: " + key)
+    if value["country"] not in catalog["countries"]:
+        raise ValueError("Unknown country/location")
+    if value["industry"] not in ["All industries", *catalog["industries"]]:
+        raise ValueError("Unknown industry")
+    if value["service"] not in catalog["services"]:
+        raise ValueError("Unknown BTO service")
+    if value["revenue_range"] not in catalog["revenue_ranges"]:
+        raise ValueError("Unknown revenue range")
+    count = value["company_count"]
+    if isinstance(count, bool) or not isinstance(count, int) or not 1 <= count <= 200:
+        raise ValueError("Company count must be an integer from 1 to 200")
+    low, high = catalog["revenue_ranges"][value["revenue_range"]]
+    if low < 0 or (high is not None and high < low):
+        raise ValueError("Revenue maximum below minimum")
+    return {key: value[key] for key in ["country", "industry", "service", "revenue_range", "company_count"]}
+
+
+def eligible(company, choices, catalog):
+    location = choices["country"]
+    if location == "Barcelona":
+        if company["country"] != "Spain" or norm(company.get("city", "")) != "barcelona":
+            return False
+    elif company["country"] != location:
+        return False
+    if choices["industry"] != "All industries" and company["industry_group"] != choices["industry"]:
+        return False
+    revenue = company.get("annual_revenue_eur")
+    low, high = catalog["revenue_ranges"][choices["revenue_range"]]
+    return isinstance(revenue, (int, float)) and not isinstance(revenue, bool) and math.isfinite(revenue) and revenue >= low and (high is None or revenue <= high)
+
+
+def buyer_roles(company, service, catalog):
+    config = catalog["services"][service]
+    return list(dict.fromkeys(config.get("industry_roles", {}).get(company["industry_group"], []) + config["roles"]))[:5]
+
+
+def email_address(address):
+    if not isinstance(address, str) or not re.fullmatch(r"[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", address):
+        raise ValueError("Invalid business email")
+    local, domain = address.lower().rsplit("@", 1)
+    if domain in PERSONAL_DOMAINS or local in GENERIC_MAILBOXES:
+        raise ValueError("Only person-specific professional emails are supported")
+
+
+def pattern_address(pattern, person):
+    first, last = person["first"], person["last"]
+    if not re.fullmatch(r"[A-Za-z]+", first) or not re.fullmatch(r"[A-Za-z]+", last):
+        raise ValueError("Ambiguous name: do not infer an email")
+    return pattern["format"].format(first=first.lower(), last=last.lower(), f=first[0].lower()) + "@" + pattern["domain"].lower()
+
+
+def validate_cache(cache, catalog, known_ids, as_of):
+    if cache.get("schema_version") != 1:
+        raise ValueError("Unsupported contact cache schema")
+    for field in ["contacts", "email_patterns", "research_attempts"]:
+        if not isinstance(cache.get(field), list):
+            raise ValueError("Cache requires array: " + field)
+    patterns = {}
+    for p in cache["email_patterns"]:
+        if p["id"] in patterns or p["company_id"] not in known_ids or p["format"] not in FORMATS:
+            raise ValueError("Invalid or duplicate company email pattern")
+        web_url(p["domain_source_url"])
+        samples = set()
+        for example in p["examples"]:
+            web_url(example["source_url"])
+            age(example["checked_on"], as_of)
+            email_address(example["address"])
+            if pattern_address(p, example) != example["address"].lower():
+                raise ValueError("Email pattern does not match public examples")
+            samples.add(norm(example["first"] + " " + example["last"]))
+        if len(samples) < 2:
+            raise ValueError("Email inference requires two named public examples")
+        patterns[p["id"]] = p
+    for contact in cache["contacts"]:
+        if contact["company_id"] not in known_ids:
+            raise ValueError("Unknown contact company ID")
+        for field in ["name", "title", "role_evidence"]:
+            if not isinstance(contact.get(field), str) or not contact[field].strip():
+                raise ValueError("Contact requires " + field)
+        if contact.get("linkedin_url"):
+            profile_key(contact["linkedin_url"])
+        web_url(contact["role_source_url"])
+        age(contact["checked_on"], as_of)
+        if not contact.get("services") or any(s not in catalog["services"] for s in contact["services"]):
+            raise ValueError("Contact requires supported service responsibilities")
+        email = contact.get("email")
+        if email:
+            email_address(email["address"])
+            age(email["checked_on"], as_of)
+            if email["status"] == "public":
+                web_url(email["source_url"])
+            elif email["status"] == "inferred":
+                p = patterns.get(email.get("pattern_id"))
+                if not p or p["company_id"] != contact["company_id"] or pattern_address(p, email) != email["address"].lower():
+                    raise ValueError("Unsupported company-specific email inference")
+                if norm(email["first"] + " " + email["last"]) != norm(contact["name"]):
+                    raise ValueError("Inferred email name does not match contact")
+            else:
+                raise ValueError("Unsupported email provenance")
+    for attempt in cache["research_attempts"]:
+        if attempt["company_id"] not in known_ids or attempt["service"] not in catalog["services"]:
+            raise ValueError("Unknown company/service research attempt")
+        age(attempt["checked_on"], as_of)
+        if attempt["outcome"] not in ["complete", "partial", "not_found", "blocked"] or not attempt.get("note"):
+            raise ValueError("Research attempt requires outcome and limitation")
+    return cache
+
+
+def cache_contacts(cache, company_id, service, as_of):
+    found, seen = [], set()
+    records = sorted(cache["contacts"], key=lambda c: (bool(c.get("linkedin_url")), c["checked_on"], c.get("email", {}).get("status", "") if c.get("email") else ""), reverse=True)
+    for contact in records:
+        if contact["company_id"] != company_id or service not in contact["services"] or age(contact["checked_on"], as_of) > 90:
+            continue
+        identity = contact_key(contact)
+        name = norm(contact["name"])
+        if identity in seen or name in seen:
+            continue
+        seen.update([identity, name])
+        found.append(contact)
+    return found
+
+
+def select(all_companies, choices, cache, catalog, as_of, refresh=False):
+    candidates = [c for c in all_companies if eligible(c, choices, catalog)]
+    # Industry filtering supplies relevance; no unsupported demand score is invented.
+    candidates.sort(key=lambda c: (c.get("revenue_verification_status") != "verified", -(c.get("financial_year") or 0), -c["annual_revenue_eur"], c["company_id"]))
+    selected, queue = [], []
+    for company in candidates[:choices["company_count"]]:
+        entry = dict(company)
+        entry["buyer_roles"] = buyer_roles(company, choices["service"], catalog)
+        entry["cached_contacts"] = cache_contacts(cache, company["company_id"], choices["service"], as_of)[:3]
+        selected.append(entry)
+        checked = any(a["company_id"] == company["company_id"] and a["service"] == choices["service"] and age(a["checked_on"], as_of) <= 14 for a in cache["research_attempts"])
+        expired = any(c["company_id"] == company["company_id"] and choices["service"] in c["services"] and age(c["checked_on"], as_of) > 90 for c in cache["contacts"])
+        if len(entry["cached_contacts"]) < 3 and (refresh or expired or not checked):
+            queue.append({"company_id": company["company_id"], "company_name": company["company_name"], "roles": entry["buyer_roles"], "existing_profile_keys": [profile_key(c["linkedin_url"]) for c in entry["cached_contacts"] if c.get("linkedin_url")], "existing_names": [c["name"] for c in entry["cached_contacts"]], "remaining_slots": 3 - len(entry["cached_contacts"])})
+    return {"schema_version": 1, "as_of": as_of.isoformat(), "brief": choices, "eligible_count": len(candidates), "companies": selected, "research_queue": queue}
+
+
+def merge_cache(previous, incoming):
+    merged = {"schema_version": 1}
+    specs = {"contacts": lambda c: (c["company_id"], contact_key(c)), "email_patterns": lambda p: p["id"], "research_attempts": lambda a: (a["company_id"], a["service"])}
+    for field, key in specs.items():
+        records = {}
+        for record in previous[field] + incoming[field]:
+            identity = key(record)
+            old = records.get(identity)
+            if old and field != "email_patterns" and old["checked_on"] > record["checked_on"]:
+                continue
+            if old and field == "contacts" and old["checked_on"] == record["checked_on"] and norm(old["title"]) == norm(record["title"]):
+                record = {**record, "services": sorted(set(old["services"] + record["services"]))}
+            if old and field == "contacts" and not record.get("email") and old.get("email"):
+                record = {**record, "email": old["email"]}
+            records[identity] = record
+        merged[field] = list(records.values())
+    return merged
+
+
+def email_display(contact, cache, as_of):
+    email = contact.get("email")
+    if not email or age(email["checked_on"], as_of) > 90:
+        return ""
+    if email["status"] == "inferred":
+        pattern = next(p for p in cache["email_patterns"] if p["id"] == email["pattern_id"])
+        if any(age(e["checked_on"], as_of) > 90 for e in pattern["examples"]):
+            return ""
+        return email["address"] + " - unverified (pattern inferred)"
+    return email["address"]
+
+
+def output_rows(selection, cache, as_of):
+    rows, seen = [], set()
+    for company in selection["companies"]:
+        emitted = 0
+        for contact in cache_contacts(cache, company["company_id"], selection["brief"]["service"], as_of):
+            identity = contact_key(contact) if contact.get("linkedin_url") else company["company_id"] + ":" + contact_key(contact)
+            if identity in seen:
+                continue
+            seen.add(identity)
+            rows.append([company["company_name"], contact["name"], contact["title"], contact.get("linkedin_url", ""), email_display(contact, cache, as_of)])
+            emitted += 1
+            if emitted == 3:
+                break
+        if not emitted:
+            rows.append([company["company_name"], "Not found", "", "", ""])
+    return rows
+
+
+def markdown(rows):
+    def safe(value):
+        return str(value).replace("\\", "\\\\").replace("|", "\\|").replace("<", "&lt;").replace(">", "&gt;").replace("\n", " ").replace("\r", " ").replace("[", "\\[").replace("]", "\\]")
+    lines = [" | ".join(HEADERS), " | ".join(["---"] * 5)]
+    for row in rows:
+        cells = [safe(v) for v in row]
+        if row[3]:
+            cells[3] = "[LinkedIn](" + row[3].replace(")", "%29").replace("(", "%28") + ")"
+        lines.append(" | ".join(cells))
+    return "\n".join(lines) + "\n"
+
+
+def prepare_form(catalog, all_companies, output, answers=None):
+    defaults = {"country": "Germany", "industry": "All industries", "service": "Data & AI Strategy", "revenue_range": "All recorded revenue", "company_count": 15}
+    if answers:
+        defaults.update(answers.get("bto_prospect_finder", answers))
+    brief(defaults, catalog)
+    payload = {"catalog": catalog, "initial": defaults, "companies": [[c["country"], norm(c.get("city", "")), c["industry_group"], c.get("annual_revenue_eur")] for c in all_companies]}
+    html = (ROOT / "assets/questionnaire.html").read_text(encoding="utf-8")
+    html = html.replace("/*BTO_DATA*/null", json.dumps(payload, ensure_ascii=True).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026"))
+    output = Path(output)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(html, encoding="utf-8")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--as-of", type=date.fromisoformat, default=date.today())
+    sub = parser.add_subparsers(dest="command", required=True)
+    form = sub.add_parser("form")
+    form.add_argument("--output", required=True)
+    form.add_argument("--answers")
+    pick = sub.add_parser("select")
+    pick.add_argument("--brief", required=True)
+    pick.add_argument("--cache", default=str(ROOT / "data/contacts.json"))
+    pick.add_argument("--output", required=True)
+    pick.add_argument("--refresh", action="store_true")
+    merge = sub.add_parser("merge")
+    merge.add_argument("--cache", required=True)
+    merge.add_argument("--incoming", required=True)
+    merge.add_argument("--output", required=True)
+    export = sub.add_parser("export")
+    export.add_argument("--selection", required=True)
+    export.add_argument("--cache", required=True)
+    export.add_argument("--output-dir", required=True)
+    sub.add_parser("validate")
+    args = parser.parse_args()
+    catalog = read_json(ROOT / "data/catalog.json")
+    all_companies = companies(catalog)
+    known_ids = {c["company_id"] for c in all_companies}
+    if args.command == "form":
+        prepare_form(catalog, all_companies, args.output, read_json(args.answers) if args.answers else None)
+        print(json.dumps({"path": Path(args.output).resolve().as_posix()}))
+        return
+    cache = validate_cache(read_json(getattr(args, "cache", ROOT / "data/contacts.json")), catalog, known_ids, args.as_of)
+    if args.command == "select":
+        selection = select(all_companies, brief(read_json(args.brief), catalog), cache, catalog, args.as_of, args.refresh)
+        write_json(args.output, selection)
+        print(json.dumps({"selected": len(selection["companies"]), "eligible": selection["eligible_count"], "research_queue": len(selection["research_queue"])}))
+    elif args.command == "merge":
+        incoming = validate_cache(read_json(args.incoming), catalog, known_ids, args.as_of)
+        merged = validate_cache(merge_cache(cache, incoming), catalog, known_ids, args.as_of)
+        write_json(args.output, merged)
+        print(json.dumps({"contacts": len(merged["contacts"]), "attempts": len(merged["research_attempts"])}))
+    elif args.command == "export":
+        from xlsx_table import write_xlsx
+        selection = read_json(args.selection)
+        brief(selection["brief"], catalog)
+        if len(selection["companies"]) > 200 or any(c["company_id"] not in known_ids for c in selection["companies"]):
+            raise ValueError("Invalid fixed company selection")
+        rows = output_rows(selection, cache, args.as_of)
+        target = Path(args.output_dir)
+        target.mkdir(parents=True, exist_ok=True)
+        (target / "results.md").write_text(markdown(rows), encoding="utf-8")
+        with (target / "results.csv").open("w", encoding="utf-8-sig", newline="") as handle:
+            writer = csv.writer(handle)
+            writer.writerow(HEADERS)
+            writer.writerows([["'" + v if v.lstrip().startswith(("=", "+", "-", "@")) else v for v in row] for row in rows])
+        write_xlsx(target / "results.xlsx", HEADERS, rows)
+        write_json(target / "research-log.json", {"as_of": args.as_of.isoformat(), "brief": selection["brief"], "companies": [{k: v for k, v in c.items() if k != "cached_contacts"} for c in selection["companies"]], "research_attempts": [a for a in cache["research_attempts"] if a["company_id"] in {c["company_id"] for c in selection["companies"]}]})
+        print(json.dumps({"companies": len(selection["companies"]), "contacts": sum(r[1] != "Not found" for r in rows), "xlsx": (target / "results.xlsx").resolve().as_posix()}))
+    else:
+        print(json.dumps({"companies": len(all_companies), "contacts": len(cache["contacts"]), "status": "valid"}))
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (ValueError, KeyError, TypeError) as error:
+        raise SystemExit(str(error))

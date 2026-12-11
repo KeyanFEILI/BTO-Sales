@@ -1,0 +1,18 @@
+# Validation — 11 December 2026
+
+- 19 Python behavior tests pass: location/Barcelona city, industry mapping, inclusive revenue bounds and unknown values, stable IDs and duplicate companies, service-specific roles/cache reuse, evidence rejection, expired roles/emails, negative caching/refresh, inferred email proof/labels, contact deduplication/caps, blank LinkedIn preservation, and exact five-column Excel output with formula-safe text and native hyperlinks.
+- The Node form test executes the shipped script against a minimal DOM: all five dropdowns, live database match counts, changed location/industry, submitted JSON, and copy behavior pass. No browser package is a runtime dependency. A visual browser preview was not completed: the available browser blocked local file URLs. This is not a claim that the skill was installed or interactively tested inside ChatGPT.
+- Original BTO-Sales suite: 8 Python tests pass; original files unchanged.
+- Skill-creator frontmatter/package validator passes. The upload archive is extracted to a separate directory and its selection/export commands are run there; no author's filesystem/database dependency remains.
+- Live 15-company German test: All industries, Data & AI Strategy, All recorded revenue. Database filtering selects 15 of 1,000 German records. Bounded public contact research yields **12 real people, 11 evidenced personal LinkedIn URLs, no directly published person-specific decision-maker emails, and 1 explicitly labelled company-pattern email inference**. Three companies have status rows because exact-entity contact evidence was insufficient. BMW's verified CIO has a blank LinkedIn cell because a real personal profile was not located. Missing data was not fabricated.
+- Roles were checked against public LinkedIn evidence and official or reliable industry sources. Outdated listings for Mercedes-Benz, Deutsche Telekom and Uniper were rejected in favor of evidenced successors. Conflicting Siemens affiliation was excluded. Evidence URLs and limitations are retained in the separate contacts cache. The BMW inference uses two named public company-address examples on bmwgroup.com and is not deliverability-verified.
+- Repeating the German request with the shipped cache produces an empty research queue. Local data loading, filtering and cached-row assembly measured **0.311 seconds** in this environment, excluding process startup, conversation, human MCQ time and file export. The 2–3 minute conversational target is not an end-to-end measured guarantee.
+- Capacity test uses **synthetic test-only contacts** for 200 German companies/600 unique output contacts. No claim is made that 600 real contacts have been researched or that cold research meets the warm-cache target.
+- Excel readback verifies 16 rows (header + 15 company groups/statuses), 5 columns, 11 native hyperlinks, frozen headers, a filter, zero formulas and explicit inference text. OOXML order and formula checks pass. A rendered workbook preview was reviewed for legibility; no native Excel interaction test is claimed.
+- Supplied company database SHA-256: `eea138db1f2766e57a1a3c14cd76b9288fef0bca7ebe4f13b0be9cf632bd3454`. The nested Git attribute preserves the original CRLF bytes. Estimated/group-style database records are retained as supplied, not independently re-verified.
+
+## Reproduce
+
+From this folder: `python -m unittest discover -s tests -v`, `node tests/test_questionnaire.cjs`, and `python scripts/finder.py --as-of 2026-12-11 validate`.
+
+Run `select` with `tests/germany-15.json`, then `export` against that fixed selection and `data/contacts.json`. Use `--as-of 2026-12-11` before the subcommand to reproduce the dated cache test. Recheck expired records during future live use rather than pinning an old date.
