@@ -67,6 +67,8 @@ Research individual contacts only for the explicitly approved subset of the pres
 
 Target responsibilities tied to selected services and the requested levels or specific roles. Specific roles supplement selected levels; if only specific roles were supplied, target those roles. If neither was supplied, select the most relevant service decision-makers using the reference's buyer hypotheses. A relevant title at the parent group is not proof of employment or responsibility at the target subsidiary. Verify affiliation with the exact target company.
 
+Across all services, portfolio roles mean project/programme portfolio management only. Require evidence of project/programme responsibility for a generic Portfolio Manager title or an IT portfolio title; omit ambiguous roles and exclude investment, asset, fund, wealth and securities portfolio management. The PMO service reference supplies the related buyer hypotheses.
+
 C-suite includes CIO/CISO, but a title does not prove reporting depth. Count depth from the CEO: direct reports are N-1, their reports N-2, the next level N-3. Label N-2/N-3 only with evidence of the reporting chain. For a request restricted to those levels, omit contacts whose requested depth cannot be supported; explain the gap. A separately requested specific role can qualify without a hierarchy claim. Keep such limitations outside the table; never insert inferred hierarchy as fact.
 
 Return **up to 15 unique, relevant and verified contacts per company across all selected services**, not 15 per service. Deduplicate by LinkedIn profile and corroborated identity, including URL variants and roles spanning multiple services. Do not fill a quota or merge homonyms without evidence.

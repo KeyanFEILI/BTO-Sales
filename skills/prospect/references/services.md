@@ -1,6 +1,6 @@
 # BTO service research and buyer profiles
 
-This is the single editable reference for service definitions, research themes and buyer profiles. The requester supplied these three service names and prospecting themes. No authoritative BTO delivery catalogue was supplied. The definitions below describe research scope only; buyer profiles are responsibility-based hypotheses to verify at each company. They do not establish BTO delivery capabilities or an individual's reporting level. Do not claim specific BTO offerings beyond the supplied names. Add approved service detail and its authoritative source here when supplied, rather than copying it into other files.
+This is the single editable reference for service definitions, research themes and buyer profiles. The requester supplied these service names and prospecting themes. No authoritative BTO delivery catalogue was supplied. The definitions below describe research scope only; buyer profiles are responsibility-based hypotheses to verify at each company. They do not establish BTO delivery capabilities or an individual's reporting level. Do not claim specific BTO offerings beyond the supplied names. Add approved service detail and its authoritative source here when supplied, rather than copying it into other files.
 
 ## AI Act
 
@@ -25,5 +25,28 @@ This is the single editable reference for service definitions, research themes a
 **Research:** Data/AI initiatives, platform investment, modernisation, business priorities and relevant hiring. Distinguish a dated official programme, platform rollout or active team build from generic “digital transformation” language. Identify a plausible strategy need from concrete evidence without claiming dissatisfaction with a current platform or supplier.
 
 **Buyer hypotheses:** Chief Data/AI Officer, CIO/CTO where relevant, data/AI strategy or platform owner, transformation lead, and requested Business Analysts or Project Managers with responsibilities connected to the programme.
+
+## PMO / Project & Programme Management
+
+**Scope:** Prospecting for project management office (PMO), project/programme delivery, project portfolio governance and business analysis team needs connected to evidenced company initiatives. This is a research category, not confirmation that BTO provides every activity in it.
+
+**Research:** Look for dated, company-specific evidence of:
+
+- Major transformation programmes or multiple concurrent projects requiring coordinated delivery.
+- Creation or expansion of a PMO, transformation office or central project governance function.
+- Hiring for project governance, project/programme delivery or business analysis teams, including several related roles being recruited together.
+- ERP, CRM, cloud migration or other major technology implementation programmes.
+- Merger, acquisition or post-merger integration programmes with concrete project coordination activity; a transaction announcement alone is insufficient.
+- Adoption or rollout of project portfolio management tools or project delivery methods.
+- Publicly reported project delays, cost overruns or delivery recovery programmes, with evidence of a current response or continuing delivery need.
+- Current tenders for PMO, project management, business analysis or delivery support.
+
+Prefer official programme announcements, procurement notices, reports and current job postings; corroborate reported delivery problems with reliable sources. Verify dates, the specific company and continuing relevance. A generic transformation slogan, routine project activity or an old vacancy alone is insufficient. A signal suggests a potential need; it does not prove external purchasing intent, a budget, dissatisfaction with a supplier or BTO's delivery capabilities. Apply the shared company qualification and evidence rules before shortlisting.
+
+**Buyer hypotheses:** Head/Director of PMO, PMO Manager, Project Portfolio Manager, Head of Project Portfolio Management, Programme Manager, Project Manager, Transformation Director and Project Governance Lead. Include business analysis team owners and practitioners: Head of Business Analysis, Business Analysis Manager, Business Analysis Practice Lead, BA Team Lead, Lead/Senior Business Analyst, Business Systems Analysis Manager and Requirements Engineering Lead. Verify that responsibilities connect to the target company's projects, programmes, delivery governance or business analysis work. Respect the user's selected contact levels and specific roles; these hypotheses do not override those preferences or justify an unsupported reporting-depth claim.
+
+**Portfolio boundary:** Portfolio means a portfolio of projects/programmes only. Include IT Portfolio Managers only when project/programme responsibility is verified. For a generic Portfolio Manager or Portfolio Director title, require evidence of that project/programme remit; omit ambiguous roles. Exclude investment, asset, fund, wealth and securities portfolio management, including at a company that also has eligible PMO activity. A financial-services employer is not itself an exclusion: an evidenced project portfolio role at that employer can qualify.
+
+Research individual contacts only after the user approves companies from the stage-1 shortlist. A PMO vacancy can support a company signal without identifying or collecting individual people before approval.
 
 Maintain service definitions and buyer hypotheses here, updating the form choices when a service is added. The shared qualification, prioritisation and output rules live in [SKILL.md](../SKILL.md).

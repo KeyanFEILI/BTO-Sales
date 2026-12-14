@@ -39,7 +39,7 @@ class FormTests(unittest.TestCase):
 
     def test_partial_answers_are_private_data_and_do_not_modify_asset(self):
         original = PREPARE.ASSET.read_bytes()
-        answers = {'services': ['AI Act', 'Data & AI Strategy'], 'geographyOverride': 'Berlin',
+        answers = {'services': ['PMO / Project & Programme Management', 'Data & AI Strategy'], 'geographyOverride': 'Berlin',
                    'companyNames': '</script><script>untrusted()</script>',
                    'specificRoles': 'Business Analyst'}
         with tempfile.TemporaryDirectory() as folder:

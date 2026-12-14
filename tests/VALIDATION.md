@@ -1,5 +1,13 @@
 # BTO Sales validation history
 
+## PMO category candidate 0.3.0 — 14 December 2026
+
+Prepared a fourth form category, PMO / Project & Programme Management, with requester-approved company signals and responsibility-based PMO, project/programme, project portfolio and business analysis buyer hypotheses. A shared contact-stage rule excludes investment portfolio roles across services and requires verified project/programme responsibility for generic or IT portfolio titles. A financial-services employer does not exclude its actual project portfolio staff. Company eligibility, requested contact preferences and the company-approval stop are retained. The category is research scope, not an approved BTO delivery catalogue.
+
+All eight Python checks passed, including the expanded nine-test Node suite. The added runtime checks exercise PMO multi-selection/prefill, exact submission payload, saved PMO-only restoration and the existing Stage 1 company-approval instruction. The private-prefill round-trip also includes the new label with its ampersand. These checks do not prove model-level role classification or host rendering.
+
+PMO1/PMO2 add fictional company/contact scenarios for concrete versus generic signals, project versus investment or ambiguous portfolios, IT asset portfolios and BA leadership. They have not been independently evaluated. No live company or contact research was performed. Publication, CI, installed-version verification and a new-chat form check remain pending for this candidate. The existing PDF setup guide is explicitly checked against 0.2.4; use the current manifest as version authority as that guide instructs.
+
 Date: **2026-11-28**. Scope: local validation of version 0.1.0 before uploading it to the private [BTO-Sales repository](https://github.com/KeyanFEILI/BTO-Sales). This is not a public plugin-directory release or a team deployment record.
 
 Documentation patch **0.1.1** adds [BTO Sales Team Setup](../docs/BTO_Sales_Team_Setup.pdf) without changing the prospecting workflow. All three guide pages were rendered and visually inspected; PDF text extraction confirmed the setup prompt, installation/update commands, version and acceptance checklist are readable by an agent. The three package checks passed again for this patch. A colleague's authenticated Git installation remains a per-machine setup check.

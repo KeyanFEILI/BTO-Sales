@@ -71,6 +71,27 @@ test('employee bands are a union and Any removes restriction', () => {
   assert.deepEqual(Array.from(employeeSelection([])), ['Any']);
 });
 
+test('PMO can be selected with another service and retained in the stage-1 brief', () => {
+  const pmo = 'PMO / Project & Programme Management';
+  const brief = {kind:'bto_prospecting_brief', services:['Data & AI Strategy', pmo],
+    minRevenueEUR:100e6, maxRevenueEUR:null, specificRoles:'BA Team Lead, Project Portfolio Manager'};
+  const form = openForm(brief);
+  assert.deepEqual(form.selected('services'), brief.services);
+  assert.equal(form.value('specificRoles'), brief.specificRoles);
+  assert.equal(validate(brief), '');
+  const prompt = buildPrompt(brief);
+  assert.deepEqual(JSON.parse(prompt.slice(prompt.indexOf('\n\n') + 2)), brief);
+  assert.match(prompt, /Stage 1 only/);
+  assert.match(prompt, /wait for my company approval/);
+});
+
+test('a saved PMO-only selection restores without selecting other services', () => {
+  const pmo = 'PMO / Project & Programme Management';
+  const form = openForm({kind:'bto_prospecting_brief', services:['AI Act']},
+    {kind:'bto_prospecting_brief', services:[pmo]});
+  assert.deepEqual(form.selected('services'), [pmo]);
+});
+
 test('submission preserves all values, including multiple selections and blank optional fields', () => {
   const brief = {kind:'bto_prospecting_brief', services:['AI Act','Data & AI Strategy'],
     geographyOverride:'Frankfurt', presence:'Local office', minRevenueEUR:100e6,
