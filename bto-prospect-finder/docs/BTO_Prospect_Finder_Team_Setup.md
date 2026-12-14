@@ -1,6 +1,6 @@
 # BTO Prospect Finder Team Setup
 
-Version 1.2.2; reviewed 14 December 2026.
+Version 1.2.3; reviewed 14 December 2026.
 
 
 ## Part 1 - For the person: Set up BTO Prospect Finder
@@ -39,7 +39,7 @@ Use $bto-prospect-finder. Show the five-choice questionnaire and wait for my ans
 ### What you will see
 
 
-Choose one or more locations and industries, a BTO service, separate minimum and maximum revenue, and a total company count in one compact form. Click Find prospects to submit directly in supported Codex chats. A standalone form with copy/download is available when inline forms are unavailable. Codex uses the bundled database and returns up to three real decision-makers per company, in a copyable table directly in chat. Excel or CSV files are created only when explicitly requested.
+Choose one or more locations and industries, a BTO service, separate minimum and maximum revenue, and a total company count in one compact form. Click Find prospects to submit directly in supported Codex chats. A standalone form with copy/download is available when inline forms are unavailable. Codex uses the bundled database and returns two real decision-makers per company, in a copyable table directly in chat. Excel or CSV files are created only when explicitly requested.
 
 
 Codex installation makes this skill available locally. Installing it in a ChatGPT workspace is a separate upload of skill.zip; this PDF does not automatically change your ChatGPT account. No outreach or CRM update happens during setup or prospecting.
@@ -139,7 +139,7 @@ python <skill>/scripts/finder.py export
 ```
 
 
-The last two commands wrap for readability; invoke each as one argument list, not separate shell commands. Verify 15 German company records when available, at most three unique contacts each, and an internal results.md table with exactly: Company | Contact Name | Job Title | LinkedIn Profile | Business Email. This offline smoke test must queue all 15 companies and produce only a header-only Markdown table and research log, with no Excel or CSV. No pre-existing contacts file is required. Do not claim contacts were researched. Normal prospecting then uses supported host web/search tools before export --contacts findings.json. Unknown fields stay blank; inferred emails remain labelled unverified. Use today's date.
+The last two commands wrap for readability; invoke each as one argument list, not separate shell commands. Verify 15 German company records when available, at most two unique contacts each, and an internal results.md table with exactly: Company | Contact Name | Job Title | LinkedIn Profile | Business Email. This offline smoke test must queue all 15 companies and produce only a header-only Markdown table and research log, with no Excel or CSV. No pre-existing contacts file is required. Do not claim contacts were researched. Normal prospecting then uses supported host web/search tools before export --contacts findings.json. Unknown emails stay blank; omit contacts without a verified LinkedIn profile; inferred emails remain labelled unverified. Use today's date.
 
 
 ### 5. Preserve contact data and handle updates

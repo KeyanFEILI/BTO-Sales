@@ -12,6 +12,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
+CONTACTS_PER_COMPANY = 2
 HEADERS = ["Company", "Contact Name", "Job Title", "LinkedIn Profile", "Business Email"]
 PERSONAL_DOMAINS = {"gmail.com", "googlemail.com", "hotmail.com", "outlook.com", "yahoo.com", "icloud.com", "proton.me", "protonmail.com", "gmx.de", "gmx.net", "web.de", "aol.com", "live.com"}
 GENERIC_MAILBOXES = {"info", "contact", "sales", "support", "hello", "office", "admin", "press", "presse", "privacy", "dpo", "compliance", "security", "careers", "jobs", "recruitment", "marketing", "service", "webmaster", "noreply", "no-reply"}
@@ -259,12 +260,12 @@ def select(all_companies, choices, cache, catalog, as_of, refresh=False):
     for company in candidates[:choices["company_count"]]:
         entry = dict(company)
         entry["buyer_roles"] = buyer_roles(company, choices["service"], catalog)
-        entry["cached_contacts"] = cache_contacts(cache, company["company_id"], choices["service"], as_of)[:3]
+        entry["cached_contacts"] = [c for c in cache_contacts(cache, company["company_id"], choices["service"], as_of) if c.get("linkedin_url")][:CONTACTS_PER_COMPANY]
         selected.append(entry)
         checked = bool(entry["cached_contacts"]) and any(a["company_id"] == company["company_id"] and a["service"] == choices["service"] and age(a["checked_on"], as_of) <= 14 for a in cache["research_attempts"])
         expired = any(c["company_id"] == company["company_id"] and choices["service"] in c["services"] and age(c["checked_on"], as_of) > 90 for c in cache["contacts"])
-        if len(entry["cached_contacts"]) < 3 and (refresh or expired or not checked):
-            queue.append({"company_id": company["company_id"], "company_name": company["company_name"], "roles": entry["buyer_roles"], "existing_profile_keys": [profile_key(c["linkedin_url"]) for c in entry["cached_contacts"] if c.get("linkedin_url")], "existing_names": [c["name"] for c in entry["cached_contacts"]], "remaining_slots": 3 - len(entry["cached_contacts"])})
+        if len(entry["cached_contacts"]) < CONTACTS_PER_COMPANY and (refresh or expired or not checked):
+            queue.append({"company_id": company["company_id"], "company_name": company["company_name"], "roles": entry["buyer_roles"], "existing_profile_keys": [profile_key(c["linkedin_url"]) for c in entry["cached_contacts"] if c.get("linkedin_url")], "existing_names": [c["name"] for c in entry["cached_contacts"]], "remaining_slots": CONTACTS_PER_COMPANY - len(entry["cached_contacts"])})
     return {"schema_version": 1, "as_of": as_of.isoformat(), "brief": choices, "eligible_count": len(candidates), "companies": selected, "research_queue": queue}
 
 
@@ -305,12 +306,12 @@ def output_rows(selection, cache, as_of):
         emitted = 0
         for contact in cache_contacts(cache, company["company_id"], selection["brief"]["service"], as_of):
             identity = contact_key(contact) if contact.get("linkedin_url") else company["company_id"] + ":" + contact_key(contact)
-            if identity in seen:
+            if not contact.get("linkedin_url") or identity in seen:
                 continue
             seen.add(identity)
             rows.append([company["company_name"], contact["name"], contact["title"], contact.get("linkedin_url", ""), email_display(contact, cache, as_of)])
             emitted += 1
-            if emitted == 3:
+            if emitted == CONTACTS_PER_COMPANY:
                 break
     return rows
 

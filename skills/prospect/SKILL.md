@@ -1,21 +1,21 @@
 ---
 name: prospect
-description: Find companies with verified company-specific revenue and credible demand for selected BTO services, present a shortlist for approval, then research current LinkedIn contacts only for approved companies. Use for BTO sales prospecting and named-company qualification.
+description: Find financially eligible companies with credible BTO service demand, then return a copyable table directly in chat with two verified LinkedIn contacts per relevant company. Use for BTO sales prospecting and named-company qualification.
 ---
 
 # BTO prospecting
 
-Find financially eligible companies with credible demand for selected BTO services. Work in two stages: **company shortlist → user approval → contact research**. Company names in the initial request are assessment candidates, not approval to research contacts.
+Find financially eligible companies with credible demand for selected BTO services. Work in sequence: **qualify companies → research two verified LinkedIn contacts per relevant company → return one copyable table in chat**. A submitted brief or complete request authorizes both company and contact research without an extra approval stop. If the user explicitly requests company-only/Stage 1 research or an approval pause, honor that narrower scope.
 
 ## Start and retain the brief
 
-Treat a submitted `bto_prospecting_brief` or a complete valid request as an answered questionnaire: validate it and proceed directly without another form. At least one service is required; resolve invalid revenue bounds before researching. Preserve any requested company count and contact approvals already established in conversation.
+Treat a submitted `bto_prospecting_brief` or a complete valid request as an answered questionnaire: validate it and proceed directly without another form. At least one service is required; resolve invalid revenue bounds before researching. Preserve any requested company count, contact preferences and explicit company-only or subset restrictions already established in conversation.
 
 For missing inputs, validation rules or a failed form, read [questionnaire.md](references/questionnaire.md). It owns the chat-owned form-copy, prefill, submission and native-question recovery workflow. Display the form only when answers are needed, then end the response and wait for submission. The form asset is the source of field choices and defaults.
 
 Read [services.md](references/services.md) for the selected services' research criteria and buyer profiles. This is the single editable service reference. It contains research scopes and buyer hypotheses, not an approved delivery catalogue. Do not invent BTO capabilities, certifications, partnerships, deliverables or promises.
 
-Retain the brief, verified entity identities, evidence, shortlist and approved subset in conversation. Reuse findings rather than repeating searches. If context no longer establishes an approval, recover it from the conversation or ask for the approved subset; never infer it. Real prospect records and credentials stay outside Git. Save records only when requested, to a private location outside the checkout.
+Retain the brief, verified entity identities, evidence and any user-selected subset in conversation. Reuse findings rather than repeating searches. Honor explicit subset restrictions; resolve an ambiguous selection before researching additional companies. Real prospect records and credentials stay outside Git. Save records only when requested, to a private location outside the checkout.
 
 ## Stage 1: qualify companies before people
 
@@ -42,9 +42,9 @@ For each eligible company, research relevant signals for **every selected servic
 
 Prioritise recent, concrete, entity-relevant initiatives, obligations, investment and hiring over generic fit. Record event date and publication date separately. Label an unknown date as unknown/undated; do not turn an event date into a publication date or infer an employee measurement date from the revenue reporting year. Distinguish sourced facts from a clearly labelled opportunity interpretation. Verify regulatory applicability and current timing from authoritative sources for the target entity and activity; a keyword or industry alone is insufficient. Revenue proves size, not available budget. An old breach alone proves no current demand. Profitability, margins and evidenced investment capacity inform ordering when available, but never replace the revenue gate. Use a reasoned ordering, without invented budget or false scoring precision.
 
-### Company output and mandatory stop
+### Company qualification and company-only requests
 
-Go directly to the shortlist once the brief is complete, without repeating the full brief. Present eligible companies in a **copyable Markdown table**, one row per company:
+Once the brief is complete, qualify companies without repeating the full brief, then continue to contact research and the combined output below. Only when the user explicitly requests company-only/Stage 1 research, present a **copyable Markdown table**, one row per company:
 
 | Company | Sector | HQ / qualifying office | Own annual revenue (FY/year) | Selected service and strongest signal | Sources |
 | --- | --- | --- | --- | --- | --- |
@@ -57,11 +57,11 @@ For named-company requests, briefly list every exclusion and its unmet requireme
 
 Use one compact numbered source list at the bottom; company entries refer to those numbers. List each unique source once with a short linked title, publication/report date or “undated”, and relevant financial/event period when not already clear. State a shared access date once for sources accessed together. Put active employee-filter evidence and any exchange-rate amount, rate, period/date and source in the relevant notes. Keep any essential shared regulatory classification/timing caveat to one short note. Avoid duplicate citation lists, repeated source descriptions and bare search-result links.
 
-**Then ask which shortlisted companies to proceed with and end the response. Wait for the user's explicit company selection or approval.** If no companies qualify, state that there is no eligible company to approve, end the response and wait for new evidence or a revised brief. Do not search individual people, open profiles, build a contact list, or extract names incidentally found in company evidence before that approval. Role/function research without identifying people is allowed. A request to skip the stage does not remove this workflow's company-review stop. Resolve an ambiguous approval before contact lookup. Approval of some companies does not approve others or later additions; newly added companies must first be qualified and presented for approval.
+For the normal submitted brief, continue directly to contact research for qualified relevant companies. Do not pause to ask the user to select companies again. If the user explicitly requested company-only/Stage 1 research or an approval pause, show the company table and end the response; research contacts only after the user subsequently authorizes them. If none qualify, state the blocking evidence gaps and stop. Never research contacts for excluded or unqualified companies.
 
-## Stage 2: approved companies only
+## Contact research for qualified companies
 
-Research individual contacts only for the explicitly approved subset of the presented eligible companies. Reuse company evidence; do not broaden the set. Use LinkedIn profiles for identity, current role and affiliation, with official company sources to corroborate when useful. Inspect available profile evidence and assess freshness; a stale search snippet or a guessed profile slug is insufficient. If LinkedIn or current affiliation cannot be verified through supported access, state that limitation and omit the unverified person. Never invent a name, role or LinkedIn URL.
+Research contacts only for companies that passed all company gates and have a supported selected-service opportunity, respecting any explicit company subset or company-only restriction. Reuse company evidence; do not broaden the set. Use LinkedIn profiles for identity, current role and affiliation, with official company sources to corroborate when useful. Inspect available profile evidence and assess freshness; a stale search snippet or a guessed profile slug is insufficient. If LinkedIn or current affiliation cannot be verified through supported access, state that limitation and omit the unverified person. Never invent a name, role or LinkedIn URL.
 
 Target responsibilities tied to selected services and the requested levels or specific roles. Specific roles supplement selected levels; if only specific roles were supplied, target those roles. If neither was supplied, select the most relevant service decision-makers using the reference's buyer hypotheses. A relevant title at the parent group is not proof of employment or responsibility at the target subsidiary. Verify affiliation with the exact target company.
 
@@ -69,13 +69,15 @@ Across all services, portfolio roles mean project/programme portfolio management
 
 C-suite includes CIO/CISO, but a title does not prove reporting depth. Count depth from the CEO: direct reports are N-1, their reports N-2, the next level N-3. Label N-2/N-3 only with evidence of the reporting chain. For a request restricted to those levels, omit contacts whose requested depth cannot be supported; explain the gap. A separately requested specific role can qualify without a hierarchy claim. Keep such limitations outside the table; never insert inferred hierarchy as fact.
 
-Return **up to 15 unique, relevant and verified contacts per company across all selected services**, not 15 per service. Deduplicate by LinkedIn profile and corroborated identity, including URL variants and roles spanning multiple services. Do not fill a quota or merge homonyms without evidence.
+Target **two unique, relevant and verified LinkedIn contacts per company across all selected services**, not two per service. Prioritize the two strongest responsibility matches; stop at two. Deduplicate by LinkedIn profile and corroborated identity, including URL variants and roles spanning services. If fewer than two can be verified after focused research, return only the verified contacts and state the company-specific shortfall outside the table. Do not invent a person or weaken verification to fill a quota. A qualified company with zero verified contacts belongs in a short limitations note, not a fabricated contact row.
 
-Group by company. Each contact table has **exactly two columns**, with the current role stated faithfully:
+## Combined output directly in chat
 
-| Linked name | Current role |
-| --- | --- |
+Return one normal **copyable Markdown table directly in the chat**, grouped by company, with one row per verified contact (normally two rows per company):
 
-Link each name directly to that person's verified LinkedIn profile. No phone numbers, emails, biographies or extra contact columns. If none can be verified, say so without an invented row. Put numbered supporting profile/company sources and dates at the bottom, using small text only if the surface supports it; otherwise normal Markdown is sufficient. Put hierarchy evidence/limitations in this source note area, not additional columns.
+| Company | Sector | HQ / qualifying office | Own annual revenue (FY/year) | Selected service and strongest signal | Contact name | Current role | LinkedIn profile | Sources |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
 
-Do not send outreach or update a CRM without a separate explicit instruction. Company/contact research approval does not authorize those actions.
+Repeat company facts in each contact row so copied rows remain self-contained. State each person's current role faithfully. Show the actual verified LinkedIn URL as clickable link text in the LinkedIn profile cell so it remains useful when copied. Do not replace the table with prose, a visualization, a code block or a download link. Generate files only when explicitly requested, retaining the chat table unless the user requests files only. No emails, phone numbers, biographies or extra contact columns. Keep one compact numbered source list below the table for company and contact evidence, dates, employee/FX evidence when relevant, and hierarchy limitations. Briefly explain any contact shortfall outside the table.
+
+Do not send outreach or update a CRM without a separate explicit instruction. Research authorization does not authorize those actions.

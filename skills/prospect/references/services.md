@@ -49,6 +49,6 @@ Prefer official programme announcements, procurement notices, reports and curren
 
 **Portfolio boundary:** Portfolio means a portfolio of projects/programmes only. Include IT Portfolio Managers only when project/programme responsibility is verified. For a generic Portfolio Manager or Portfolio Director title, require evidence of that project/programme remit; omit ambiguous roles. Exclude investment, asset, fund, wealth and securities portfolio management, including at a company that also has eligible PMO activity. A financial-services employer is not itself an exclusion: an evidenced project portfolio role at that employer can qualify.
 
-Research individual contacts only after the user approves companies from the stage-1 shortlist. A PMO vacancy can support a company signal without identifying or collecting individual people before approval.
+Qualify the company before researching individual contacts. Continue to two verified LinkedIn contacts per relevant company unless the user explicitly requested company-only research or an approval pause. A PMO vacancy may support a company signal; a vacancy is not evidence that a named individual currently holds the role.
 
 Maintain service definitions and buyer hypotheses here, updating the form choices when a service is added. The shared qualification, prioritisation and output rules live in [SKILL.md](../SKILL.md).

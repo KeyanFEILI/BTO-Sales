@@ -80,8 +80,8 @@ def build():
         p('What happens next', 'h'),
         p('Choose services and company filters in the clickable form: checkboxes, choices, '
           'revenue dropdowns and optional text. Click <b>Find eligible companies</b> to submit. Prospect checks company '
-          'eligibility and shows a shortlist for your approval. Only after you choose companies '
-          'does it research current LinkedIn contacts. It sends no outreach and makes no CRM changes.'),
+          'eligibility, then researches two verified LinkedIn contacts per relevant company and shows '
+          'one copyable table in chat. It sends no outreach and makes no CRM changes.'),
         p('Need help?', 'h'),
         p('Contact Keyan for repository access. Ask Codex to identify any Git authentication, '
           'plugin support or public-research access blocker separately.'),
@@ -135,19 +135,19 @@ def build():
           'optional text, multiple service selection and revenue-bound validation. Stop before '
           'submitting. If Visualization unavailable appears, switch immediately to native '
           'clickable questions and retain known answers; prose alone does not pass this check.'),
-        p('2. Use the two-stage workflow', 'h'),
+        p('2. Return companies and contacts together', 'h'),
         p('After the user answers, qualify the specific company or office operator using its own '
           'verified revenue and any selected employee filter. Research every selected service, '
           'target 10 qualified companies by default or assess all supplied names. Screen a wider '
           'pool in batches and move on after one focused follow-up cannot verify a candidate. '
           'Use a copyable company table: legal name, sector, HQ/office, own revenue/year, dated '
           'service signal and sources. PMO covers IT, business transformation and their bridge; '
-          'construction or industrial delivery alone does not qualify. Stop for company approval. '
-          'Names supplied for assessment are not contact-research approval.'),
-        p('For approved companies only, return up to 15 unique verified contacts per company '
-          'across all selected services. Each company table has exactly two columns: '
-          '<b>Linked name | Current role</b>. Link names to verified LinkedIn profiles; put dated '
-          'sources at the bottom. Return fewer when fewer can be verified.'),
+          'construction or industrial delivery alone does not qualify. Continue to contacts unless '
+          'the user explicitly requests company-only research or an approval pause.'),
+        p('Return two unique verified LinkedIn contacts per relevant company in one copyable chat '
+          'table, one contact per row. Include company facts, service signal, contact name, '
+          'current role, visible clickable LinkedIn URL and sources. Report shortfalls; never '
+          'invent contacts. Generate downloadable files only when requested.'),
         p('3. Update from the registered Git source', 'h'),
         command(f'codex plugin marketplace upgrade {MARKET}'),
         command(f'codex plugin list --marketplace {MARKET} --json'),

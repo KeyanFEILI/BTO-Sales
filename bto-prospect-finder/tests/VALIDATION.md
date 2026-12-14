@@ -1,5 +1,10 @@
 # Chat table default — 14 December 2026 — version 1.2.2
 
+## Two-contact output 1.2.3 — 14 December 2026
+
+Set the research queue, reusable-profile count and export cap to two verified LinkedIn contacts per selected company. People without verified profile URLs remain internal and do not fill slots. Added IT/business PMO to the catalog and generated forms. Preserved visible clickable profile URLs, chat-first output and files only on request. 27 Python checks and the Node questionnaire test passed, including deduplication, profileless shortfalls, two-contact queue completion, PMO submission and 200-company/400-contact output. Generated packages and guides are verified locally; live host behavior and model-level role classification are not claimed tested.
+
+
 Default output is a copyable five-column table pasted directly into chat. The form submission, skill instructions and setup guide all request this behavior. Actual LinkedIn URLs are visible and clickable. Default export writes only internal Markdown and evidence logs, never Excel/CSV. Explicit `--files xlsx`, `--files csv` or both retain on-demand file support.
 
 The CLI regression tests verify the exact five headers, visible profile URL text, preserved unknown cells and unverified inference labels, and the absence of spreadsheet/CSV files by default. Separate explicit file-format checks verify only requested files are created. Existing cold-start, filter, evidence and MCQ tests are retained. The package is rebuilt and smoke-tested separately; prospect records remain outside Git. The original Sales Skill is unchanged.

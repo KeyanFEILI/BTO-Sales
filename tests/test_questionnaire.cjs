@@ -71,7 +71,7 @@ test('employee bands are a union and Any removes restriction', () => {
   assert.deepEqual(Array.from(employeeSelection([])), ['Any']);
 });
 
-test('PMO can be selected with another service and retained in the stage-1 brief', () => {
+test('PMO can be selected with another service and retained in the submitted brief', () => {
   const pmo = 'PMO / Project & Programme Management';
   const brief = {kind:'bto_prospecting_brief', services:['Data & AI Strategy', pmo],
     minRevenueEUR:100e6, maxRevenueEUR:null, specificRoles:'BA Team Lead, Project Portfolio Manager'};
@@ -81,8 +81,9 @@ test('PMO can be selected with another service and retained in the stage-1 brief
   assert.equal(validate(brief), '');
   const prompt = buildPrompt(brief);
   assert.deepEqual(JSON.parse(prompt.slice(prompt.indexOf('\n\n') + 2)), brief);
-  assert.match(prompt, /Stage 1 only/);
-  assert.match(prompt, /wait for my company approval/);
+  assert.match(prompt, /two verified LinkedIn contacts per relevant company/);
+  assert.match(prompt, /one copyable Markdown table directly in chat/);
+  assert.doesNotMatch(prompt, /Stage 1 only|wait for my company approval/);
 });
 
 test('a saved PMO-only selection restores without selecting other services', () => {
@@ -99,8 +100,9 @@ test('submission preserves all values, including multiple selections and blank o
     companyNames:'Fictional Subsidiary GmbH', contactLevels:[], specificRoles:'Business Analyst'};
   const prompt = buildPrompt(brief);
   assert.deepEqual(JSON.parse(prompt.slice(prompt.indexOf('\n\n') + 2)), brief);
-  assert.match(prompt, /Stage 1 only/);
-  assert.match(prompt, /wait for my company approval/);
+  assert.match(prompt, /two verified LinkedIn contacts per relevant company/);
+  assert.match(prompt, /one copyable Markdown table directly in chat/);
+  assert.doesNotMatch(prompt, /Stage 1 only|wait for my company approval/);
   const blanks = {...brief, geographyOverride:'', companyNames:'', specificRoles:''};
   assert.deepEqual(JSON.parse(buildPrompt(blanks).split('\n\n').slice(1).join('\n\n')), blanks);
 });

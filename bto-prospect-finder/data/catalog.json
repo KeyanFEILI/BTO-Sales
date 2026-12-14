@@ -1,5 +1,5 @@
 {
-  "version": "1.2.2",
+  "version": "1.2.3",
   "scope_note": "Adapted from the original BTO-Sales services.md. These are requester-supplied service names and responsibility-based buyer hypotheses, not an approved BTO delivery catalogue. Industry membership does not prove demand or AI Act applicability.",
   "countries": [
     "Germany",
@@ -274,6 +274,20 @@
           "Head of Data and AI"
         ]
       }
+    },
+    "PMO / Project & Programme Management": {
+      "scope": "IT PMO, business transformation PMO, project/programme governance and business analysis bridging IT and business. Require evidence of this remit. Exclude physical construction, civil engineering, plant installation and routine industrial/product engineering delivery alone. Companies in those sectors can qualify through their IT/business change programmes. Portfolio means projects/programmes; exclude investment, asset, fund, wealth and securities portfolios and ambiguous roles. These are research hypotheses, not a BTO delivery catalogue.",
+      "roles": [
+        "Head of IT PMO",
+        "Business Transformation Director",
+        "PMO Manager",
+        "Project Portfolio Manager",
+        "IT Programme Manager",
+        "Head of Business Analysis",
+        "Business Analysis Manager",
+        "Lead Business Analyst"
+      ],
+      "industry_roles": {}
     }
   },
   "revenue_minimums": [

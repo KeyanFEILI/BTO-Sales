@@ -1,11 +1,11 @@
 ---
 name: bto-prospect-finder
-description: Select companies locally from the bundled BTO company database, then research up to three real decision-makers per company online. Return a copyable table directly in chat with genuine LinkedIn profiles and professional emails. No existing contacts database is required.
+description: Select companies locally from the bundled BTO company database, then research two real decision-makers per company online. Return a copyable table directly in chat with genuine LinkedIn profiles and professional emails. No existing contacts database is required.
 ---
 
 # BTO Prospect Finder
 
-Use the bundled database, not company discovery. This is a separate workflow from the original Sales prospect skill: selecting the brief authorizes contact research without an additional company-approval stage.
+Use the bundled database, not company discovery. This standalone workflow selects companies from the supplied database; the Sales Prospect plugin uses public company qualification. In both, submitting the brief authorizes contact research without an additional company-approval stage unless the user explicitly requests one.
 
 ## Show the ready form first
 
@@ -45,8 +45,8 @@ The engine filters supplied company records, assigns stable IDs, deduplicates co
 
 1. Research every selected company on a new run. Start with its suggested buyer roles and industry from `selection.json`, adapting role synonyms to the actual company. Batch independent company/role queries through the host's supported web/search capabilities (for example its available search and open-page tools). These are assistant tool calls, not shell commands or a Python HTTP client. Do not repeat company financial/geographic research. Optional fresh, evidenced contacts explicitly provided for reuse can avoid duplicate searches; no cache is assumed.
 2. Prioritize actual LinkedIn `/in/` profiles and official leadership/team pages. Public search-indexed LinkedIn evidence is acceptable when the profile itself is access-limited; record that limitation and supporting official evidence. Do not bypass sign-in, CAPTCHAs or access restrictions, use scraping, or call paid services. If this ChatGPT environment has no supported web research tools, record that limitation internally and return only previously verified results actually available; never claim live research ran or treat empty exports as success.
-3. Verify the person's current title, responsibilities and affiliation with the **specific selected company**. A sibling, parent or similarly named company does not count without explicit evidence of responsibility for the selected entity. Titles alone do not prove reporting depth. Never construct a profile slug from a name. If a real decision-maker is verified by reliable company/industry evidence but their LinkedIn profile cannot be verified, retain the person and leave LinkedIn blank; prioritize people with verified profiles.
-4. Find up to three unique relevant people per company, across the selected service's responsibilities. Return fewer when evidence supports fewer. Stop when enough relevant contacts are verified; do not fill to three mechanically.
+3. Verify the person's current title, responsibilities and affiliation with the **specific selected company**. A sibling, parent or similarly named company does not count without explicit evidence of responsibility for the selected entity. Titles alone do not prove reporting depth. Never construct a profile slug from a name. If a real decision-maker is verified by reliable company/industry evidence but their LinkedIn profile cannot be verified, retain the evidence internally but omit the person from the chat table; only verified LinkedIn contacts count toward the two-contact target.
+4. Find two unique relevant people per company, across the selected service's responsibilities. Return fewer when evidence supports fewer. Stop when enough relevant contacts are verified; do not fill to two mechanically.
 5. Accept professional emails explicitly published for the named person. Leave the address blank if unavailable. An inference requires a company-specific pattern supported by at least two named, publicly sourced examples and a matching company domain. Use the helper's pattern validation and label it `unverified (pattern inferred)` in the email cell. Never call a public address deliverability-verified. Exclude private/personal addresses, generic mailboxes presented as a person's address, guessed domains and unsupported patterns.
 6. Write current-session findings to `<session>/findings.json` with source URLs, concise evidence summaries and check dates per `references/data-and-contacts.md`. This is the output of live research, not a prerequisite. Record a research attempt for every queued company, including unsuccessful/blocked searches. Avoid repeating a query within the request. Return available verified people without padding. Export the findings directly. If a previous research file was explicitly used, merge it with the new findings before export so reusable people remain included; see the reference's optional merge command.
 
@@ -54,7 +54,7 @@ The engine filters supplied company records, assigns stable IDs, deduplicates co
 python <skill>/scripts/finder.py export --selection <session>/selection.json --contacts <session>/findings.json --output-dir <session>/results
 ```
 
-The export reads the newly researched contacts for the **fixed selection**; it must not select different companies after research. Unknown emails and unverified profile URLs stay blank. Do not return an empty table until the queued research has actually been attempted or supported research access is unavailable. Detailed evidence and limitations belong in the findings and research log.
+The export reads the newly researched contacts for the **fixed selection**; it must not select different companies after research. Unknown emails stay blank; unverified profile URLs never enter the contact table. Do not return an empty table until the queued research has actually been attempted or supported research access is unavailable. Detailed evidence and limitations belong in the findings and research log.
 
 ## Output
 
@@ -62,8 +62,8 @@ Return a normal, copyable Markdown table directly in the chat with exactly these
 
 **Company | Contact Name | Job Title | LinkedIn Profile | Business Email**
 
-Paste the contents of generated `results.md` into the response; do not attach it or put it in a code block. Show each actual LinkedIn URL as clickable text so it remains useful when copied. Include only real, verified people. Omit companies with no verified contact from the table; their attempts remain in the research log. Do not add status rows/columns, biographies, phone numbers, commentary or fabricated placeholders for people. Preserve the explicit unverified label for inferred emails.
+Paste the contents of generated `results.md` into the response; do not attach it or put it in a code block. Show each actual LinkedIn URL as clickable text so it remains useful when copied. Include only real, verified people with verified LinkedIn profiles, targeting two per company. Report company-specific shortfalls briefly outside the table without fabricated rows. Omit companies with no verified contact from the table; their attempts remain in the research log. Do not add status rows/columns, biographies, phone numbers, commentary or fabricated placeholders for people. Preserve the explicit unverified label for inferred emails.
 
 Default export creates only the internal Markdown table and research log. Do not generate or attach Excel, CSV, or other downloadable files unless the user explicitly requests them, regardless of company count. For an explicit file request, add `--files xlsx`, `--files csv`, or `--files xlsx csv` to the export command; still show the chat table unless the user asks for files only. Keep detailed evidence in the findings and `research-log.json`, not extra output columns or explanations. Findings remain available internally for optional future reuse; no automatic cross-chat/team storage is assumed.
 
-Support at least 15 companies/up to 45 real contacts. Aim for 2–3 minutes, using batched independent searches and stopping at sufficient evidence; genuine cold research can take longer. The local engine handles up to 200 companies/600 contacts without promising that cold-research throughput. No Apollo integration, CRM updates or outreach is authorized.
+Support at least 15 companies/up to 30 real contacts. Aim for 2–3 minutes, using batched independent searches and stopping at sufficient evidence; genuine cold research can take longer. The local engine handles up to 200 companies/400 contacts without promising that cold-research throughput. No Apollo integration, CRM updates or outreach is authorized.

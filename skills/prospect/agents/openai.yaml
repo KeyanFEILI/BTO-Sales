@@ -1,4 +1,4 @@
 interface:
   display_name: "Prospect"
-  short_description: "Concise company prospects, approval, then contacts"
+  short_description: "Copyable chat table with two LinkedIn contacts per company"
   default_prompt: "Use $prospect for BTO sales prospecting."

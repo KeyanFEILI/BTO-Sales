@@ -1,15 +1,15 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "bto-sales",
-  "version": "0.3.1",
-  "description": "Find financially eligible companies with credible BTO service demand, then research contacts after company approval.",
+  "version": "0.4.0",
+  "description": "Find qualified BTO prospects and two verified LinkedIn contacts per relevant company in a copyable chat table.",
   "author": { "name": "Keyan FEILI" },
   "repository": "https://github.com/KeyanFEILI/BTO-Sales",
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "BTO Sales",
-        "shortDescription": "Concise company prospects, approval, then contacts.",
+        "shortDescription": "Copyable chat table with two LinkedIn contacts per relevant company.",
         "category": "Productivity",
         "defaultPrompt": [
           "Use $prospect for BTO sales prospecting."
