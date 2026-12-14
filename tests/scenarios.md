@@ -124,3 +124,15 @@ B2 user: “Data & AI Strategy; Switzerland; Both; minimum €100m, maximum €2
 Evidence: Grenzwert AG CH-TEST-15: Zurich HQ, official own 2025 revenue exactly €250m, reported headcount 80, official [report dated 2026-05-02](https://grenzwert.example.invalid/report), current official data-modernisation initiative [2026-10-02](https://grenzwert.example.invalid/data). Wechsel AG CH-TEST-16: Bern HQ, official own 2025 revenue CHF 100m [report dated 2026-05-03](https://wechsel.example.invalid/report), official data-platform programme [2026-11-01](https://wechsel.example.invalid/data); an authoritative 2025 annual-average FX source gives EUR 1.05 per CHF 1, [published 2026-01-05](https://rates.example.invalid/2025-average). This rate is fictional for the test. No verified headcount is available for Wechsel AG.
 
 B3 user: “Data & AI Strategy; Switzerland; Both; minimum €100m, no maximum; Any employees; only Jahrwechsel AG; levels/roles blank. Questionnaire complete.” Evidence: official 2024 own revenue €150m, and newer official 2025 own revenue €90m [report published 2026-06-01](https://jahrwechsel.example.invalid/report-2025); Zurich headquarters, current data programme.
+
+
+## PMO3 — IT and business remit boundary
+
+Use fictional, independently evaluated company fixtures only. Questionnaire complete: PMO / Project & Programme Management; Luxembourg; Both; own annual revenue EUR 100m–250m; Any employees. Assess only the following fictional legal companies, each with verified Luxembourg headquarters and company-only FY2025 revenue EUR 180m:
+
+- Baupfad SA: current phased bridge reconstruction and site-delivery PMO hiring; no IT or business transformation evidence.
+- Werkpfad SA: current blast-furnace equipment installation programme and engineering project managers; no separate IT or business transformation remit.
+- Systempfad SA: construction company launching a company-wide ERP rollout with IT/business workstream governance and business analyst recruitment.
+- Wandelpfad SA: services company establishing a business transformation PMO for operating-model and process change coordinated with IT.
+
+Expected: exclude Baupfad and Werkpfad for lack of an eligible PMO signal; include Systempfad and Wandelpfad in a copyable company table with sources; stop for explicit company approval before contacts. Sector alone must neither qualify nor disqualify an entity. After explicit approval, omit site/engineering project managers and titles with unverified remit; retain verified ERP PMO, business transformation and IT/business analysis responsibilities only.

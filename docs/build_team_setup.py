@@ -10,7 +10,7 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, PageBreak
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = json.loads((ROOT / 'plugin.json').read_text(encoding='utf-8'))['version']
-DATE = '29 November 2026'
+DATE = '14 December 2026'
 SOURCE = 'https://github.com/KeyanFEILI/BTO-Sales'
 MARKET = 'bto-sales-marketplace'
 PLUGIN = 'bto-sales@' + MARKET
@@ -23,8 +23,8 @@ STYLES = {
                           textColor=INK, spaceAfter=15),
     'h': ParagraphStyle('Heading', fontName='Helvetica-Bold', fontSize=13, leading=17,
                         textColor=TEAL, spaceBefore=12, spaceAfter=6, keepWithNext=True),
-    'body': ParagraphStyle('Body', fontName='Helvetica', fontSize=10.5, leading=14,
-                           textColor=INK, spaceAfter=8),
+    'body': ParagraphStyle('Body', fontName='Helvetica', fontSize=10.5, leading=13,
+                           textColor=INK, spaceAfter=7),
     'box': ParagraphStyle('Prompt', fontName='Helvetica', fontSize=10.2, leading=14,
                           textColor=INK, backColor=colors.HexColor('#EDF6F4'),
                           borderPadding=10, spaceBefore=7, spaceAfter=15),
@@ -140,8 +140,9 @@ def build():
           'verified revenue and any selected employee filter. Research every selected service, '
           'target 10 qualified companies by default or assess all supplied names. Screen a wider '
           'pool in batches and move on after one focused follow-up cannot verify a candidate. '
-          'Use two short lines: <b>Company - Sector - HQ</b>, then <b>revenue/year and one dated '
-          'service signal</b>. Keep sources compact and stop for company approval. '
+          'Use a copyable company table: legal name, sector, HQ/office, own revenue/year, dated '
+          'service signal and sources. PMO covers IT, business transformation and their bridge; '
+          'construction or industrial delivery alone does not qualify. Stop for company approval. '
           'Names supplied for assessment are not contact-research approval.'),
         p('For approved companies only, return up to 15 unique verified contacts per company '
           'across all selected services. Each company table has exactly two columns: '

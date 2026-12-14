@@ -1,5 +1,12 @@
 # BTO Sales validation history
 
+## PMO remit and company tables release 0.3.1 — 14 December 2026
+
+Restored a copyable Markdown company shortlist table. Restricted PMO company signals and contact responsibilities to IT, business transformation and their bridge; physical construction/infrastructure and routine industrial/product engineering delivery alone are excluded. Kept company qualification and the explicit company-approval stop before contact research.
+
+All eight Python package checks passed, including the questionnaire Node suite. `git diff --check` passed. Rebuilt the setup guide, checked that it has three pages and version 0.3.1 on every page, rendered all pages with Poppler and visually inspected them. Added PMO3 fictional scenarios covering excluded physical-delivery signals, eligible ERP/business change, and contact remit checks. Those model-level scenarios have not been independently evaluated; offline checks do not prove live agent behavior. Installed plugin refresh and new-chat verification are not part of this repository push.
+
+
 ## PMO category candidate 0.3.0 — 14 December 2026
 
 Prepared a fourth form category, PMO / Project & Programme Management, with requester-approved company signals and responsibility-based PMO, project/programme, project portfolio and business analysis buyer hypotheses. A shared contact-stage rule excludes investment portfolio roles across services and requires verified project/programme responsibility for generic or IT portfolio titles. A financial-services employer does not exclude its actual project portfolio staff. Company eligibility, requested contact preferences and the company-approval stop are retained. The category is research scope, not an approved BTO delivery catalogue.

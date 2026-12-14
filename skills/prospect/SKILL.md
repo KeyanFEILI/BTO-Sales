@@ -44,14 +44,12 @@ Prioritise recent, concrete, entity-relevant initiatives, obligations, investmen
 
 ### Company output and mandatory stop
 
-Go directly to the shortlist once the brief is complete, without repeating the full brief. Use **two short lines per company**, in this format:
+Go directly to the shortlist once the brief is complete, without repeating the full brief. Present eligible companies in a **copyable Markdown table**, one row per company:
 
-```text
-**Company name — Sector — HQ: City, country**
-€Revenue (FY/year) · Selected service: one concrete action or initiative (signal date). [source numbers]
-```
+| Company | Sector | HQ / qualifying office | Own annual revenue (FY/year) | Selected service and strongest signal | Sources |
+| --- | --- | --- | --- | --- | --- |
 
-Use the verified legal company identity. If eligibility comes from a local office, append **Office: City, country** to the first line so headquarters and qualifying presence stay distinct; if headquarters is unverified and is not required to qualify, show the verified office instead. Never infer a headquarters or sector from the company name; label a missing sector as unverified. Keep the second line to about 30 words excluding citations. Show only the strongest dated, entity-relevant signal for a supported selected service, preferably from the past 12 months. An older signal needs evidence that the initiative or demand is still current. Generic AI marketing, a sector label, an old incident alone, or "may need governance" is not a clean buying signal. If an opportunity interpretation is necessary, label it **Potential:** and keep it to a few words; never present it as a sourced fact or confirmed purchasing project.
+Use the verified legal company identity. State headquarters as city and country. If eligibility comes from a local office, label **HQ:** and **Office:** separately in the presence cell; if headquarters is unverified and is not required to qualify, show the verified office instead. Never infer a headquarters or sector from the company name; label a missing sector as unverified. Keep the service/signal cell to about 30 words excluding citations. Show only the strongest dated, entity-relevant signal for a supported selected service, preferably from the past 12 months. An older signal needs evidence that the initiative or demand is still current. Generic AI marketing, a sector label, an old incident alone, or "may need governance" is not a clean buying signal. If an opportunity interpretation is necessary, label it **Potential:** and keep it to a few words; never present it as a sourced fact or confirmed purchasing project.
 
 Keep employee-filter verification mandatory, but put its company-specific count, measurement date and perimeter in the compact source notes instead of expanding the company entry. Retain full evidence internally. Do not add legal explainers, long compliance interpretations, repeated eligibility justifications or extra company paragraphs unless the user requests detail.
 

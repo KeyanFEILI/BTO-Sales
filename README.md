@@ -1,8 +1,8 @@
 # BTO Sales
 
-Version **0.3.0** adds **PMO / Project & Programme Management** to the prospecting form, with company signals and buyer hypotheses covering PMO, project/programme delivery, project portfolio governance and business analysis teams. Portfolio roles require verified project/programme responsibility; investment portfolio roles are excluded. Company approval remains required before individual contact research. The category describes research scope, not an approved BTO delivery catalogue.
+Version **0.3.1** restores copyable Markdown company tables and limits **PMO / Project & Programme Management** to IT PMO, business transformation PMO and responsibilities bridging IT and business. Construction, physical infrastructure and routine industrial/product engineering delivery alone do not qualify. Companies in those sectors can still qualify through evidenced IT or business transformation programmes. Contact roles must pass the same remit check. Company approval remains required before individual contact research.
 
-Discovery still targets **10 qualified companies** by default, or the user's requested count, and presents each in two short lines: **Company - Sector - HQ**, then **revenue/year and one dated service signal**. A complete brief proceeds directly to research; launch prompts do not force a new form or override the requested count.
+Discovery targets **10 qualified companies** by default, or the user's requested count. Each table row gives the legal company, sector, headquarters/qualifying office, own annual revenue and year, strongest dated service signal, and source numbers. A complete brief proceeds directly to research; launch prompts do not force a new form or override the requested count.
 
 Discovery uses a wider candidate pool, batched eligibility checks, bounded follow-up and evidence reuse. Company-specific revenue and any active employee filter remain mandatory. Every selected service is checked, while only the strongest supported signal is displayed. Named-company requests assess only the supplied companies; unverified candidates never pad the result.
 
@@ -28,7 +28,7 @@ codex plugin add bto-sales@bto-sales-marketplace
 codex plugin list --marketplace bto-sales-marketplace --json
 ```
 
-Inspect an existing `bto-sales-marketplace` registration before adding it; reuse it if it already points to the intended source. Verify that `bto-sales@bto-sales-marketplace` is installed, enabled and reports the version in the current `plugin.json` (`0.3.0` for this release). Start a new chat and select **BTO Sales / Prospect**, or request `$prospect`. Keep BTO HR installed separately. [OpenAI's plugin guide](https://learn.chatgpt.com/docs/plugins) explains supported surfaces and the new-chat requirement.
+Inspect an existing `bto-sales-marketplace` registration before adding it; reuse it if it already points to the intended source. Verify that `bto-sales@bto-sales-marketplace` is installed, enabled and reports the version in the current `plugin.json` (`0.3.1` for this release). Start a new chat and select **BTO Sales / Prospect**, or request `$prospect`. Keep BTO HR installed separately. [OpenAI's plugin guide](https://learn.chatgpt.com/docs/plugins) explains supported surfaces and the new-chat requirement.
 
 The startup form keeps optional inputs visible and prefills answers already supplied. Defaults are Luxembourg/Germany/Austria/Switzerland, either headquarters or local-office presence, annual revenue at least €100m with no upper limit, and any employee count. A location override replaces the default geography. Company names restrict assessment to those companies; they do not approve contact research. The combined form requires the host's inline visualization support; native clickable questions are the fallback on other supported hosts. Text-only collection is reserved for hosts with neither interactive capability, with that limitation stated.
 
