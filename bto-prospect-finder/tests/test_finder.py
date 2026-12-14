@@ -196,6 +196,29 @@ class FinderTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual(json.loads(result.stdout)["contacts"], 1 if "--contacts" in data_args else 0)
                 self.assertNotIn("Not found", (target / "results/results.md").read_text(encoding="utf-8"))
+                self.assertFalse((target / "results/results.xlsx").exists())
+                self.assertFalse((target / "results/results.csv").exists())
+
+    def test_chat_table_default_and_explicit_file_formats(self):
+        cache = self.pattern_cache()
+        selection = finder.select(self.companies, {**self.choices, "company_count": 1}, cache, self.catalog, self.today)
+        with tempfile.TemporaryDirectory() as target:
+            target = Path(target)
+            finder.write_json(target / "selection.json", selection)
+            finder.write_json(target / "findings.json", cache)
+            for formats in [[], ["xlsx"], ["csv"], ["xlsx", "csv"]]:
+                output = target / ("-".join(formats) or "chat")
+                args = [sys.executable, str(ROOT / "scripts/finder.py"), "--as-of", self.today.isoformat(), "export", "--selection", str(target / "selection.json"), "--contacts", str(target / "findings.json"), "--output-dir", str(output)]
+                result = subprocess.run(args + (["--files", *formats] if formats else []), capture_output=True, text=True, cwd=target)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                table = (output / "results.md").read_text(encoding="utf-8")
+                self.assertEqual(table.splitlines()[0], " | ".join(finder.HEADERS))
+                profile = cache["contacts"][0]["linkedin_url"]
+                self.assertIn("[" + profile + "](" + profile + ")", table)
+                self.assertIn("unverified (pattern inferred)", table)
+                self.assertNotIn("```", table)
+                for kind in ["xlsx", "csv"]:
+                    self.assertEqual((output / ("results." + kind)).exists(), kind in formats)
 
     def test_zero_contact_attempts_do_not_suppress_live_research(self):
         cache = self.empty()

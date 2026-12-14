@@ -1,3 +1,11 @@
+# Chat table default — 14 December 2026 — version 1.2.2
+
+Default output is a copyable five-column table pasted directly into chat. The form submission, skill instructions and setup guide all request this behavior. Actual LinkedIn URLs are visible and clickable. Default export writes only internal Markdown and evidence logs, never Excel/CSV. Explicit `--files xlsx`, `--files csv` or both retain on-demand file support.
+
+The CLI regression tests verify the exact five headers, visible profile URL text, preserved unknown cells and unverified inference labels, and the absence of spreadsheet/CSV files by default. Separate explicit file-format checks verify only requested files are created. Existing cold-start, filter, evidence and MCQ tests are retained. The package is rebuilt and smoke-tested separately; prospect records remain outside Git. The original Sales Skill is unchanged.
+
+The historical live-research checks below were performed on 11 December. They are evidence for research behavior, not a promise of default Excel output in this release.
+
 # Validation — 11 December 2026 — version 1.2.1
 
 ## Failure reproduced and fixed

@@ -1,4 +1,4 @@
-# BTO Prospect Finder 1.2.1
+# BTO Prospect Finder 1.2.2
 
 Separate skill for the existing BTO-Sales repository. The original `skills/prospect`, plugin manifest and marketplace entry remain unchanged. This folder is distributed as a standalone ChatGPT skill; it is not automatically added to the original Codex plugin.
 
@@ -43,6 +43,6 @@ python scripts/package_skill.py --output skill.zip
 
 Run from this folder, or use absolute script paths. `select --cache <previous.json>` is optional; `merge --incoming <findings.json> --output <saved.json>` creates reusable data and accepts an optional previous `--cache`. The old `export --cache` spelling remains accepted. Node.js is optional for the form developer test only; teammates do not need it. Session results/caches go outside the installed skill. The `runs/` example is Git-ignored. Keep prospect records, credentials and outreach systems outside Git. Only the supplied company database and empty contact template are packaged. Detailed schemas and future CSV field mapping are in `references/data-and-contacts.md`. Edit BTO service scopes and buyer hypotheses only in `data/catalog.json`.
 
-Results contain exactly `Company | Contact Name | Job Title | LinkedIn Profile | Business Email`, grouped by company, with up to three real people each and no status rows/columns. Unknown profiles and emails stay blank; a supported company-pattern inference is labelled unverified in its email cell. Companies with no verified person appear only in the internal research log. Never treat a header-only export as completed live research.
+Results appear as a normal, copyable Markdown table directly in chat, with exactly `Company | Contact Name | Job Title | LinkedIn Profile | Business Email`, grouped by company, with up to three real people each and no status rows/columns. Actual LinkedIn URLs are visible and clickable for copying. Default export creates only an internal `results.md` and research log; it creates no Excel or CSV file. Files are generated/attached only when explicitly requested: add `--files xlsx`, `--files csv`, or `--files xlsx csv`. Company count never triggers a file automatically. Unknown profiles and emails stay blank; a supported company-pattern inference is labelled unverified in its email cell. Companies with no verified person appear only in the internal research log. Never treat a header-only export as completed live research.
 
 The release ZIP excludes tests, local output and nested archives. Source tests and the build helper remain in Git. Rebuild the ZIP after any source/data change; validate and test before committing only the `bto-prospect-finder/` folder.

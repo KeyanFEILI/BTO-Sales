@@ -322,7 +322,7 @@ def markdown(rows):
     for row in rows:
         cells = [safe(v) for v in row]
         if row[3]:
-            cells[3] = "[LinkedIn](" + row[3].replace(")", "%29").replace("(", "%28") + ")"
+            cells[3] = "[" + safe(row[3]) + "](" + row[3].replace(")", "%29").replace("(", "%28") + ")"
         lines.append(" | ".join(cells))
     return "\n".join(lines) + "\n"
 
@@ -357,6 +357,7 @@ def main():
     export.add_argument("--selection", required=True)
     export.add_argument("--contacts", "--cache", dest="cache", help="Current session findings, optionally including reusable contacts")
     export.add_argument("--output-dir", required=True)
+    export.add_argument("--files", nargs="+", choices=["xlsx", "csv"], default=[], help="Create requested file formats only; default is the copyable chat table")
     validate = sub.add_parser("validate")
     validate.add_argument("--cache", help="Optionally validate an existing contact file too")
     args = parser.parse_args()
@@ -378,7 +379,6 @@ def main():
         write_json(args.output, merged)
         print(json.dumps({"contacts": len(merged["contacts"]), "attempts": len(merged["research_attempts"])}))
     elif args.command == "export":
-        from xlsx_table import write_xlsx
         selection = read_json(args.selection)
         brief(selection["brief"], catalog)
         if len(selection["companies"]) > 200 or any(c["company_id"] not in known_ids for c in selection["companies"]):
@@ -387,13 +387,16 @@ def main():
         target = Path(args.output_dir)
         target.mkdir(parents=True, exist_ok=True)
         (target / "results.md").write_text(markdown(rows), encoding="utf-8")
-        with (target / "results.csv").open("w", encoding="utf-8-sig", newline="") as handle:
-            writer = csv.writer(handle)
-            writer.writerow(HEADERS)
-            writer.writerows([["'" + v if v.lstrip().startswith(("=", "+", "-", "@")) else v for v in row] for row in rows])
-        write_xlsx(target / "results.xlsx", HEADERS, rows)
+        if "csv" in args.files:
+            with (target / "results.csv").open("w", encoding="utf-8-sig", newline="") as handle:
+                writer = csv.writer(handle)
+                writer.writerow(HEADERS)
+                writer.writerows([["'" + v if v.lstrip().startswith(("=", "+", "-", "@")) else v for v in row] for row in rows])
+        if "xlsx" in args.files:
+            from xlsx_table import write_xlsx
+            write_xlsx(target / "results.xlsx", HEADERS, rows)
         write_json(target / "research-log.json", {"as_of": args.as_of.isoformat(), "brief": selection["brief"], "companies": [{k: v for k, v in c.items() if k != "cached_contacts"} for c in selection["companies"]], "research_attempts": [a for a in cache["research_attempts"] if a["company_id"] in {c["company_id"] for c in selection["companies"]}]})
-        print(json.dumps({"companies": len(selection["companies"]), "contacts": len(rows), "xlsx": (target / "results.xlsx").resolve().as_posix()}))
+        print(json.dumps({"companies": len(selection["companies"]), "contacts": len(rows), "markdown": (target / "results.md").resolve().as_posix(), **{kind: (target / ("results." + kind)).resolve().as_posix() for kind in set(args.files)}}))
     else:
         print(json.dumps({"companies": len(all_companies), "contacts": len(cache["contacts"]), "status": "valid"}))
 

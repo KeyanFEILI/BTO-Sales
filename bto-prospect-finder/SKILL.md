@@ -1,6 +1,6 @@
 ---
 name: bto-prospect-finder
-description: Select companies locally from the bundled BTO company database, then research up to three real decision-makers per company online. Use for BTO Prospect Finder requests with genuine LinkedIn profiles, professional emails and Excel exports. No existing contacts database is required.
+description: Select companies locally from the bundled BTO company database, then research up to three real decision-makers per company online. Return a copyable table directly in chat with genuine LinkedIn profiles and professional emails. No existing contacts database is required.
 ---
 
 # BTO Prospect Finder
@@ -58,12 +58,12 @@ The export reads the newly researched contacts for the **fixed selection**; it m
 
 ## Output
 
-Return exactly these five table columns, grouped by company:
+Return a normal, copyable Markdown table directly in the chat with exactly these five columns, grouped by company. Do not replace the table with a file link or visualization:
 
 **Company | Contact Name | Job Title | LinkedIn Profile | Business Email**
 
-Use the generated `results.md`; each profile links to the evidenced LinkedIn URL. Include only real, verified people. Omit companies with no verified contact from the table; their attempts remain in the research log. Do not add status rows/columns, biographies, phone numbers, commentary or fabricated placeholders for people. Preserve the explicit unverified label for inferred emails.
+Paste the contents of generated `results.md` into the response; do not attach it or put it in a code block. Show each actual LinkedIn URL as clickable text so it remains useful when copied. Include only real, verified people. Omit companies with no verified contact from the table; their attempts remain in the research log. Do not add status rows/columns, biographies, phone numbers, commentary or fabricated placeholders for people. Preserve the explicit unverified label for inferred emails.
 
-The export generates `results.xlsx` and CSV with the same five columns. Provide the downloadable Excel for 15-company or larger requests, and whenever asked. Keep detailed evidence in the findings and `research-log.json`, not extra output columns or explanations. Findings can be retained or downloaded for optional future reuse; no automatic cross-chat/team storage is assumed.
+Default export creates only the internal Markdown table and research log. Do not generate or attach Excel, CSV, or other downloadable files unless the user explicitly requests them, regardless of company count. For an explicit file request, add `--files xlsx`, `--files csv`, or `--files xlsx csv` to the export command; still show the chat table unless the user asks for files only. Keep detailed evidence in the findings and `research-log.json`, not extra output columns or explanations. Findings remain available internally for optional future reuse; no automatic cross-chat/team storage is assumed.
 
 Support at least 15 companies/up to 45 real contacts. Aim for 2–3 minutes, using batched independent searches and stopping at sufficient evidence; genuine cold research can take longer. The local engine handles up to 200 companies/600 contacts without promising that cold-research throughput. No Apollo integration, CRM updates or outreach is authorized.
