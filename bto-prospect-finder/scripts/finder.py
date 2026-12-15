@@ -12,7 +12,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-CONTACTS_PER_COMPANY = 2
+CONTACTS_PER_COMPANY = 3
 HEADERS = ["Company", "Contact Name", "Job Title", "LinkedIn Profile", "Business Email"]
 PERSONAL_DOMAINS = {"gmail.com", "googlemail.com", "hotmail.com", "outlook.com", "yahoo.com", "icloud.com", "proton.me", "protonmail.com", "gmx.de", "gmx.net", "web.de", "aol.com", "live.com"}
 GENERIC_MAILBOXES = {"info", "contact", "sales", "support", "hello", "office", "admin", "press", "presse", "privacy", "dpo", "compliance", "security", "careers", "jobs", "recruitment", "marketing", "service", "webmaster", "noreply", "no-reply"}
@@ -74,13 +74,22 @@ def age(value, as_of):
     return days
 
 
-def category(industry, catalog):
-    text = norm(industry)
-    return next((name for name, words in catalog["industries"].items() if any(norm(w) in text for w in words)), "Other / Not specified")
+def category(industry, catalog, keywords=None):
+    text = norm(industry).replace("datenbanken", "").replace("biotechnolog", "biotech")
+    if text == "it":
+        return "Technology & Telecom"
+    if keywords is None:
+        keywords = industry_keywords(catalog)
+    return next((name for name, words in keywords if any(w in text for w in words)), "Other / Not specified")
+
+
+def industry_keywords(catalog):
+    return [(name, tuple(map(norm, words))) for name, words in catalog["industries"].items()]
 
 
 def companies(catalog, path=None):
     result, seen, ids = [], set(), set()
+    keywords = industry_keywords(catalog)
     for raw in read_json(path or ROOT / "data/companies.json"):
         company = dict(raw)
         key = norm(company["country"]) + "|" + norm(company["company_name"])
@@ -92,7 +101,7 @@ def companies(catalog, path=None):
         if company["company_id"] in ids:
             raise ValueError("Conflicting stable company IDs in database")
         ids.add(company["company_id"])
-        company["industry_group"] = category(company.get("industry", ""), catalog)
+        company["industry_group"] = category(company.get("industry", ""), catalog, keywords)
         result.append(company)
     return result
 
@@ -238,9 +247,9 @@ def validate_cache(cache, catalog, known_ids, as_of):
 
 def cache_contacts(cache, company_id, service, as_of):
     found, seen = [], set()
-    records = sorted(cache["contacts"], key=lambda c: (bool(c.get("linkedin_url")), c["checked_on"], c.get("email", {}).get("status", "") if c.get("email") else ""), reverse=True)
+    records = sorted((c for c in cache["contacts"] if c["company_id"] == company_id), key=lambda c: (bool(c.get("linkedin_url")), c["checked_on"], c.get("email", {}).get("status", "") if c.get("email") else ""), reverse=True)
     for contact in records:
-        if contact["company_id"] != company_id or service not in contact["services"] or age(contact["checked_on"], as_of) > 90:
+        if service not in contact["services"] or age(contact["checked_on"], as_of) > 90:
             continue
         identity = contact_key(contact)
         name = norm(contact["name"])
@@ -254,8 +263,16 @@ def cache_contacts(cache, company_id, service, as_of):
 def select(all_companies, choices, cache, catalog, as_of, refresh=False):
     choices = brief(choices, catalog)
     candidates = [c for c in all_companies if eligible(c, choices, catalog)]
-    # Industry filtering supplies relevance; no unsupported demand score is invented.
-    candidates.sort(key=lambda c: (c.get("revenue_verification_status") != "verified", -(c.get("financial_year") or 0), -c["annual_revenue_eur"], c["company_id"]))
+    # Sector-specific buyer hypotheses are a search prior, never evidence of demand.
+    sectors = catalog["services"][choices["service"]]["industry_roles"]
+    candidates.sort(key=lambda c: (-(c.get("financial_year") or 0), -c["annual_revenue_eur"], c["company_id"]))
+    # Within each evidence tier, a specialist match may advance by at most half its rank.
+    positions, priority = {}, {}
+    for c in candidates:
+        estimated = c.get("revenue_verification_status") != "verified"
+        rank = positions[estimated] = positions.get(estimated, 0) + 1
+        priority[c["company_id"]] = (estimated, rank if c["industry_group"] in sectors else 2 * rank)
+    candidates.sort(key=lambda c: priority[c["company_id"]])
     selected, queue = [], []
     for company in candidates[:choices["company_count"]]:
         entry = dict(company)
@@ -267,6 +284,59 @@ def select(all_companies, choices, cache, catalog, as_of, refresh=False):
         if len(entry["cached_contacts"]) < CONTACTS_PER_COMPANY and (refresh or expired or not checked):
             queue.append({"company_id": company["company_id"], "company_name": company["company_name"], "roles": entry["buyer_roles"], "existing_profile_keys": [profile_key(c["linkedin_url"]) for c in entry["cached_contacts"] if c.get("linkedin_url")], "existing_names": [c["name"] for c in entry["cached_contacts"]], "remaining_slots": CONTACTS_PER_COMPANY - len(entry["cached_contacts"])})
     return {"schema_version": 1, "as_of": as_of.isoformat(), "brief": choices, "eligible_count": len(candidates), "companies": selected, "research_queue": queue}
+
+
+def worklist(selection):
+    """Keep the agent context small. Reference numbers belong to this selection only."""
+    pending = {q["company_id"]: q for q in selection["research_queue"]}
+    groups = {}
+    for number, company in enumerate(selection["companies"], 1):
+        q = pending.get(company["company_id"])
+        if not q:
+            continue
+        key = (company["country"], company["industry_group"], tuple(q["roles"]))
+        line = f'{number} {company["company_name"]} ({company.get("city") or "?"})'
+        if q["existing_names"]:
+            line += " skip " + ", ".join(q["existing_names"])
+        groups.setdefault(key, []).append(line)
+    lines = []
+    for (country, sector, roles), names in groups.items():
+        lines.append(f'{country} / {sector}: {" | ".join(roles)}')
+        lines.extend(names)
+    return "\n".join(lines)
+
+
+def live_rows(selection, path, as_of):
+    """Expand numbered research notes into the usual evidence format."""
+    data = load_cache()
+    sources = {}
+    with open(path, encoding="utf-8-sig") as handle:
+        for i, row in enumerate(csv.reader(handle, delimiter="\t", quoting=csv.QUOTE_NONE), 1):
+            if not row:
+                continue
+            try:
+                if row[0].startswith("@"):
+                    key, url = row
+                    if key in sources:
+                        raise ValueError("Repeated source key")
+                    web_url(url)
+                    sources[key] = url
+                    continue
+                number, name, title, profile, source, evidence, *mail = row
+                if not 1 <= int(number) <= len(selection["companies"]) or len(mail) not in (0, 2):
+                    raise ValueError("Invalid company number or email fields")
+                company = selection["companies"][int(number)-1]
+                profile_key(profile)
+                person = dict(company_id=company["company_id"], name=name, title=title,
+                              linkedin_url=profile, role_source_url=profile if source == "=" else sources.get(source, source),
+                              role_evidence=evidence, checked_on=as_of.isoformat(), services=[selection["brief"]["service"]])
+                if mail:
+                    person["email"] = dict(address=mail[0], status="public", checked_on=as_of.isoformat(),
+                                           source_url=sources.get(mail[1], mail[1]))
+                data["contacts"].append(person)
+            except ValueError as exc:
+                raise ValueError(f"Research row {i}: {exc}") from exc
+    return data
 
 
 def merge_cache(previous, incoming):
@@ -346,6 +416,7 @@ def main():
     form.add_argument("--answers")
     form.add_argument("--inline", action="store_true")
     pick = sub.add_parser("select")
+    pick.add_argument("--worklist", action="store_true")
     pick.add_argument("--brief", required=True)
     pick.add_argument("--cache", help="Optional previous research; omitted or missing means a cold start")
     pick.add_argument("--output", required=True)
@@ -355,6 +426,7 @@ def main():
     merge.add_argument("--incoming", required=True)
     merge.add_argument("--output", required=True)
     export = sub.add_parser("export")
+    export.add_argument("--rows", help="Compact live research TSV for this selection")
     export.add_argument("--selection", required=True)
     export.add_argument("--contacts", "--cache", dest="cache", help="Current session findings, optionally including reusable contacts")
     export.add_argument("--output-dir", required=True)
@@ -373,6 +445,8 @@ def main():
     if args.command == "select":
         selection = select(all_companies, brief(read_json(args.brief), catalog), cache, catalog, args.as_of, args.refresh)
         write_json(args.output, selection)
+        if args.worklist:
+            print(worklist(selection))
         print(json.dumps({"selected": len(selection["companies"]), "eligible": selection["eligible_count"], "research_queue": len(selection["research_queue"])}))
     elif args.command == "merge":
         incoming = validate_cache(read_json(args.incoming), catalog, known_ids, args.as_of)
@@ -384,9 +458,15 @@ def main():
         brief(selection["brief"], catalog)
         if len(selection["companies"]) > 200 or any(c["company_id"] not in known_ids for c in selection["companies"]):
             raise ValueError("Invalid fixed company selection")
+        if args.rows:
+            incoming = live_rows(selection, args.rows, args.as_of)
+            validate_cache(incoming, catalog, known_ids, args.as_of)
+            cache = validate_cache(merge_cache(cache, incoming), catalog, known_ids, args.as_of)
         rows = output_rows(selection, cache, args.as_of)
         target = Path(args.output_dir)
         target.mkdir(parents=True, exist_ok=True)
+        if args.rows:
+            write_json(target / "findings.json", cache)
         (target / "results.md").write_text(markdown(rows), encoding="utf-8")
         if "csv" in args.files:
             with (target / "results.csv").open("w", encoding="utf-8-sig", newline="") as handle:

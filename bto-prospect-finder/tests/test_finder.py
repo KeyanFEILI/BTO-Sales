@@ -36,6 +36,27 @@ class FinderTests(unittest.TestCase):
     def check(self, cache):
         return finder.validate_cache(cache, self.catalog, self.ids, self.today)
 
+    def test_service_worklist_and_shared_evidence(self):
+        self.assertEqual(self.catalog["company_counts"], [10, 25, 50, 100])
+        self.assertEqual(finder.category("Pharma und Biotechnologie", self.catalog), "Healthcare & Pharma")
+        self.assertNotEqual(finder.category("Verlag (Datenbanken)", self.catalog), "Financial Services")
+        def select(service):
+            return finder.select(self.companies, dict(self.choices, service=service, company_count=100),
+                                 self.empty(), self.catalog, self.today)
+        selection = select("AI Act")
+        self.assertNotEqual([c["company_id"] for c in selection["companies"]],
+                            [c["company_id"] for c in select("Data & AI Strategy")["companies"]])
+        self.assertEqual(len(selection["companies"]), 100)
+        self.assertIn("100 " + selection["companies"][-1]["company_name"], finder.worklist(selection))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "research.tsv"
+            path.write_text("@a\thttps://example.org/team\n" + "".join(
+                f"{i}\tTest {i}\tAI Director\thttps://linkedin.com/in/test-{i}\t@a\tSynthetic example\n"
+                for i in [100, 1, 1]), encoding="utf8")
+            cache = self.check(finder.live_rows(selection, path, self.today))
+            rows = finder.output_rows(selection, cache, self.today)
+            self.assertEqual([r[1] for r in rows], ["Test 1", "Test 100"])
+
     def test_database_and_stable_ids(self):
         self.assertEqual(len(self.companies), 2756)
         self.assertEqual(len(self.ids), 2756)
@@ -151,7 +172,7 @@ class FinderTests(unittest.TestCase):
         selected = finder.select(self.companies, choices, self.empty(), self.catalog, self.today)
         self.assertEqual(selected["brief"]["service"], service)
         self.assertIn("Head of IT PMO", selected["research_queue"][0]["roles"])
-        self.assertEqual(selected["research_queue"][0]["remaining_slots"], 2)
+        self.assertEqual(selected["research_queue"][0]["remaining_slots"], 3)
         with tempfile.TemporaryDirectory() as target:
             output = Path(target) / "form.html"
             finder.prepare_form(self.catalog, self.companies, output, choices)
@@ -169,8 +190,8 @@ class FinderTests(unittest.TestCase):
         cache["contacts"].append(duplicate)
         selected = finder.select(self.companies, {**self.choices, "company_count": 1}, cache, self.catalog, self.today)
         rows = finder.output_rows(selected, cache, self.today)
-        self.assertEqual(len(rows), 2)
-        self.assertEqual(len({finder.profile_key(r[3]) for r in rows}), 2)
+        self.assertEqual(len(rows), 3)
+        self.assertEqual(len({finder.profile_key(r[3]) for r in rows}), 3)
         cache["contacts"] = [self.person()]
         self.assertEqual(len(finder.output_rows(selected, cache, self.today)), 1)
 
@@ -245,12 +266,12 @@ class FinderTests(unittest.TestCase):
         selected = finder.select(self.companies, {**self.choices, "company_count": 1}, cache, self.catalog, self.today)
         rows = finder.output_rows(selected, cache, self.today)
         self.assertEqual(rows, [])
-        self.assertEqual(selected["research_queue"][0]["remaining_slots"], 2)
+        self.assertEqual(selected["research_queue"][0]["remaining_slots"], 3)
         cache["contacts"].extend(self.person(number=i) for i in [1,2,3])
         selected = finder.select(self.companies, {**self.choices, "company_count": 1}, cache, self.catalog, self.today)
         self.assertFalse(selected["research_queue"])
         rows = finder.output_rows(selected, cache, self.today)
-        self.assertEqual(len(rows), 2)
+        self.assertEqual(len(rows), 3)
         self.assertTrue(all(row[3].startswith("https://www.linkedin.com/in/") for row in rows))
 
     def pattern_cache(self):
@@ -305,7 +326,7 @@ class FinderTests(unittest.TestCase):
         self.assertEqual(len(merged["contacts"]), 1)
         self.assertEqual(set(merged["contacts"][0]["services"]), {"AI Act", "Data & AI Strategy"})
 
-    def test_scale_200_companies_400_linkedin_contacts(self):
+    def test_scale_200_companies_600_linkedin_contacts(self):
         choices = {**self.choices, "company_count": 200}
         cache = self.empty()
         selection = finder.select(self.companies, choices, cache, self.catalog, self.today)
@@ -314,7 +335,7 @@ class FinderTests(unittest.TestCase):
         self.check(cache)
         warm = finder.select(self.companies, choices, cache, self.catalog, self.today)
         self.assertFalse(warm["research_queue"])
-        self.assertEqual(len(finder.output_rows(warm, cache, self.today)), 400)
+        self.assertEqual(len(finder.output_rows(warm, cache, self.today)), 600)
 
     def test_form_prefill_and_inert_data(self):
         with tempfile.TemporaryDirectory() as target:

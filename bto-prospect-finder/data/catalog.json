@@ -1,5 +1,5 @@
 {
-  "version": "1.2.3",
+  "version": "1.3.0",
   "scope_note": "Adapted from the original BTO-Sales services.md. These are requester-supplied service names and responsibility-based buyer hypotheses, not an approved BTO delivery catalogue. Industry membership does not prove demand or AI Act applicability.",
   "countries": [
     "Germany",
@@ -8,9 +8,10 @@
     "Barcelona"
   ],
   "company_counts": [
-    5,
     10,
-    15
+    25,
+    50,
+    100
   ],
   "revenue_ranges": {
     "All recorded revenue": [
@@ -272,6 +273,9 @@
         "Healthcare & Pharma": [
           "Chief Data Officer",
           "Head of Data and AI"
+        ],
+        "Technology & Telecom": [
+          "Head of Data Platforms"
         ]
       }
     },
@@ -287,7 +291,23 @@
         "Business Analysis Manager",
         "Lead Business Analyst"
       ],
-      "industry_roles": {}
+      "industry_roles": {
+        "Financial Services": [
+          "Director of IT Transformation"
+        ],
+        "Technology & Telecom": [
+          "Head of IT PMO"
+        ],
+        "Manufacturing & Engineering": [
+          "Head of ERP Transformation"
+        ],
+        "Energy & Utilities": [
+          "IT Programme Director"
+        ],
+        "Transport & Logistics": [
+          "Head of Digital Transformation"
+        ]
+      }
     }
   },
   "revenue_minimums": [
@@ -311,7 +331,7 @@
     "service": "Data & AI Strategy",
     "min_revenue_eur": 100000000,
     "max_revenue_eur": null,
-    "company_count": 15,
+    "company_count": 10,
     "locations": [
       "Germany"
     ],
