@@ -52,3 +52,17 @@ To retain research for future requests, optionally run `merge --incoming <findin
 ## Future imports
 
 Apollo is not integrated. A future authorized CSV adapter can map `Company Name`/`Website` to a confirmed company ID, `First Name` + `Last Name` to `name`, `Title` to `title`, `Person Linkedin Url` to `linkedin_url`, and `Email` to `email.address`. Keep optional `provider` and `provider_record_id` for provenance. Imported addresses without person-specific public evidence must not be relabelled public; quarantine unsupported emails until the workflow explicitly supports another provenance class. Do not fuzzy-link subsidiary contacts to parents. The importer must preserve check dates and deduplication rules; it must not set today's date on unverified old records.
+
+## Service fit and final selection (1.3.0)
+
+Normal workflow: `select --research-pool`, online research, `finalize --selection selection.json --contacts findings.json --output final-selection.json`, then export the finalized selection. Selection carries an initial candidate pool and eligible reserves; only researched, eligible companies with fitted LinkedIn contacts can reach the final table. Keep attempts for rejected companies as well as winners. A partial result is permitted but must disclose incomplete coverage.
+
+Add these fields to each contact before finalization:
+
+```json
+{"fit_tier":"direct", "fit_evidence":"Source confirms ownership of enterprise IT portfolio governance; a portfolio governance support approach is a hypothesis, not a stated need.", "sales_angle":"IT portfolio governance and programme delivery support", "responsibility_scope":"IT"}
+```
+
+Allowed fit tiers: direct, bridge, sponsor. `fit_evidence` and `sales_angle` are nonempty strings. `role_source_url` must substantiate the fit as well as the current role; include additional corroborating URLs in the evidence where needed. PMO additionally requires scope IT, Business, or IT-business bridge. Tier/scope declarations are assistant judgments supported by evidence, not automatically verified facts. Seniority, company size, an IT operations title or a job vacancy alone does not qualify a named contact.
+
+Legacy findings remain readable and mergeable. Contacts without fit fields remain usable in legacy exports but are excluded by finalization until assessed. The sixth output column is Primary Sales Angle; unknown legacy angles remain blank. Finalized export preserves accepted profile identities and two unique people per company. No contact data is bundled in a release.

@@ -1,6 +1,6 @@
 ---
 name: bto-prospect-finder
-description: Select companies locally from the bundled BTO company database, then research two real decision-makers per company online. Return a copyable table directly in chat with genuine LinkedIn profiles and professional emails. No existing contacts database is required.
+description: Find and rank service-relevant prospects from the bundled company database using verified current responsibilities. Research two LinkedIn contacts per company and return a copyable chat table with specific sales angles and sourced business emails.
 ---
 
 # BTO Prospect Finder
@@ -27,43 +27,53 @@ python <skill>/scripts/finder.py form --answers <partial-brief.json> --inline --
 
 Omit `--inline` for a standalone document. A complete valid user request is already a submission: validate it and proceed without repeating the form. Read `data/catalog.json` for buyer profiles only after the brief has been submitted.
 
-## Select companies locally
+## Filter locally; research before choosing the final companies
 
-Run scripts with Python 3.10+ and use session-owned paths for outputs. Never depend on an author's absolute path. Python helpers use only the standard library, perform local filtering/evidence validation/export, and have **no internet discovery capability**. The assistant must perform contact research using the host's supported web/search tools; do not assume Python has internet access.
-
-```sh
-python <skill>/scripts/finder.py select --brief <brief.json> --output <session>/selection.json
-```
-
-No populated contacts database is bundled or required. Omitted, missing or empty contact files start with no contacts and queue every selected company for live research. Do not copy or initialize a cache before selecting. A user-supplied previous research file may optionally be passed with `--cache`; see `references/data-and-contacts.md` for reuse and evidence schemas.
-
-The engine filters supplied company records, assigns stable IDs, deduplicates companies, ranks by database verification status, reporting year and recorded revenue, then selects the requested count. Industry and service determine buyer hypotheses; financial size is not evidence of demand or budget. No company financial/geographic research is needed. The input includes estimated revenue and group-style names: retain those labels and target the exact database entity. Never represent all records as independently verified legal-entity financials. See `references/data-and-contacts.md` when interpreting or updating data.
-
-`selection.json` contains company IDs, database provenance, automatically chosen buyer roles, and the `research_queue`. Read it and **perform the queued online searches before exporting**. Selection is not contact discovery, and exporting an empty file does not complete the task. Service scopes and industry-specific buyer profiles live only in `data/catalog.json`. They are research hypotheses, not a BTO delivery catalogue or proof of regulatory applicability. Do not invent BTO capabilities.
-
-## Research real contacts online
-
-1. Research every selected company on a new run. Start with its suggested buyer roles and industry from `selection.json`, adapting role synonyms to the actual company. Batch independent company/role queries through the host's supported web/search capabilities (for example its available search and open-page tools). These are assistant tool calls, not shell commands or a Python HTTP client. Do not repeat company financial/geographic research. Optional fresh, evidenced contacts explicitly provided for reuse can avoid duplicate searches; no cache is assumed.
-2. Prioritize actual LinkedIn `/in/` profiles and official leadership/team pages. Public search-indexed LinkedIn evidence is acceptable when the profile itself is access-limited; record that limitation and supporting official evidence. Do not bypass sign-in, CAPTCHAs or access restrictions, use scraping, or call paid services. If this ChatGPT environment has no supported web research tools, record that limitation internally and return only previously verified results actually available; never claim live research ran or treat empty exports as success.
-3. Verify the person's current title, responsibilities and affiliation with the **specific selected company**. A sibling, parent or similarly named company does not count without explicit evidence of responsibility for the selected entity. Titles alone do not prove reporting depth. Never construct a profile slug from a name. If a real decision-maker is verified by reliable company/industry evidence but their LinkedIn profile cannot be verified, retain the evidence internally but omit the person from the chat table; only verified LinkedIn contacts count toward the two-contact target.
-4. Find two unique relevant people per company, across the selected service's responsibilities. Return fewer when evidence supports fewer. Stop when enough relevant contacts are verified; do not fill to two mechanically.
-5. Accept professional emails explicitly published for the named person. Leave the address blank if unavailable. An inference requires a company-specific pattern supported by at least two named, publicly sourced examples and a matching company domain. Use the helper's pattern validation and label it `unverified (pattern inferred)` in the email cell. Never call a public address deliverability-verified. Exclude private/personal addresses, generic mailboxes presented as a person's address, guessed domains and unsupported patterns.
-6. Write current-session findings to `<session>/findings.json` with source URLs, concise evidence summaries and check dates per `references/data-and-contacts.md`. This is the output of live research, not a prerequisite. Record a research attempt for every queued company, including unsuccessful/blocked searches. Avoid repeating a query within the request. Return available verified people without padding. Export the findings directly. If a previous research file was explicitly used, merge it with the new findings before export so reusable people remain included; see the reference's optional merge command.
+Use Python 3.10+ and session-owned output paths. The helpers filter and validate locally; they do not browse. Financial size, verification status and reporting year are eligibility/provenance information, not buying intent or service relevance. Keep the submitted geography, industry and inclusive revenue bounds unchanged. Use only bundled database companies; replacements must meet the same filters. Do not rediscover company finances. Retain estimates and group-style labels without representing them as audited legal-entity financials.
 
 ```sh
-python <skill>/scripts/finder.py export --selection <session>/selection.json --contacts <session>/findings.json --output-dir <session>/results
+python <skill>/scripts/finder.py select --brief <brief.json> --research-pool --output <session>/selection.json
 ```
 
-The export reads the newly researched contacts for the **fixed selection**; it must not select different companies after research. Unknown emails stay blank; unverified profile URLs never enter the contact table. Do not return an empty table until the queued research has actually been attempted or supported research access is unavailable. Detailed evidence and limitations belong in the findings and research log.
+This prepares a provisional pool of up to three times the requested count plus eligible reserves. It interleaves selected locations for discovery so a newer data source in one country cannot monopolize the initial pool. This is not a country quota. `companies` is provisional, `candidate_pool` is the initial research cohort, and `reserve_candidates` contains replacements. The source ordering inside each geography is only an operational discovery order. Final ranking comes from researched contact responsibilities.
+
+Read `data/catalog.json` for service scopes and buyer hypotheses after submission. Research pool companies in batches; prefer promising service-role evidence over mechanically exhausting revenue order. Promote eligible reserves when initial companies have no relevant people or only weak adjacent roles. Do not stop merely because the first requested number of companies has been searched. Stop when enough strongly relevant companies with two verified contacts are available, or eligible candidates/research access are exhausted. If the remaining pool is too large to complete in the turn, return the verified subset, state that research is incomplete, and retain the queue; do not imply all eligible alternatives were exhausted. No fixed 2–3 minute deadline takes precedence over relevance.
+
+## Verify responsibilities and a reason to approach
+
+Prioritize current LinkedIn `/in/` profiles and official company/team sources. Indexed LinkedIn evidence is acceptable when direct access is limited; record that limitation and corroborating evidence. Never construct profile slugs. Verify the exact selected company and current role: parent/sibling responsibility must be explicit. A historic implementation alone does not establish a current mandate. Store verified people without a confirmed profile internally, but omit them from the chat table.
+
+For each contact record a `fit_tier`, `fit_evidence` and `sales_angle`:
+
+- `direct`: owns the selected service's function, portfolio, programme or delivery governance.
+- `bridge`: demonstrably leads related business/IT change, requirements, delivery or process transformation across functions.
+- `sponsor`: has explicit current responsibility for the relevant transformation or service function. A senior title alone is insufficient.
+
+For **PMO / Project & Programme Management**, require `responsibility_scope` of `IT`, `Business`, or `IT-business bridge`, supported by the evidence. Prefer PMO heads/managers, IT or business programme leaders, portfolio governance, transformation office leaders and business analysis leaders. Include CIOs/IT directors only with explicit programme, portfolio or transformation responsibility. Exclude routine IT operations, generic CEOs/CFOs, sales leadership, construction/site delivery, mechanical or product engineering project management unless a separate evidenced IT/business transformation mandate qualifies the person. A construction-sector company may qualify through its internal IT/business PMO; its site project managers do not.
+
+Find two distinct relevant people at each final company; do not fill a second slot with an unrelated executive. Missing emails do not reduce relevance. Give each contact one concise, specific **Primary Sales Angle** grounded in their responsibility: for example PMO setup/development, portfolio governance, requirements and PM/BA capacity, or programme delivery support. Phrase it as an approach hypothesis, not proof they need consultants, have a budget or want external staff. Record the supporting source and reasoning in `fit_evidence` and `role_source_url`. Do not invent BTO capabilities or turn a generic job title into a personalized pain claim.
+
+Batch independent queries through supported host web/search tools; do not scrape or use paid services. Log each researched company's attempts, including exclusions and blockers. Avoid repeating the same query. Never claim online research happened if tools are unavailable.
+
+Write `<session>/findings.json` per `references/data-and-contacts.md`, with actual check dates, evidence URLs and attempts. No populated contacts database is required. Optional user-supplied previous research may be reused only when fresh and relevant; legacy contacts need fit assessment before finalization. Do not initialize a cache as a prerequisite. Keep all personal research data outside Git.
+
+Accept explicitly published person-specific business emails. Otherwise leave blank. Inference requires two named public company examples and a matching company domain; validate the pattern and retain `unverified (pattern inferred)`. Never use private addresses, generic mailboxes as person addresses, or unsupported guesses.
+
+## Finalize by relevance, then export
+
+```sh
+python <skill>/scripts/finder.py finalize --selection <session>/selection.json --contacts <session>/findings.json --output <session>/final-selection.json
+python <skill>/scripts/finder.py export --selection <session>/final-selection.json --contacts <session>/findings.json --output-dir <session>/results
+```
+
+Finalization considers evidenced contacts at both initial and reserve companies, keeps hard filters, prioritizes strongest fit tier, then two-contact coverage and combined fit, and returns at most the requested company count. It rejects people without the fit fields or, for PMO, an eligible responsibility scope. Source quality and truth of the remit remain the researching assistant's responsibility; schema validation cannot establish those facts. The final company list may differ from the provisional list. Never silently broaden filters to fill gaps. Legacy `select` without `--research-pool` remains available for offline compatibility, not the normal prospecting workflow.
 
 ## Output
 
-Return a normal, copyable Markdown table directly in the chat with exactly these five columns, grouped by company. Do not replace the table with a file link or visualization:
+Paste generated `results.md` as a normal copyable Markdown table directly in chat, grouped in final relevance order, with exactly:
 
-**Company | Contact Name | Job Title | LinkedIn Profile | Business Email**
+**Company | Contact Name | Job Title | LinkedIn Profile | Business Email | Primary Sales Angle**
 
-Paste the contents of generated `results.md` into the response; do not attach it or put it in a code block. Show each actual LinkedIn URL as clickable text so it remains useful when copied. Include only real, verified people with verified LinkedIn profiles, targeting two per company. Report company-specific shortfalls briefly outside the table without fabricated rows. Omit companies with no verified contact from the table; their attempts remain in the research log. Do not add status rows/columns, biographies, phone numbers, commentary or fabricated placeholders for people. Preserve the explicit unverified label for inferred emails.
+Show each actual LinkedIn URL as clickable text. Target two verified relevant people per company, with published current titles rather than invented PMO titles. Leave unavailable emails blank. Do not replace the table with a visualization, attachment or code block. Report company-specific shortfalls and material research limits briefly outside it. Omit zero-contact companies and fabricated placeholder/status rows. A header-only export is not completed prospect research.
 
-Default export creates only the internal Markdown table and research log. Do not generate or attach Excel, CSV, or other downloadable files unless the user explicitly requests them, regardless of company count. For an explicit file request, add `--files xlsx`, `--files csv`, or `--files xlsx csv` to the export command; still show the chat table unless the user asks for files only. Keep detailed evidence in the findings and `research-log.json`, not extra output columns or explanations. Findings remain available internally for optional future reuse; no automatic cross-chat/team storage is assumed.
-
-Support at least 15 companies/up to 30 real contacts. Aim for 2–3 minutes, using batched independent searches and stopping at sufficient evidence; genuine cold research can take longer. The local engine handles up to 200 companies/400 contacts without promising that cold-research throughput. No Apollo integration, CRM updates or outreach is authorized.
+Default export creates internal Markdown and a research log only. Generate Excel/CSV only when explicitly requested with `--files xlsx`, `--files csv`, or both; still show the chat table unless the user requests files only. No automatic cross-chat cache, Apollo integration, CRM updates or outreach is authorized. The engine supports up to 200 final companies/400 contacts; cold research throughput is not guaranteed.

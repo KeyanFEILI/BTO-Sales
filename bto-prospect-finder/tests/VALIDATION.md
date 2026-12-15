@@ -1,6 +1,12 @@
 # Chat table default — 14 December 2026 — version 1.2.2
 
-## Two-contact output 1.2.3 — 14 December 2026
+## Relevance-first workflow 1.3.0 — 15 December 2026
+
+Normal prospecting now uses a provisional research pool, eligible reserves and evidence-based finalization. PMO contacts require IT/business responsibility plus explicit fit evidence and a grounded sales angle. Routine IT operations and physical-project roles do not qualify by title. The final table has six columns including Primary Sales Angle. Legacy selection/cache interfaces remain readable for offline compatibility.
+
+Regression coverage includes multi-location discovery, replacement from reserves, unchanged hard filters, exclusion of legacy/unassessed and construction-scope contacts, finalization required before pool export, two-contact output, visible sales angles, six-column spreadsheet bounds and explicit-only file exports. These are synthetic offline checks; no new live-contact quality benchmark is claimed.
+
+## Two-contact output 1.2.3 — 14 December 2026 (historical)
 
 Set the research queue, reusable-profile count and export cap to two verified LinkedIn contacts per selected company. People without verified profile URLs remain internal and do not fill slots. Added IT/business PMO to the catalog and generated forms. Preserved visible clickable profile URLs, chat-first output and files only on request. 27 Python checks and the Node questionnaire test passed, including deduplication, profileless shortfalls, two-contact queue completion, PMO submission and 200-company/400-contact output. Generated packages and guides are verified locally; live host behavior and model-level role classification are not claimed tested.
 

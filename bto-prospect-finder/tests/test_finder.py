@@ -341,7 +341,7 @@ class FinderTests(unittest.TestCase):
             self.assertTrue(path.exists())
 
     def test_xlsx_exact_columns_links_and_formula_safety(self):
-        rows = [["=HYPERLINK(\"bad\")", "Alice Smith", "CIO", "https://www.linkedin.com/in/synthetic-test", ""]]
+        rows = [["=HYPERLINK(\"bad\")", "Alice Smith", "CIO", "https://www.linkedin.com/in/synthetic-test", "", "Portfolio governance"]]
         with tempfile.TemporaryDirectory() as target:
             output = Path(target) / "results.xlsx"
             write_xlsx(output, finder.HEADERS, rows)
@@ -350,13 +350,82 @@ class FinderTests(unittest.TestCase):
                 sheet = ET.fromstring(archive.read("xl/worksheets/sheet1.xml"))
                 ns = {"s": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
                 cells = sheet.findall("s:sheetData/s:row/s:c", ns)
-                self.assertEqual(len(cells), 10)
-                self.assertEqual([x.find("s:is/s:t", ns).text for x in cells[:5]], finder.HEADERS)
-                self.assertEqual(cells[5].attrib["t"], "inlineStr")
+                self.assertEqual(len(cells), 12)
+                self.assertEqual([x.find("s:is/s:t", ns).text for x in cells[:6]], finder.HEADERS)
+                self.assertEqual(cells[6].attrib["t"], "inlineStr")
+                self.assertEqual(sheet.find("s:autoFilter", ns).attrib["ref"], "A1:F2")
                 self.assertFalse(sheet.findall(".//s:f", ns))
                 self.assertEqual(sheet.find("s:sheetViews/s:sheetView/s:pane", ns).attrib["topLeftCell"], "A2")
                 self.assertIn(rows[0][3], archive.read("xl/worksheets/_rels/sheet1.xml.rels").decode())
 
+
+    def fitted_person(self, company_id, number, tier="direct", scope="IT"):
+        return {**self.person(company_id, number), "services": [finder.PMO_SERVICE], "fit_tier": tier,
+                "responsibility_scope": scope, "fit_evidence": "Synthetic: owns IT portfolio governance.",
+                "sales_angle": "Portfolio governance and programme delivery support"}
+
+    def test_pool_spreads_discovery_and_preserves_filters(self):
+        choices = {"locations": ["Germany", "Austria", "Switzerland", "Barcelona"], "industries": ["All industries"], "service": finder.PMO_SERVICE, "company_count": 15, "min_revenue_eur": 100000000, "max_revenue_eur": 250000000}
+        pool = finder.select(self.companies, choices, self.empty(), self.catalog, self.today, research_pool=True)
+        self.assertEqual(len(pool["candidate_pool"]), 45)
+        self.assertEqual(len(pool["research_queue"]), 45)
+        self.assertEqual({c["country"] for c in pool["candidate_pool"][:4]}, {"Germany", "Austria", "Switzerland", "Spain"})
+        self.assertTrue(all(finder.eligible(c, choices, self.catalog) for c in pool["candidate_pool"] + pool["reserve_candidates"]))
+
+    def test_finalize_replaces_weak_company_from_reserves(self):
+        choices = {**self.choices, "service": finder.PMO_SERVICE, "company_count": 1}
+        pool = finder.select(self.companies, choices, self.empty(), self.catalog, self.today, research_pool=True)
+        weak, strong = pool["candidate_pool"][0], pool["reserve_candidates"][0]
+        cache = self.empty()
+        cache["contacts"] = [self.fitted_person(weak["company_id"], 0, "sponsor"), self.fitted_person(strong["company_id"], 1), self.fitted_person(strong["company_id"], 2)]
+        result = finder.finalize(pool, self.check(cache), self.catalog, self.today)
+        self.assertEqual([c["company_id"] for c in result["companies"]], [strong["company_id"]])
+        rows = finder.output_rows(result, cache, self.today)
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0][5], cache["contacts"][1]["sales_angle"])
+        self.assertTrue(result["unresearched_company_ids"])
+
+    def test_finalize_excludes_legacy_and_physical_project_roles(self):
+        choices = {**self.choices, "service": finder.PMO_SERVICE, "company_count": 1}
+        pool = finder.select(self.companies, choices, self.empty(), self.catalog, self.today, research_pool=True)
+        cid = pool["companies"][0]["company_id"]
+        cache = self.empty()
+        cache["contacts"] = [self.fitted_person(cid, 0, scope="Construction"), {**self.person(cid, 1), "services": [finder.PMO_SERVICE]}]
+        self.assertFalse(finder.finalize(pool, cache, self.catalog, self.today)["companies"])
+        cache["contacts"].append(self.fitted_person(cid, 2, "bridge", "IT-business bridge"))
+        result = finder.finalize(pool, cache, self.catalog, self.today)
+        self.assertEqual(len(finder.output_rows(result, cache, self.today)), 1)
+
+    def test_finalize_rejects_out_of_scope_replacement(self):
+        pool = finder.select(self.companies, {**self.choices, "company_count": 1}, self.empty(), self.catalog, self.today, research_pool=True)
+        pool["reserve_candidates"][0] = {**pool["reserve_candidates"][0], "country": "Austria"}
+        with self.assertRaises(ValueError):
+            finder.finalize(pool, self.empty(), self.catalog, self.today)
+
+    def test_pool_cli_requires_finalization_and_exports_sales_angle(self):
+        choices = {**self.choices, "service": finder.PMO_SERVICE, "company_count": 1}
+        with tempfile.TemporaryDirectory() as target:
+            target = Path(target)
+            finder.write_json(target / "brief.json", choices)
+            command = [sys.executable, str(ROOT / "scripts/finder.py"), "--as-of", self.today.isoformat()]
+            def run(*args):
+                return subprocess.run(command + list(args), capture_output=True, text=True)
+            self.assertEqual(run("select", "--brief", str(target / "brief.json"), "--research-pool", "--output", str(target / "pool.json")).returncode, 0)
+            pool = finder.read_json(target / "pool.json")
+            blocked = run("export", "--selection", str(target / "pool.json"), "--output-dir", str(target / "out"))
+            self.assertNotEqual(blocked.returncode, 0)
+            self.assertIn("Finalize", blocked.stderr)
+            cache = self.empty()
+            cid = pool["reserve_candidates"][0]["company_id"]
+            cache["contacts"] = [self.fitted_person(cid, 1), self.fitted_person(cid, 2)]
+            finder.write_json(target / "findings.json", cache)
+            self.assertEqual(run("finalize", "--selection", str(target / "pool.json"), "--contacts", str(target / "findings.json"), "--output", str(target / "final.json")).returncode, 0)
+            self.assertEqual(run("export", "--selection", str(target / "final.json"), "--contacts", str(target / "findings.json"), "--output-dir", str(target / "out")).returncode, 0)
+            table = (target / "out/results.md").read_text(encoding="utf-8")
+            self.assertIn("Primary Sales Angle", table)
+            self.assertIn(cache["contacts"][0]["sales_angle"], table)
+            self.assertEqual(len(table.splitlines()), 4)
+            self.assertFalse((target / "out/results.csv").exists())
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,6 +1,6 @@
 # BTO Prospect Finder Team Setup
 
-Version 1.2.3; reviewed 14 December 2026.
+Version 1.3.0; reviewed 15 December 2026.
 
 
 ## Part 1 - For the person: Set up BTO Prospect Finder
@@ -139,7 +139,7 @@ python <skill>/scripts/finder.py export
 ```
 
 
-The last two commands wrap for readability; invoke each as one argument list, not separate shell commands. Verify 15 German company records when available, at most two unique contacts each, and an internal results.md table with exactly: Company | Contact Name | Job Title | LinkedIn Profile | Business Email. This offline smoke test must queue all 15 companies and produce only a header-only Markdown table and research log, with no Excel or CSV. No pre-existing contacts file is required. Do not claim contacts were researched. Normal prospecting then uses supported host web/search tools before export --contacts findings.json. Unknown emails stay blank; omit contacts without a verified LinkedIn profile; inferred emails remain labelled unverified. Use today's date.
+The last two commands wrap for readability; invoke each as one argument list, not separate shell commands. Verify 15 German company records when available, at most two unique contacts each, and an internal results.md table with exactly: Company | Contact Name | Job Title | LinkedIn Profile | Business Email | Primary Sales Angle. This offline smoke test must queue all 15 companies and produce only a header-only Markdown table and research log, with no Excel or CSV. No pre-existing contacts file is required. Do not claim contacts were researched. Normal prospecting uses select --research-pool, supported web research and evidenced fit/sales angles, then finalize before export --contacts findings.json. Weak provisional companies may be replaced by eligible database alternatives; PMO contacts require IT/business transformation responsibilities. Unknown emails stay blank; omit contacts without a verified LinkedIn profile; inferred emails remain labelled unverified. Use today's date.
 
 
 ### 5. Preserve contact data and handle updates

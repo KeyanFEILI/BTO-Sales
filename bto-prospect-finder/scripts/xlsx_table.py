@@ -1,4 +1,4 @@
-"""Small OOXML writer for the fixed, text-only five-column export; no dependencies."""
+"""Small OOXML writer for the text-only prospect export; no dependencies."""
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile, ZIP_DEFLATED
 
@@ -16,12 +16,13 @@ def node(parent, tag, **attrs):
 def write_xlsx(path, headers, rows):
     """All cells are inline strings: input cannot become an Excel formula."""
     sheet = ET.Element("{" + S + "}worksheet")
-    node(sheet, "dimension", ref=f"A1:E{len(rows)+1}")
+    last_column = chr(64 + len(headers))
+    node(sheet, "dimension", ref=f"A1:{last_column}{len(rows)+1}")
     view = node(node(sheet, "sheetViews"), "sheetView", workbookViewId=0, showGridLines=0)
     node(view, "pane", ySplit=1, topLeftCell="A2", activePane="bottomLeft", state="frozen")
     node(sheet, "sheetFormatPr", defaultRowHeight=30)
     cols = node(sheet, "cols")
-    for i, width in enumerate([36, 27, 55, 60, 55], 1):
+    for i, width in enumerate([36, 27, 55, 60, 55, 65][:len(headers)], 1):
         node(cols, "col", min=i, max=i, width=width, customWidth=1)
     data = node(sheet, "sheetData")
     links = []
@@ -34,7 +35,7 @@ def write_xlsx(path, headers, rows):
             text.text = str(value)
             if i > 1 and j == 3 and value:
                 links.append((ref, str(value)))
-    node(sheet, "autoFilter", ref=f"A1:E{len(rows)+1}")
+    node(sheet, "autoFilter", ref=f"A1:{last_column}{len(rows)+1}")
     if links:
         hyperlinks = node(sheet, "hyperlinks")
         for i, (ref, _) in enumerate(links, 1):
