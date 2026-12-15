@@ -316,6 +316,10 @@ def finalize(selection, cache, catalog, as_of):
     choices = brief(selection["brief"], catalog)
     pool = selection.get("candidate_pool", selection["companies"]) + selection.get("reserve_candidates", [])
     ranked, seen_ids = [], set()
+    by_company = {}
+    for person in cache["contacts"]:
+        by_company.setdefault(person["company_id"], []).append(person)
+    matches = {}
     for company in pool:
         cid = company["company_id"]
         if cid in seen_ids:
@@ -323,24 +327,61 @@ def finalize(selection, cache, catalog, as_of):
         seen_ids.add(cid)
         if not eligible(company, choices, catalog):
             raise ValueError("Candidate violates the submitted filters")
-        people = fitted_contacts(cache, cid, choices["service"], as_of)[:CONTACTS_PER_COMPANY]
+        if cid not in by_company:
+            continue
+        matches[cid] = fitted_contacts({"contacts": by_company[cid]}, cid, choices["service"], as_of)
+        people = matches[cid][:CONTACTS_PER_COMPANY]
         if not people:
             continue
         tiers = [FIT_TIERS[c["fit_tier"]] for c in people]
         ranked.append(((-max(tiers), -len(people), -sum(tiers), cid), company))
     ranked.sort(key=lambda item: item[0])
-    selected, seen_profiles = [], set()
+    # Assign one profile per employer first. Move a shared profile to another
+    # employer only if its current owner has a qualified alternative.
+    profiles = {cid: [profile_key(p["linkedin_url"]) for p in people] for cid, people in matches.items()}
+    owners = {}
+    def assign(cid, visited):
+        for key in profiles[cid]:
+            if key in visited:
+                continue
+            visited.add(key)
+            if key not in owners or assign(owners[key], visited):
+                owners[key] = cid
+                return True
+        return False
+
+    selected = []
     for _, company in ranked:
-        people = [c for c in fitted_contacts(cache, company["company_id"], choices["service"], as_of) if profile_key(c["linkedin_url"]) not in seen_profiles][:CONTACTS_PER_COMPANY]
-        if not people:
-            continue
-        selected.append({**company, "accepted_profile_keys": [profile_key(c["linkedin_url"]) for c in people]})
-        seen_profiles.update(profile_key(c["linkedin_url"]) for c in people)
+        if assign(company["company_id"], set()):
+            selected.append({**company, "accepted_profile_keys": []})
         if len(selected) == choices["company_count"]:
             break
-    attempted = {a["company_id"] for a in cache["research_attempts"] if a["service"] == choices["service"] and age(a["checked_on"], as_of) <= 90}
-    remaining = [c["company_id"] for c in pool if c["company_id"] not in attempted and not fitted_contacts(cache, c["company_id"], choices["service"], as_of)]
-    return {**selection, "companies": selected, "selection_stage": "final", "as_of": as_of.isoformat(), "research_queue": [], "unresearched_company_ids": remaining, "shortfall": choices["company_count"] - len(selected)}
+    for company in selected:
+        cid = company["company_id"]
+        accepted = company["accepted_profile_keys"]
+        accepted.extend(key for key in profiles[cid] if owners.get(key) == cid)
+        for key in profiles[cid]:
+            if len(accepted) >= CONTACTS_PER_COMPANY:
+                break
+            if key not in owners:
+                owners[key] = cid
+                accepted.append(key)
+    covered = {c["company_id"] for c in selected}
+    attempted = {a["company_id"] for a in cache["research_attempts"]
+                 if a["service"] == choices["service"] and a["checked_on"] == as_of.isoformat()
+                 and a["outcome"] in ("blocked", "not_found")}
+    gap = choices["company_count"] - len(selected)
+    done = covered | attempted
+    remaining = [c["company_id"] for c in pool if c["company_id"] not in done]
+    unresearched = [cid for cid in remaining if not matches.get(cid)]
+    # Keep the original numbering even when advancing into the reserves.
+    pending = set(remaining[:min(10, gap)])
+    queue = [{"number": i, "company": c["company_name"], "country": c["country"],
+              "roles": buyer_roles(c, choices["service"], catalog)[:3]}
+             for i, c in enumerate(pool, 1) if c["company_id"] in pending]
+    return {**selection, "companies": selected, "selection_stage": "research" if gap else "final",
+            "as_of": as_of.isoformat(), "research_queue": queue, "unresearched_company_ids": unresearched,
+            "shortfall": gap, "coverage": "complete" if not gap else "continue" if queue else "exhausted"}
 
 
 def worklist(selection):
@@ -367,6 +408,8 @@ def live_rows(selection, path, as_of):
     """Expand numbered research notes into the usual evidence format."""
     data = load_cache()
     sources = {}
+    pool = selection.get("candidate_pool", selection["companies"]) + selection.get("reserve_candidates", [])
+    service = selection["brief"]["service"]
     with open(path, encoding="utf-8-sig") as handle:
         for i, row in enumerate(csv.reader(handle, delimiter="\t", quoting=csv.QUOTE_NONE), 1):
             if not row:
@@ -379,14 +422,26 @@ def live_rows(selection, path, as_of):
                     web_url(url)
                     sources[key] = url
                     continue
+                if not 1 <= int(row[0]) <= len(pool):
+                    raise ValueError("Invalid company number")
+                company = pool[int(row[0])-1]
+                if len(row) == 3 and row[1] in ("not_found", "blocked"):
+                    data["research_attempts"].append(dict(company_id=company["company_id"], service=service,
+                        outcome=row[1], note=row[2], checked_on=as_of.isoformat()))
+                    continue
                 number, name, title, profile, source, evidence, *mail = row
-                if not 1 <= int(number) <= len(selection.get("candidate_pool", selection["companies"])) or len(mail) not in (0, 2):
-                    raise ValueError("Invalid company number or email fields")
-                company = selection.get("candidate_pool", selection["companies"])[int(number)-1]
+                fit = {}
+                if selection.get("selection_stage") == "research":
+                    tier, scope, angle, *mail = mail
+                    if service == PMO_SERVICE and scope not in PMO_SCOPES:
+                        raise ValueError("Missing or invalid PMO scope")
+                    fit = dict(fit_tier=tier, responsibility_scope=scope, fit_evidence=evidence, sales_angle=angle)
+                if len(mail) not in (0, 2):
+                    raise ValueError("Invalid email fields")
                 profile_key(profile)
                 person = dict(company_id=company["company_id"], name=name, title=title,
                               linkedin_url=profile, role_source_url=profile if source == "=" else sources.get(source, source),
-                              role_evidence=evidence, checked_on=as_of.isoformat(), services=[selection["brief"]["service"]])
+                              role_evidence=evidence, checked_on=as_of.isoformat(), services=[service], **fit)
                 if mail:
                     person["email"] = dict(address=mail[0], status="public", checked_on=as_of.isoformat(),
                                            source_url=sources.get(mail[1], mail[1]))
@@ -484,7 +539,9 @@ def main():
     pick.add_argument("--research-pool", action="store_true", help="Prepare a broader provisional pool; finalize after online research")
     final = sub.add_parser("finalize")
     final.add_argument("--selection", required=True)
-    final.add_argument("--contacts", dest="cache", required=True)
+    final.add_argument("--contacts", dest="cache")
+    final.add_argument("--rows", help="Cumulative verified research TSV for the original pool")
+    final.add_argument("--partial-reason", help="Document a real interruption or exhausted search")
     final.add_argument("--output", required=True)
     merge = sub.add_parser("merge")
     merge.add_argument("--cache", help="Optional previous research to extend")
@@ -510,16 +567,32 @@ def main():
     if args.command == "select":
         selection = select(all_companies, brief(read_json(args.brief), catalog), cache, catalog, args.as_of, args.refresh, args.research_pool)
         write_json(args.output, selection)
-        if args.worklist:
+        if args.worklist and args.research_pool:
+            initial = finalize(selection, cache, catalog, args.as_of)
+            print(json.dumps({"coverage": initial["coverage"], "covered": len(initial["companies"]),
+                              "next": initial["research_queue"]}))
+        elif args.worklist:
             print(worklist(selection))
         print(json.dumps({"selected": len(selection["companies"]), "eligible": selection["eligible_count"], "research_queue": len(selection["research_queue"])}))
     elif args.command == "finalize":
         selection = read_json(args.selection)
         if any(c["company_id"] not in known_ids for c in selection.get("candidate_pool", selection["companies"]) + selection.get("reserve_candidates", [])):
             raise ValueError("Unknown candidate company ID")
+        if args.rows:
+            if selection.get("selection_stage") != "research":
+                raise ValueError("Use the original research pool with --rows")
+            incoming = live_rows(selection, args.rows, args.as_of)
+            validate_cache(incoming, catalog, known_ids, args.as_of)
+            cache = validate_cache(merge_cache(cache, incoming), catalog, known_ids, args.as_of)
+            write_json(Path(args.output).with_suffix(".findings.json"), cache)
         result = finalize(selection, cache, catalog, args.as_of)
+        if result["shortfall"] and (args.partial_reason or "").strip():
+            result.update(selection_stage="final", coverage="partial", partial_reason=args.partial_reason)
         write_json(args.output, result)
-        print(json.dumps({"selected": len(result["companies"]), "shortfall": result["shortfall"]}))
+        print(json.dumps({"coverage": result["coverage"], "covered": len(result["companies"]),
+                          "requested": result["brief"]["company_count"], "shortfall": result["shortfall"],
+                          "contacts": sum(len(c["accepted_profile_keys"]) for c in result["companies"]),
+                          "next": result["research_queue"]}))
     elif args.command == "merge":
         incoming = validate_cache(read_json(args.incoming), catalog, known_ids, args.as_of)
         merged = validate_cache(merge_cache(cache, incoming), catalog, known_ids, args.as_of)
@@ -537,6 +610,10 @@ def main():
             validate_cache(incoming, catalog, known_ids, args.as_of)
             cache = validate_cache(merge_cache(cache, incoming), catalog, known_ids, args.as_of)
         rows = output_rows(selection, cache, args.as_of)
+        if selection.get("selection_stage") == "final":
+            expected = sum(len(c["accepted_profile_keys"]) for c in selection["companies"])
+            if len(rows) != expected:
+                raise ValueError("Contact evidence changed or missing. Finalize again with the matching findings.")
         target = Path(args.output_dir)
         target.mkdir(parents=True, exist_ok=True)
         if args.rows:

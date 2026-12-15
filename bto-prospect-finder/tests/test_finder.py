@@ -393,6 +393,31 @@ class FinderTests(unittest.TestCase):
         self.assertEqual({c["country"] for c in pool["candidate_pool"][:4]}, {"Germany", "Austria", "Switzerland", "Spain"})
         self.assertTrue(all(finder.eligible(c, choices, self.catalog) for c in pool["candidate_pool"] + pool["reserve_candidates"]))
 
+    def test_company_coverage_and_replacements(self):
+        choices = dict(self.choices, service=finder.PMO_SERVICE, company_count=100)
+        pool = finder.select(self.companies, choices, self.empty(), self.catalog, self.today, research_pool=True)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "live.tsv"
+            def line(i, j):
+                return f"{i}\tTest {j}\tPMO Head\thttps://linkedin.com/in/synthetic-{j}\t=\tTest IT governance\tdirect\tIT\tTest angle\n"
+            def check():
+                cache = self.check(finder.live_rows(pool, path, self.today))
+                final = finder.finalize(pool, cache, self.catalog, self.today)
+                return final, finder.output_rows(final, cache, self.today)
+            notes = line(1, 1) + line(1, 2) + "2\tnot_found\tTest miss\n"
+            path.write_text(notes, encoding="utf8")
+            final, _ = check()
+            self.assertEqual((final["selection_stage"], final["shortfall"]), ("research", 99))
+            self.assertEqual(final["research_queue"][0]["number"], 3)
+            # One distinct profile at every remaining employer, including a reserve.
+            notes += line(3, 1) + "".join(line(i, i) for i in range(3, 101)) + line(301, 301)
+            path.write_text(notes, encoding="utf8")
+            final, rows = check()
+            self.assertEqual(final["coverage"], "complete")
+            self.assertEqual(len({r[0] for r in rows}), 100)
+            self.assertEqual(len(rows), 101)
+            self.assertFalse(final["research_queue"])
+
     def test_finalize_replaces_weak_company_from_reserves(self):
         choices = {**self.choices, "service": finder.PMO_SERVICE, "company_count": 1}
         pool = finder.select(self.companies, choices, self.empty(), self.catalog, self.today, research_pool=True)
