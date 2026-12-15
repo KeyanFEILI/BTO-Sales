@@ -37,7 +37,7 @@ Optional `email`:
 - Public: `{"address":"person@example.org","status":"public","source_url":"https://example.org/team","checked_on":"2026-12-11"}`. The page must explicitly associate that address with the person. Publication does not prove delivery.
 - Inferred: `{"address":"first.last@example.org","status":"inferred","pattern_id":"pattern-1","first":"First","last":"Last","checked_on":"2026-12-11"}`. A pattern registry entry requires `id`, `company_id`, `domain`, `format`, and at least two `examples`, each with `first`, `last`, `address`, `source_url`, `checked_on`. Supported formats: `{first}.{last}`, `{first}{last}`, `{f}{last}`, `{first}_{last}`. Use only a confirmed company-owned domain. Do not resolve ambiguous compound names or transliterations by guessing. Validate examples and generated address; unsupported patterns are rejected. Export always adds `unverified (pattern inferred)`.
 
-Emails and patterns expire after 90 days. Personal/free-mail domains and generic mailbox local-parts are rejected. LinkedIn profile URL is the contact identity; a same-company normalized name also deduplicates alternate profile variants. A person already emitted for one company is not duplicated across company groups; cache relationships remain available. Two **unique people** are returned for each selected company.
+Emails and patterns expire after 90 days. Personal/free-mail domains and generic mailbox local-parts are rejected. LinkedIn profile URL is the contact identity; a same-company normalized name also deduplicates alternate profile variants. A person already emitted for one company is not duplicated across company groups; cache relationships remain available. One or two **unique people** are returned for each selected company.
 
 Record one research attempt per company/service/batch:
 
@@ -55,7 +55,7 @@ Apollo is not integrated. A future authorized CSV adapter can map `Company Name`
 
 ## Service fit and final selection (1.3.1)
 
-Normal workflow: `select --research-pool`, online research, `finalize --selection selection.json --contacts findings.json --output final-selection.json`, then export the finalized selection. Selection carries an initial candidate pool and eligible reserves; only researched, eligible companies with fitted LinkedIn contacts can reach the final table. Keep attempts for rejected companies as well as winners. A partial result is permitted but must disclose incomplete coverage.
+Structured JSON workflow: `select --plan`, online research, `finalize --selection selection.json --contacts findings.json --output final-selection.json`, then export the finalized selection. Selection carries an initial candidate pool and eligible reserves; only researched, eligible companies with fitted LinkedIn contacts can reach the final table. Keep attempts for rejected companies as well as winners. A partial result is permitted but must disclose incomplete coverage.
 
 Add these fields to each contact before finalization:
 
@@ -65,4 +65,4 @@ Add these fields to each contact before finalization:
 
 Allowed fit tiers: direct, bridge, sponsor. `fit_evidence` and `sales_angle` are nonempty strings. `role_source_url` must substantiate the fit as well as the current role; include additional corroborating URLs in the evidence where needed. PMO additionally requires scope IT, Business, or IT-business bridge. Tier/scope declarations are assistant judgments supported by evidence, not automatically verified facts. Seniority, company size, an IT operations title or a job vacancy alone does not qualify a named contact.
 
-Legacy findings remain readable and mergeable. Contacts without fit fields remain usable in legacy exports but are excluded by finalization until assessed. The sixth output column is Primary Sales Angle; unknown legacy angles remain blank. Finalized export preserves accepted profile identities and two unique people per company. No contact data is bundled in a release.
+Legacy findings remain readable and mergeable. Contacts without fit fields remain usable in legacy exports but are excluded by finalization until assessed. The sixth output column is Primary Sales Angle; unknown legacy angles remain blank. Finalized export preserves accepted profile identities and at most two unique people per company. No contact data is bundled in a release.

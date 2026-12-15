@@ -8,8 +8,9 @@ import math
 import re
 import unicodedata
 from datetime import date
+from functools import lru_cache
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTACTS_PER_COMPANY = 2
@@ -57,7 +58,7 @@ def profile_key(url):
     match = re.fullmatch(r"/in/([^/]+)(?:/[a-z]{2})?/?", parts.path)
     if parts.scheme != "https" or not (host == "linkedin.com" or host.endswith(".linkedin.com")) or not match:
         raise ValueError("LinkedIn must be an observed HTTPS /in/ person profile")
-    return match.group(1).casefold()
+    return unicodedata.normalize("NFC", unquote(match.group(1))).casefold()
 
 
 def contact_key(contact):
@@ -304,17 +305,101 @@ def select(all_companies, choices, cache, catalog, as_of, refresh=False, researc
     return result
 
 
+@lru_cache(maxsize=1)
+def service_profiles():
+    return read_json(ROOT / "data/catalog.json")["services"]
+
+
+def contains_term(text, terms):
+    text = " " + re.sub(r"[^\w]+", " ", norm(text)) + " "
+    return any(" " + re.sub(r"[^\w]+", " ", norm(term)) + " " in text for term in terms)
+
+
+def buyer_priority(person, service):
+    """Responsibility comes first. Prefer named functional owners within a fit tier."""
+    cfg = service_profiles()[service]
+    title = person["title"]
+    specialist = contains_term(title, cfg["signals"])
+    if not specialist and not contains_term(person["fit_evidence"], cfg["signals"]):
+        return 0
+    tier = FIT_TIERS[person["fit_tier"]]
+    owner = contains_term(title, cfg["roles"] + sum(cfg["local_roles"].values(), []))
+    if not specialist:
+        tier = min(tier, FIT_TIERS["bridge"])
+    return 4 * tier + (3 if owner else 2 if specialist and contains_term(title,
+        ["head", "director", "directora", "leiter", "leitung", "responsable", "chief", "VP"]) else int(specialist))
+
+
 def fitted_contacts(cache, company_id, service, as_of):
     contacts = [c for c in cache_contacts(cache, company_id, service, as_of)
                 if c.get("linkedin_url") and c.get("fit_tier") in FIT_TIERS
                 and c.get("fit_evidence", "").strip() and c.get("sales_angle", "").strip()
-                and (service != PMO_SERVICE or c.get("responsibility_scope") in PMO_SCOPES)]
-    return sorted(contacts, key=lambda c: (-FIT_TIERS[c["fit_tier"]], c["name"]))
+                and (service != PMO_SERVICE or c.get("responsibility_scope") in PMO_SCOPES)
+                and buyer_priority(c, service)]
+    return sorted(contacts, key=lambda c: (-buyer_priority(c, service), c["name"]))
+
+
+def pool_companies(selection):
+    return selection.get("candidate_pool", selection["companies"]) + selection.get("reserve_candidates", [])
+
+
+def employer_key(name):
+    """Normalize legal endings for lookup only. Never infer a subsidiary from a brand."""
+    value = re.sub(r"[^\w]+", " ", norm(name).replace(".", "")).strip()
+    return re.sub(r"(?: (?:gmbh|ag|sa|sl|slu|sau|se|kg|sarl|sociedad anonima|sociedad limitada))+$", "", value)
+
+
+def match_employers(selection, names):
+    pool = [(i, c["company_name"], employer_key(c["company_name"]))
+            for i, c in enumerate(pool_companies(selection), 1)]
+    for name in names:
+        key = employer_key(name)
+        hits = [(i, label) for i, label, value in pool if key and key == value]
+        if not hits and len(key) >= 3:
+            hits = [(i, label) for i, label, value in pool if f" {key} " in f" {value} "]
+        yield {"input": name, "candidates": hits[:5], "count": len(hits)}
+
+
+def search_plan(selection, cache, catalog, as_of):
+    """Generate market searches and compact employer groups without sending data anywhere."""
+    result = finalize(selection, cache, catalog, as_of)
+    brief_data = selection["brief"]
+    config = catalog["services"][brief_data["service"]]
+    gap = result["shortfall"]
+    print(f"Covered {len(result['companies'])}/{brief_data['company_count']}. {config['scope']}")
+    if not gap:
+        return
+    print("Discovery query guide:", max(3, math.ceil(gap / 4)), "+ up to 5 targeted follow-ups")
+    print("Primary:", " | ".join(config["roles"]))
+    print("Secondary:", " | ".join(config["secondary"]))
+    print("Check evidence for:", ", ".join(config["signals"]))
+    languages = {"Barcelona": ["es"], "Switzerland": ["de", "fr", "it"]}
+    for location in brief_data["locations"]:
+        local = [role for language in languages.get(location, ["de"]) for role in config["local_roles"][language]]
+        print(location, " | ".join(local))
+        for titles in (config["roles"][:3], local[:3]):
+            query = " OR ".join(f'"{title}"' for title in titles)
+            print(f"site:linkedin.com/in/ ({query}) {location}")
+    pending = set(result["unresearched_company_ids"])
+    groups = {}
+    count = 0
+    for i, c in enumerate(pool_companies(selection), 1):
+        if c["company_id"] not in pending:
+            continue
+        key = (c["country"], c["industry_group"])
+        groups.setdefault(key, []).append(f'{i} {c["company_name"]}')
+        count += 1
+        if count >= gap:
+            break
+    for (country, sector), entries in groups.items():
+        print(country, sector, *config["industry_roles"].get(sector, []))
+        for start in range(0, len(entries), 5):
+            print(" | ".join(entries[start:start+5]))
 
 
 def finalize(selection, cache, catalog, as_of):
     choices = brief(selection["brief"], catalog)
-    pool = selection.get("candidate_pool", selection["companies"]) + selection.get("reserve_candidates", [])
+    pool = pool_companies(selection)
     ranked, seen_ids = [], set()
     by_company = {}
     for person in cache["contacts"]:
@@ -333,7 +418,7 @@ def finalize(selection, cache, catalog, as_of):
         people = matches[cid][:CONTACTS_PER_COMPANY]
         if not people:
             continue
-        tiers = [FIT_TIERS[c["fit_tier"]] for c in people]
+        tiers = [buyer_priority(c, choices["service"]) for c in people]
         ranked.append(((-max(tiers), -len(people), -sum(tiers), cid), company))
     ranked.sort(key=lambda item: item[0])
     # Assign one profile per employer first. Move a shared profile to another
@@ -408,7 +493,7 @@ def live_rows(selection, path, as_of):
     """Expand numbered research notes into the usual evidence format."""
     data = load_cache()
     sources = {}
-    pool = selection.get("candidate_pool", selection["companies"]) + selection.get("reserve_candidates", [])
+    pool = pool_companies(selection)
     service = selection["brief"]["service"]
     with open(path, encoding="utf-8-sig") as handle:
         for i, row in enumerate(csv.reader(handle, delimiter="\t", quoting=csv.QUOTE_NONE), 1):
@@ -537,6 +622,10 @@ def main():
     pick.add_argument("--output", required=True)
     pick.add_argument("--refresh", action="store_true")
     pick.add_argument("--research-pool", action="store_true", help="Prepare a broader provisional pool; finalize after online research")
+    pick.add_argument("--plan", action="store_true", help="Prepare role-first research and eligible reserves")
+    lookup = sub.add_parser("match", help="Resolve public employer names against the filtered pool")
+    lookup.add_argument("--selection", required=True)
+    lookup.add_argument("names", nargs="+")
     final = sub.add_parser("finalize")
     final.add_argument("--selection", required=True)
     final.add_argument("--contacts", dest="cache")
@@ -561,12 +650,19 @@ def main():
         prepare_form(catalog, None, args.output, read_json(args.answers) if args.answers else None, inline=args.inline)
         print(json.dumps({"path": Path(args.output).resolve().as_posix()}))
         return
+    if args.command == "match":
+        for hit in match_employers(read_json(args.selection), args.names):
+            print(json.dumps(hit, ensure_ascii=False))
+        return
     all_companies = companies(catalog)
     known_ids = {c["company_id"] for c in all_companies}
     cache = validate_cache(load_cache(args.cache), catalog, known_ids, args.as_of)
     if args.command == "select":
-        selection = select(all_companies, brief(read_json(args.brief), catalog), cache, catalog, args.as_of, args.refresh, args.research_pool)
+        selection = select(all_companies, brief(read_json(args.brief), catalog), cache, catalog, args.as_of, args.refresh, args.research_pool or args.plan)
         write_json(args.output, selection)
+        if args.plan:
+            search_plan(selection, cache, catalog, args.as_of)
+            return
         if args.worklist and args.research_pool:
             initial = finalize(selection, cache, catalog, args.as_of)
             print(json.dumps({"coverage": initial["coverage"], "covered": len(initial["companies"]),
@@ -576,7 +672,7 @@ def main():
         print(json.dumps({"selected": len(selection["companies"]), "eligible": selection["eligible_count"], "research_queue": len(selection["research_queue"])}))
     elif args.command == "finalize":
         selection = read_json(args.selection)
-        if any(c["company_id"] not in known_ids for c in selection.get("candidate_pool", selection["companies"]) + selection.get("reserve_candidates", [])):
+        if any(c["company_id"] not in known_ids for c in pool_companies(selection)):
             raise ValueError("Unknown candidate company ID")
         if args.rows:
             if selection.get("selection_stage") != "research":

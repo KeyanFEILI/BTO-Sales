@@ -393,6 +393,25 @@ class FinderTests(unittest.TestCase):
         self.assertEqual({c["country"] for c in pool["candidate_pool"][:4]}, {"Germany", "Austria", "Switzerland", "Spain"})
         self.assertTrue(all(finder.eligible(c, choices, self.catalog) for c in pool["candidate_pool"] + pool["reserve_candidates"]))
 
+    def test_role_priority_and_service_specific_evidence(self):
+        for service, cfg in self.catalog["services"].items():
+            for title in [cfg["roles"][0], *(names[0] for names in cfg["local_roles"].values())]:
+                person = dict(title=title, fit_tier="direct", fit_evidence="Leads the team")
+                self.assertGreater(finder.buyer_priority(person, service), 0, title)
+        generic = dict(title="CIO", fit_tier="direct", fit_evidence="Responsible for digital transformation")
+        self.assertEqual(finder.buyer_priority(generic, "AI Act"), 0)
+        generic["fit_evidence"] = "Owns AI risk reviews"
+        head = dict(generic, title="Head of Responsible AI")
+        self.assertGreater(finder.buyer_priority(head, "AI Act"), finder.buyer_priority(generic, "AI Act"))
+
+    def test_market_match_respects_pool_and_returns_ambiguity(self):
+        pool = {"companies": [{"company_name": "Acme Retail S.A."}],
+                "reserve_candidates": [{"company_name": "ACME Software GmbH"}]}
+        brand, exact, outside = finder.match_employers(pool, ["Acme", "Acme Software", "Other"])
+        self.assertEqual(brand["count"], 2)
+        self.assertEqual(exact["candidates"], [(2, "ACME Software GmbH")])
+        self.assertEqual(outside["count"], 0)
+
     def test_company_coverage_and_replacements(self):
         choices = dict(self.choices, service=finder.PMO_SERVICE, company_count=100)
         pool = finder.select(self.companies, choices, self.empty(), self.catalog, self.today, research_pool=True)

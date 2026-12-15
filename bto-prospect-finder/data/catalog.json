@@ -1,5 +1,5 @@
 {
-  "version": "1.4.0",
+  "version": "1.5.0",
   "scope_note": "Adapted from the original BTO-Sales services.md. These are requester-supplied service names and responsibility-based buyer hypotheses, not an approved BTO delivery catalogue. Industry membership does not prove demand or AI Act applicability.",
   "countries": [
     "Germany",
@@ -199,9 +199,12 @@
       "scope": "AI governance and compliance needs connected to actual AI activities. Verify regulatory applicability before making any claim; a country or industry is insufficient.",
       "roles": [
         "Head of AI Governance",
-        "Chief Data Officer",
-        "Chief Compliance Officer",
-        "Head of AI Risk"
+        "Head of Responsible AI",
+        "Head of AI Risk",
+        "Head of AI Compliance",
+        "Head of Model Risk",
+        "Head of AI",
+        "Chief AI Officer"
       ],
       "industry_roles": {
         "Financial Services": [
@@ -209,22 +212,64 @@
           "Head of AI Governance"
         ],
         "Healthcare & Pharma": [
-          "Head of Regulatory Affairs",
-          "Head of AI Governance"
+          "Head of AI Governance",
+          "Head of Responsible AI"
         ],
         "Automotive": [
           "Head of AI Governance",
           "Head of AI Compliance"
         ]
-      }
+      },
+      "secondary": [
+        "Head of Data Governance",
+        "Chief Data Officer",
+        "Head of Compliance",
+        "Data Protection Officer"
+      ],
+      "local_roles": {
+        "de": [
+          "Leiter KI-Governance",
+          "Leiter KI-Risikomanagement"
+        ],
+        "es": [
+          "Responsable de Gobierno de IA",
+          "Director de Inteligencia Artificial",
+          "Responsable de IA",
+          "Responsable d'Intel·ligència Artificial"
+        ],
+        "fr": [
+          "Responsable gouvernance IA",
+          "Directeur IA"
+        ],
+        "it": [
+          "Responsabile governance IA",
+          "Responsabile intelligenza artificiale"
+        ]
+      },
+      "signals": [
+        "AI",
+        "IA",
+        "KI",
+        "artificial intelligence",
+        "inteligencia artificial",
+        "intelligence artificielle",
+        "künstliche Intelligenz",
+        "machine learning",
+        "model risk",
+        "algorithmic",
+        "intelligenza artificiale",
+        "intel·ligència artificial"
+      ]
     },
     "Cybersecurity / Penetration Testing": {
       "scope": "Cybersecurity, security assurance/testing and cyber risk ownership. Public contact research only; no scanning or penetration testing. Historical incidents alone do not establish current demand.",
       "roles": [
-        "Chief Information Security Officer",
         "Head of Cybersecurity",
+        "Head of Information Security",
         "Head of Application Security",
-        "Head of Security Assurance"
+        "Head of Security Assurance",
+        "Chief Information Security Officer",
+        "CISO"
       ],
       "industry_roles": {
         "Manufacturing & Engineering": [
@@ -243,27 +288,69 @@
           "Chief Information Security Officer",
           "Head of Product Security"
         ]
-      }
+      },
+      "secondary": [
+        "Head of Cyber Risk",
+        "Head of IT Risk",
+        "Head of Product Security"
+      ],
+      "local_roles": {
+        "de": [
+          "Leiter Informationssicherheit",
+          "Leiter IT-Sicherheit"
+        ],
+        "es": [
+          "Responsable de Ciberseguridad",
+          "Director de Seguridad de la Información"
+        ],
+        "fr": [
+          "Responsable cybersécurité",
+          "RSSI"
+        ],
+        "it": [
+          "Responsabile sicurezza informatica",
+          "Responsabile cybersecurity"
+        ]
+      },
+      "signals": [
+        "cybersecurity",
+        "cyber security",
+        "security assurance",
+        "application security",
+        "information security",
+        "CISO",
+        "cyber risk",
+        "OT security",
+        "product security",
+        "ciberseguridad",
+        "seguridad de la información",
+        "Informationssicherheit",
+        "IT-Sicherheit",
+        "cybersécurité",
+        "RSSI",
+        "sicurezza informatica",
+        "penetration testing"
+      ]
     },
     "Data & AI Strategy": {
       "scope": "Data/AI strategy, platforms and transformation responsibilities. Do not infer a funded initiative, supplier dissatisfaction or a specific BTO delivery capability.",
       "roles": [
+        "Head of Data",
+        "Head of AI",
+        "Head of Data and AI",
+        "Head of Analytics",
+        "Head of Data Strategy",
         "Chief Data Officer",
-        "Chief AI Officer",
-        "Chief Information Officer",
-        "Head of Data and AI"
+        "Chief AI Officer"
       ],
       "industry_roles": {
         "Automotive": [
-          "Chief Information Officer",
           "Head of Data and AI"
         ],
         "Manufacturing & Engineering": [
-          "Head of Industrial AI",
-          "Chief Information Officer"
+          "Head of Industrial AI"
         ],
         "Retail & Consumer": [
-          "Chief Information Officer",
           "Head of Analytics"
         ],
         "Financial Services": [
@@ -277,19 +364,57 @@
         "Technology & Telecom": [
           "Head of Data Platforms"
         ]
-      }
+      },
+      "secondary": [
+        "Head of Data Engineering",
+        "Head of Data Platforms",
+        "Head of Business Intelligence"
+      ],
+      "local_roles": {
+        "de": [
+          "Leiter Datenmanagement",
+          "Leiter KI"
+        ],
+        "es": [
+          "Director de Datos",
+          "Responsable de Analítica",
+          "Director de Inteligencia Artificial"
+        ],
+        "fr": [
+          "Directeur des données",
+          "Responsable data"
+        ],
+        "it": [
+          "Responsabile dati",
+          "Direttore dati"
+        ]
+      },
+      "signals": [
+        "data",
+        "analytics",
+        "AI",
+        "IA",
+        "KI",
+        "inteligencia artificial",
+        "artificial intelligence",
+        "business intelligence",
+        "datos",
+        "analítica",
+        "Datenmanagement",
+        "données",
+        "dati",
+        "machine learning"
+      ]
     },
     "PMO / Project & Programme Management": {
       "scope": "IT PMO, business transformation PMO, project/programme governance and business analysis bridging IT and business. Require evidence of this remit. Exclude physical construction, civil engineering, plant installation and routine industrial/product engineering delivery alone. Companies in those sectors can qualify through their IT/business change programmes. Portfolio means projects/programmes; exclude investment, asset, fund, wealth and securities portfolios and ambiguous roles. These are research hypotheses, not a BTO delivery catalogue.",
       "roles": [
         "Head of IT PMO",
-        "Business Transformation Director",
-        "PMO Manager",
-        "Project Portfolio Manager",
-        "IT Programme Manager",
+        "Head of PMO",
+        "Head of Transformation",
+        "Head of Programme Management",
         "Head of Business Analysis",
-        "Business Analysis Manager",
-        "Lead Business Analyst"
+        "Head of Project Portfolio Management"
       ],
       "industry_roles": {
         "Financial Services": [
@@ -307,7 +432,48 @@
         "Transport & Logistics": [
           "Head of Digital Transformation"
         ]
-      }
+      },
+      "secondary": [
+        "PMO Manager",
+        "IT Programme Manager",
+        "Business Transformation Director",
+        "Lead Business Analyst"
+      ],
+      "local_roles": {
+        "de": [
+          "Leiter Projektmanagement",
+          "Leiter PMO"
+        ],
+        "es": [
+          "Director de PMO",
+          "Responsable de Transformación"
+        ],
+        "fr": [
+          "Directeur de programme",
+          "Responsable PMO"
+        ],
+        "it": [
+          "Responsabile PMO",
+          "Direttore di programma"
+        ]
+      },
+      "signals": [
+        "PMO",
+        "programme",
+        "program management",
+        "transformation",
+        "transformación",
+        "Projektmanagement",
+        "portfolio governance",
+        "business analysis",
+        "programme management",
+        "project management",
+        "project portfolio",
+        "program delivery",
+        "programa",
+        "proyectos",
+        "trasformazione"
+      ]
     }
   },
   "revenue_minimums": [
