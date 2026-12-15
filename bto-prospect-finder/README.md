@@ -1,4 +1,4 @@
-# BTO Prospect Finder 1.3.0
+# BTO Prospect Finder 1.3.1
 
 Separate skill for the existing BTO-Sales repository. The installed `skills/prospect` plugin is a separate public-company qualification workflow; both now return copyable chat tables targeting two verified LinkedIn contacts per relevant company. This folder is distributed as a standalone ChatGPT skill; it is not automatically added to the original Codex plugin.
 

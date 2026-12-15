@@ -56,7 +56,7 @@ function mount(host={}) {
   await app.submit();assert.equal(calls.length,1);
   await app.submit();assert.equal(calls.length,1,'Duplicate submit must not start another search.');
   const brief=JSON.parse(calls[0].prompt.slice(calls[0].prompt.indexOf('\n')+1)).bto_prospect_finder;
-  assert.equal(brief.min_revenue_eur,1000000000);assert.equal(brief.max_revenue_eur,1000000000);assert.equal(brief.company_count,15);
+  assert.equal(brief.min_revenue_eur,1000000000);assert.equal(brief.max_revenue_eur,1000000000);assert.equal(brief.company_count,10);
   assert.deepEqual(brief.locations,['Germany']);assert.deepEqual(brief.industries,['All industries']);
   assert.ok(!('revenue_range' in brief));
   app.events['openai:set_globals']({detail:{globals:{widgetState:{modelContent:{brief:{min_revenue_eur:100000000}}}}}});

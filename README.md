@@ -1,5 +1,7 @@
 # BTO Sales
 
+For high-volume database prospecting, install [BTO Prospect Finder](bto-prospect-finder/README.md) using the [team setup PDF](bto-prospect-finder/docs/BTO_Prospect_Finder_Team_Setup.pdf) or [ChatGPT skill package](bto-prospect-finder/skill.zip). Choose 10, 25, 50 or 100 companies. The marketplace plugin below is a separate public-discovery workflow.
+
 Version **0.4.0** returns one copyable Markdown table directly in chat, normally with **two verified LinkedIn contacts per relevant company**. A submitted brief triggers company qualification followed by contact research in the same run. An extra company-approval pause occurs only when explicitly requested. Company-only/Stage 1 requests and explicit subsets remain respected. Contact shortfalls are reported without fabrication, and files are generated only on request.
 
 The table includes company, sector, HQ/qualifying office, own annual revenue/year, selected-service signal, contact name, current role, visible clickable LinkedIn URL and sources. Discovery targets **10 qualified companies** by default, or the user's requested count. **PMO / Project & Programme Management** remains limited to IT, business transformation and their bridge; physical construction or routine industrial engineering delivery alone does not qualify.
@@ -75,4 +77,4 @@ For a release, edit the manifest version, rerun package checks and affected beha
 
 ## Output history
 
-Commit `f71e87c` introduced copyable chat tables for the standalone `bto-prospect-finder` package (v1.2.2), with up to three contacts. It did not update the installed `skills/prospect` plugin. Version 0.4.0 brings combined chat output to the plugin; standalone Finder v1.2.3 also targets two verified LinkedIn contacts per selected company. Their company-selection methods remain distinct: the plugin verifies public company evidence, while Finder filters its supplied database.
+Commit `f71e87c` introduced copyable chat tables for the standalone `bto-prospect-finder` package (v1.2.2), with up to two contacts. It did not update the installed `skills/prospect` plugin. Version 0.4.0 brings combined chat output to the plugin; standalone Finder v1.2.3 also targets two verified LinkedIn contacts per selected company. Their company-selection methods remain distinct: the plugin verifies public company evidence, while Finder filters its supplied database.

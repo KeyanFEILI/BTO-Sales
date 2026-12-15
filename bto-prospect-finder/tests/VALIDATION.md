@@ -1,6 +1,6 @@
 # Chat table default — 14 December 2026 — version 1.2.2
 
-## Relevance-first workflow 1.3.0 — 15 December 2026
+## Relevance-first workflow 1.3.1 — 15 December 2026
 
 Normal prospecting now uses a provisional research pool, eligible reserves and evidence-based finalization. PMO contacts require IT/business responsibility plus explicit fit evidence and a grounded sales angle. Routine IT operations and physical-project roles do not qualify by title. The final table has six columns including Primary Sales Angle. Legacy selection/cache interfaces remain readable for offline compatibility.
 

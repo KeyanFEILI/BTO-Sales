@@ -36,6 +36,27 @@ class FinderTests(unittest.TestCase):
     def check(self, cache):
         return finder.validate_cache(cache, self.catalog, self.ids, self.today)
 
+    def test_service_worklist_and_shared_evidence(self):
+        self.assertEqual(self.catalog["company_counts"], [10, 25, 50, 100])
+        self.assertEqual(finder.category("Pharma und Biotechnologie", self.catalog), "Healthcare & Pharma")
+        self.assertNotEqual(finder.category("Verlag (Datenbanken)", self.catalog), "Financial Services")
+        def select(service):
+            return finder.select(self.companies, dict(self.choices, service=service, company_count=100),
+                                 self.empty(), self.catalog, self.today)
+        selection = select("AI Act")
+        self.assertNotEqual([c["company_id"] for c in selection["companies"]],
+                            [c["company_id"] for c in select("Data & AI Strategy")["companies"]])
+        self.assertEqual(len(selection["companies"]), 100)
+        self.assertIn("100 " + selection["companies"][-1]["company_name"], finder.worklist(selection))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "research.tsv"
+            path.write_text("@a\thttps://example.org/team\n" + "".join(
+                f"{i}\tTest {i}\tAI Director\thttps://linkedin.com/in/test-{i}\t@a\tSynthetic example\n"
+                for i in [100, 1, 1]), encoding="utf8")
+            cache = self.check(finder.live_rows(selection, path, self.today))
+            rows = finder.output_rows(selection, cache, self.today)
+            self.assertEqual([r[1] for r in rows], ["Test 1", "Test 100"])
+
     def test_database_and_stable_ids(self):
         self.assertEqual(len(self.companies), 2756)
         self.assertEqual(len(self.ids), 2756)

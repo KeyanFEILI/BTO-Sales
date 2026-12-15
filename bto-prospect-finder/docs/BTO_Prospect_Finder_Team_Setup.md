@@ -1,6 +1,6 @@
 # BTO Prospect Finder Team Setup
 
-Version 1.3.0; reviewed 15 December 2026.
+Version 1.3.1; reviewed 15 December 2026.
 
 
 ## Part 1 - For the person: Set up BTO Prospect Finder

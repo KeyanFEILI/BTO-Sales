@@ -53,7 +53,7 @@ To retain research for future requests, optionally run `merge --incoming <findin
 
 Apollo is not integrated. A future authorized CSV adapter can map `Company Name`/`Website` to a confirmed company ID, `First Name` + `Last Name` to `name`, `Title` to `title`, `Person Linkedin Url` to `linkedin_url`, and `Email` to `email.address`. Keep optional `provider` and `provider_record_id` for provenance. Imported addresses without person-specific public evidence must not be relabelled public; quarantine unsupported emails until the workflow explicitly supports another provenance class. Do not fuzzy-link subsidiary contacts to parents. The importer must preserve check dates and deduplication rules; it must not set today's date on unverified old records.
 
-## Service fit and final selection (1.3.0)
+## Service fit and final selection (1.3.1)
 
 Normal workflow: `select --research-pool`, online research, `finalize --selection selection.json --contacts findings.json --output final-selection.json`, then export the finalized selection. Selection carries an initial candidate pool and eligible reserves; only researched, eligible companies with fitted LinkedIn contacts can reach the final table. Keep attempts for rejected companies as well as winners. A partial result is permitted but must disclose incomplete coverage.
 
