@@ -1,5 +1,11 @@
 # BTO Sales validation history
 
+## Company Finder 0.4.1 — 22 December 2026
+
+The skill folder, display name, manifest, and form now agree on Company Finder (`$company-finder`). The saved brief format is unchanged. The new submission test restores a saved brief, captures the host message, and checks its command and values.
+
+All eight Python package checks passed, including the ten JavaScript form tests. All 36 standalone Finder tests and its questionnaire checks passed. The three setup guide pages were rendered and inspected. No live prospecting was performed.
+
 ## Combined company/contact output 0.4.0 — 14 December 2026
 
 Found historical copyable output in f71e87c, confined to standalone Finder. The installed Prospect plugin now qualifies companies and researches two verified LinkedIn contacts per relevant company in one run, returning one chat table. Explicit company-only requests remain respected. Form submission, service reference, metadata and setup guide agree with the new default. Eight Python checks passed, including Node questionnaire submission tests. Added combined-output/shortfall and explicit Stage 1 scenarios; these model-level scenarios have not been independently evaluated. No live contacts were researched.

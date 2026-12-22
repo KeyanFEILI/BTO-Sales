@@ -8,14 +8,14 @@ The default experience is a **chat-owned copy** of [questionnaire.html](../asset
 2. Create the form instance with [prepare_form.py](../scripts/prepare_form.py), even when no answers are known:
 
 ```sh
-python <skill-path>/scripts/prepare_form.py --output <chat-owned-path>/bto-prospect-form.html
+python <skill-path>/scripts/prepare_form.py --output <chat-owned-path>/bto-company-finder-form.html
 ```
 
 3. Confirm the generated file exists and can be read. The helper prints a JSON object containing the actual absolute path with forward slashes. Put that returned JSON **verbatim** inside the content reference; do not point it back to the installed source. This avoids invalid JSON from Windows backslashes.
 4. On a host supporting inline HTML visualizations, emit the reference on its own line in the final response:
 
 ```text
-visualize{"path":"<actual chat-owned path>/bto-prospect-form.html"}
+visualize{"path":"<actual chat-owned path>/bto-company-finder-form.html"}
 ```
 
 The placeholder above is an example, not a valid reference to emit. Keep accompanying prose to one short sentence if needed. The reference is not a Markdown link or browser navigation; do not paste the HTML source into chat. End the response and wait for submission; do not research companies or people while the form is being filled. A file existing on disk does not prove that the host displayed it: if the user reports a rendering error, apply the recovery below.
@@ -27,7 +27,7 @@ The **Find eligible companies** button sends the complete selected brief back th
 For a partial brief, add existing answers as prefills when creating the chat-owned instance. The bundled helper safely embeds inert JSON. Use the host's Python 3.9+ if available:
 
 ```sh
-python <skill-path>/scripts/prepare_form.py --answers <private-answers.json> --output <private-path>/prospect-form.html
+python <skill-path>/scripts/prepare_form.py --answers <private-answers.json> --output <private-path>/company-finder-form.html
 ```
 
 Use the helper's returned JSON in the same content reference. Use a fresh private file path for each new brief. Both input JSON and generated form must stay outside the plugin checkout/cache and outside Git. Do not modify the installed asset with prospect names. If Python is unavailable, supported file tools may copy the asset to the same chat-owned location and replace only the empty `bto-prospect-initial` JSON element; escape `<` as `\u003c` before embedding and serialize the absolute path as JSON. Never interpolate user text into executable JavaScript or HTML.

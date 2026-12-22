@@ -5,7 +5,7 @@ description: Find and rank service-relevant prospects from the bundled company d
 
 # BTO Prospect Finder
 
-Use the bundled database, not company discovery. This standalone workflow selects companies from the supplied database; the Sales Prospect plugin uses public company qualification. In both, submitting the brief authorizes contact research without an additional company-approval stage unless the user explicitly requests one.
+Use the bundled database, not company discovery. This standalone workflow selects companies from the supplied database; the Company Finder skill in BTO Sales uses public company qualification. In both, submitting the brief authorizes contact research without an additional company-approval stage unless the user explicitly requests one.
 
 ## Show the ready form first
 

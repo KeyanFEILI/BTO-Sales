@@ -2,9 +2,9 @@
 
 For high-volume database prospecting, install [BTO Prospect Finder](bto-prospect-finder/README.md) using the [team setup PDF](bto-prospect-finder/docs/BTO_Prospect_Finder_Team_Setup.pdf) or [ChatGPT skill package](bto-prospect-finder/skill.zip). Choose 10, 25, 50 or 100 companies. The marketplace plugin below is a separate public-discovery workflow.
 
-## Public discovery plugin
+## Company Finder
 
-Version **0.4.0** returns one copyable Markdown table directly in chat, normally with **two verified LinkedIn contacts per relevant company**. A submitted brief triggers company qualification followed by contact research in the same run. An extra company-approval pause occurs only when explicitly requested. Company-only/Stage 1 requests and explicit subsets remain respected. Contact shortfalls are reported without fabrication, and files are generated only on request.
+Version **0.4.1** returns one copyable Markdown table directly in chat, normally with **two verified LinkedIn contacts per relevant company**. A submitted brief triggers company qualification followed by contact research in the same run. An extra company-approval pause occurs only when explicitly requested. Company-only/Stage 1 requests and explicit subsets remain respected. Contact shortfalls are reported without fabrication, and files are generated only on request.
 
 The table includes company, sector, HQ/qualifying office, own annual revenue/year, selected-service signal, contact name, current role, visible clickable LinkedIn URL and sources. Discovery targets **10 qualified companies** by default, or the user's requested count. **PMO / Project & Programme Management** remains limited to IT, business transformation and their bridge; physical construction or routine industrial engineering delivery alone does not qualify.
 
@@ -32,7 +32,7 @@ codex plugin add bto-sales@bto-sales-marketplace
 codex plugin list --marketplace bto-sales-marketplace --json
 ```
 
-Inspect an existing `bto-sales-marketplace` registration before adding it; reuse it if it already points to the intended source. Verify that `bto-sales@bto-sales-marketplace` is installed, enabled and reports the version in the current `plugin.json` (`0.4.0` for this release). Start a new chat and select **BTO Sales / Prospect**, or request `$prospect`. Keep BTO HR installed separately. [OpenAI's plugin guide](https://learn.chatgpt.com/docs/plugins) explains supported surfaces and the new-chat requirement.
+Inspect an existing `bto-sales-marketplace` registration before adding it; reuse it if it already points to the intended source. Verify that `bto-sales@bto-sales-marketplace` is installed, enabled and reports the version in the current `plugin.json` (`0.4.1` for this release). Start a new chat and select **BTO Sales / Company Finder**, or request `$company-finder`. Keep BTO HR installed separately. [OpenAI's plugin guide](https://learn.chatgpt.com/docs/plugins) explains supported surfaces and the new-chat requirement.
 
 The startup form keeps optional inputs visible and prefills answers already supplied. Defaults are Luxembourg/Germany/Austria/Switzerland, either headquarters or local-office presence, annual revenue at least €100m with no upper limit, and any employee count. A location override replaces the default geography. Company names restrict qualification and contact research to those companies. The combined form requires the host's inline visualization support; native clickable questions are the fallback on other supported hosts. Text-only collection is reserved for hosts with neither interactive capability, with that limitation stated.
 
@@ -64,7 +64,7 @@ Compare the installed enabled version with `plugin.json` in the refreshed market
 
 The repository reuses BTO-HR's root `plugin.json`, `.agents/plugins/marketplace.json`, `skills/<name>/SKILL.md`, shared-reference and version-verification patterns. Inspection baseline: [BTO-HR commit 0b57d0b](https://github.com/KeyanFEILI/BTO-HR/tree/0b57d0b7038a19328d22d9128c6e8a8102821390). Its [custom updater](https://github.com/KeyanFEILI/BTO-HR/blob/0b57d0b7038a19328d22d9128c6e8a8102821390/hooks/update.py) was inspected but is not copied: the supported marketplace flow keeps this package smaller and avoids duplicate updater logic.
 
-Edit [services.md](skills/prospect/references/services.md) for service definitions and buyer profiles. These are requester-supplied research scopes, not an approved delivery catalogue. Add authoritative BTO capability descriptions only when supplied. Form choices, defaults and client validation live in [questionnaire.html](skills/prospect/assets/questionnaire.html); rendering/prefill instructions are in [questionnaire.md](skills/prospect/references/questionnaire.md). Research rules remain in [SKILL.md](skills/prospect/SKILL.md). Generated form instances containing prospect information belong outside the plugin and Git.
+Edit [services.md](skills/company-finder/references/services.md) for service definitions and buyer profiles. These are requester-supplied research scopes, not an approved delivery catalogue. Add authoritative BTO capability descriptions only when supplied. Form choices, defaults and client validation live in [questionnaire.html](skills/company-finder/assets/questionnaire.html); rendering/prefill instructions are in [questionnaire.md](skills/company-finder/references/questionnaire.md). Research rules remain in [SKILL.md](skills/company-finder/SKILL.md). Generated form instances containing prospect information belong outside the plugin and Git.
 
 Run checks with Python 3.9+ and Node.js 18+ (standard libraries only; Node is a development test dependency):
 

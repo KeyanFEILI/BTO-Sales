@@ -4,7 +4,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const {test} = require('node:test');
 
-const html = fs.readFileSync(path.join(__dirname, '../skills/prospect/assets/questionnaire.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '../skills/company-finder/assets/questionnaire.html'), 'utf8');
 const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const context = {module: {exports: {}}};
 vm.runInNewContext(script, context);
@@ -41,6 +41,12 @@ function openForm(initial, saved) {
   vm.runInNewContext(script, {window, document:{getElementById:id =>
     id === 'bto-prospect-mcq' ? root : {textContent:JSON.stringify(initial)}}});
   return {
+    async submit() {
+      let message;
+      window.openai.sendFollowUpMessage = async payload => { message = payload; };
+      await formEvents.submit({preventDefault() {}});
+      return message;
+    },
     value:name => form.elements.namedItem(name).value,
     selected:name => controls.filter(x => x.name === name && x.checked).map(x => x.value),
     changeRadio(name, value) {
@@ -55,6 +61,16 @@ function openForm(initial, saved) {
     restore:state => windowEvents['openai:set_globals']({detail:{globals:{widgetState:{modelContent:state}}}})
   };
 }
+
+test('a saved brief submits to Company Finder with its original choices', async () => {
+  const saved = {kind:'bto_prospecting_brief', services:['AI Act'], geographyOverride:'Berlin',
+    minRevenueEUR:100e6, maxRevenueEUR:500e6};
+  const form = openForm({}, saved);
+  const {prompt} = await form.submit();
+  assert.ok(prompt.startsWith('Use $company-finder '));
+  const sent = JSON.parse(prompt.slice(prompt.indexOf('\n\n') + 2));
+  for (const [field, value] of Object.entries(saved)) assert.deepEqual(sent[field], value);
+});
 
 test('a service is required and every supported revenue endpoint is inclusive', () => {
   assert.ok(validate({services: [], minRevenueEUR: 100e6, maxRevenueEUR: null}));

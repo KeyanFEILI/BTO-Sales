@@ -3,7 +3,7 @@ name: company-finder
 description: Find financially eligible companies with credible BTO service demand, then return a copyable table directly in chat with two verified LinkedIn contacts per relevant company. Use for BTO sales prospecting and named-company qualification.
 ---
 
-# BTO prospecting
+# BTO Sales Company Finder
 
 Find financially eligible companies with credible demand for selected BTO services. Work in sequence: **qualify companies → research two verified LinkedIn contacts per relevant company → return one copyable table in chat**. A submitted brief or complete request authorizes both company and contact research without an extra approval stop. If the user explicitly requests company-only/Stage 1 research or an approval pause, honor that narrower scope.
 

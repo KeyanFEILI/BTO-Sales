@@ -10,7 +10,7 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, PageBreak
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = json.loads((ROOT / 'plugin.json').read_text(encoding='utf-8'))['version']
-DATE = '14 December 2026'
+DATE = '22 December 2026'
 SOURCE = 'https://github.com/KeyanFEILI/BTO-Sales'
 MARKET = 'bto-sales-marketplace'
 PLUGIN = 'bto-sales@' + MARKET
@@ -56,7 +56,7 @@ def footer(canvas, doc):
 def build():
     story = [
         p('Set up BTO Sales', 'title'),
-        p('One plugin. One skill: Prospect. One-time setup for colleagues.', 'sub'),
+        p('Set up the Company Finder skill for your team.', 'sub'),
         p('1. Check repository access', 'h'),
         p(f'Open <link href="{SOURCE}" color="#00665F">KeyanFEILI/BTO-Sales</link> '
           'with your own GitHub account. This repository is private. If you cannot open it, '
@@ -70,16 +70,16 @@ def build():
           'page 2; first-use checks and updates are on page 3.'),
         p('Set up BTO Sales using all three pages of this guide. Inspect and reuse my existing '
           'installation where possible, register the correct Git marketplace, install or update '
-          'the plugin, and verify its source, enabled version and Prospect skill. Guide any '
+          'the plugin, and verify its source, enabled version and Company Finder skill. Guide any '
           'sign-in that needs my input. Keep BTO HR and unrelated plugins intact. Report what '
           'is verified, any blockers, and when I should start a new chat. Do not begin live prospecting.', 'box'),
         p('4. Start a new chat after installation', 'h'),
-        p('Select <b>BTO Sales / Prospect</b> where available, or send <b>Use $prospect</b>. '
-          'The technical skill name is <b>bto-sales:prospect</b>. A new chat is needed to load '
+        p('Select <b>BTO Sales / Company Finder</b> where available, or send <b>Use $company-finder</b>. '
+          'The technical skill name is <b>bto-sales:company-finder</b>. A new chat is needed to load '
           'newly installed or updated instructions.'),
         p('What happens next', 'h'),
         p('Choose services and company filters in the clickable form: checkboxes, choices, '
-          'revenue dropdowns and optional text. Click <b>Find eligible companies</b> to submit. Prospect checks company '
+          'revenue dropdowns and optional text. Click <b>Find eligible companies</b> to submit. Company Finder checks company '
           'eligibility, then researches two verified LinkedIn contacts per relevant company and shows '
           'one copyable table in chat. It sends no outreach and makes no CRM changes.'),
         p('Need help?', 'h'),
@@ -114,9 +114,9 @@ def build():
           f'<b>{PLUGIN}</b> entry, enabled and matching that manifest version. '
           'If an existing install remains older, use the supported update/reinstall flow and verify again. '
           'A marketplace refresh alone is not proof of a plugin update.'),
-        p('Check that the installed package contains <b>skills/prospect/SKILL.md</b>, '
+        p('Check that the installed package contains <b>skills/company-finder/SKILL.md</b>, '
           '<b>assets/questionnaire.html</b>, and the questionnaire/service references inside that skill. '
-          'Avoid installing a second standalone Prospect skill. Preserve any older copy until '
+          'Avoid installing a second standalone Company Finder skill. Preserve any older copy until '
           'the plugin is verified; resolve duplicates without discarding private records.'),
         p('5. Research tools and scope', 'h'),
         p('Verify that supported public web research tools are available, using a read-only source '
@@ -128,7 +128,7 @@ def build():
         p('Verify the new-chat experience, then keep the registered Git installation current.', 'sub'),
         p('1. Run a minimal first-use check', 'h'),
         p('After installation, ask the user to start a new chat and send:'),
-        p('Use $prospect. Show the clickable BTO prospecting form and wait for my submission. '
+        p('Use $company-finder. Show the Company Finder form and wait for my submission. '
           'Do not begin company or contact research yet.', 'box'),
         p('Always create the form in this chat\'s writable visualization/work directory, even '
           'without prefills. Never render the plugin-cache source. Confirm all seven fields, '

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Company Finder"
+  short_description: "Copyable chat table with two LinkedIn contacts per company"
+  default_prompt: "Use $company-finder for BTO sales prospecting."

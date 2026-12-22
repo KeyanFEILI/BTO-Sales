@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "bto-sales",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Find qualified BTO prospects and two verified LinkedIn contacts per relevant company in a copyable chat table.",
   "author": { "name": "Keyan FEILI" },
   "repository": "https://github.com/KeyanFEILI/BTO-Sales",
@@ -12,7 +12,7 @@
         "shortDescription": "Copyable chat table with two LinkedIn contacts per relevant company.",
         "category": "Productivity",
         "defaultPrompt": [
-          "Use $prospect for BTO sales prospecting."
+          "Use $company-finder for BTO sales prospecting."
         ]
       }
     }

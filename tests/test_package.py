@@ -30,13 +30,16 @@ class PackageTests(unittest.TestCase):
         self.assertIsNotNone(header)
         name = re.search(r'^name: ([a-z0-9-]+)$', header.group(1), re.M)
         self.assertIsNotNone(name)
+        self.assertEqual(name.group(1), 'company-finder')
         self.assertEqual(name.group(1), skill.parent.name)
         self.assertRegex(header.group(1), r'(?m)^description: \S.+$')
         ui = (skill.parent / 'agents/openai.yaml').read_text(encoding='utf-8')
-        self.assertIn('$' + name.group(1), ui)
+        self.assertIn('display_name: "Company Finder"', ui)
+        self.assertIn('default_prompt: "Use $company-finder ', ui)
         manifest = json.loads((ROOT / 'plugin.json').read_text(encoding='utf-8'))
         prompts = manifest['extensions']['com.openai']['interface']['defaultPrompt']
-        self.assertTrue(any('$' + name.group(1) in prompt for prompt in prompts))
+        self.assertTrue(prompts)
+        self.assertTrue(all(prompt.startswith('Use $company-finder ') for prompt in prompts))
 
     def test_local_document_links_stay_in_the_package_and_resolve(self):
         for document in ROOT.rglob('*.md'):

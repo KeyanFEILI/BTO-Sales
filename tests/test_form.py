@@ -10,7 +10,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-SPEC = importlib.util.spec_from_file_location('prepare_form', ROOT / 'skills/prospect/scripts/prepare_form.py')
+SPEC = importlib.util.spec_from_file_location('prepare_form', ROOT / 'skills/company-finder/scripts/prepare_form.py')
 PREPARE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(PREPARE)
 
@@ -19,13 +19,13 @@ class FormTests(unittest.TestCase):
     def test_fresh_form_from_installed_cache_is_copied_to_chat_path(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            cached_skill = root / 'plugin-cache/bto-sales/version/skills/prospect'
+            cached_skill = root / 'plugin-cache/bto-sales/version/skills/company-finder'
             (cached_skill / 'assets').mkdir(parents=True)
             (cached_skill / 'scripts').mkdir()
             shutil.copyfile(PREPARE.ASSET, cached_skill / 'assets/questionnaire.html')
             cached_helper = cached_skill / 'scripts/prepare_form.py'
             shutil.copyfile(Path(PREPARE.__file__), cached_helper)
-            output = root / 'chat-visualizations/prospect-form.html'
+            output = root / 'chat-visualizations/company-finder-form.html'
             result = subprocess.run([sys.executable, str(cached_helper), '--output', str(output)],
                                     text=True, capture_output=True, encoding='utf-8', timeout=30)
             self.assertEqual(result.returncode, 0, result.stderr)
