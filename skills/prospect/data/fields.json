@@ -1,0 +1,141 @@
+{
+  "comment": "The one definition of what a prospecting request holds. The form page draws itself from this file, the engine validates against it, and the plain-question fallback reads it. Choices that name 'catalog:<key>' come from catalog.json. 'applies' says for which company source the field is shown. 'forAgents' says what belongs in the field when an assistant fills the form from a chat message.",
+  "fields": [
+    {
+      "key": "source",
+      "label": "Where to look",
+      "type": "single",
+      "applies": "both",
+      "choices": [
+        {"value": "database", "label": "BTO company database", "hint": "2,756 companies in Germany, Austria, Switzerland and Barcelona. Instant."},
+        {"value": "web", "label": "The open web", "hint": "Any place. Slower: each company's own revenue is verified first."}
+      ],
+      "forAgents": "database when every place the person names is Germany, Austria, Switzerland or Barcelona and they did not ask for an employee count, a headquarters-only rule or a place outside those four. web otherwise, for example Luxembourg, a single German city, or a size given in employees."
+    },
+    {
+      "key": "services",
+      "label": "Service",
+      "type": "multi",
+      "required": true,
+      "applies": "both",
+      "choices": "catalog:services",
+      "forAgents": "The exact service names from the catalog. One is normal. Never assume all of them: leave empty when the person named none."
+    },
+    {
+      "key": "locations",
+      "label": "Location",
+      "type": "multi",
+      "required": true,
+      "applies": "database",
+      "choices": "catalog:countries",
+      "forAgents": "Barcelona means the city only, not Spain. A company matches when it is in any chosen location."
+    },
+    {
+      "key": "geography",
+      "label": "Places",
+      "type": "text",
+      "applies": "web",
+      "placeholder": "Luxembourg, Germany, Austria, Switzerland",
+      "help": "Countries, regions or cities, separated by commas. Empty means Luxembourg, Germany, Austria and Switzerland.",
+      "forAgents": "Free text, comma separated, in the person's words. What is written here replaces the default four countries."
+    },
+    {
+      "key": "presence",
+      "label": "Company presence there",
+      "type": "single",
+      "applies": "web",
+      "choices": "catalog:web.presence",
+      "forAgents": "Headquarters: the head office must be in the places. Local office: an office there is required and a head office alone does not count. Both: either one is enough."
+    },
+    {
+      "key": "industries",
+      "label": "Industry",
+      "type": "multi",
+      "required": true,
+      "applies": "database",
+      "choices": "catalog:industries",
+      "all": "All industries",
+      "forAgents": "'All industries' removes the restriction and cannot be combined with named ones. A company matches when it is in any chosen industry."
+    },
+    {
+      "key": "min_revenue_eur",
+      "label": "Annual revenue from",
+      "type": "money",
+      "applies": "both",
+      "choices": "catalog:revenue_minimums",
+      "forAgents": "Whole euros, for example 100000000 for 100 million. The bound itself counts as inside."
+    },
+    {
+      "key": "max_revenue_eur",
+      "label": "up to",
+      "type": "money",
+      "applies": "both",
+      "choices": "catalog:revenue_maximums",
+      "forAgents": "Whole euros, or null for no upper limit. Never below the minimum: ask the person instead of swapping the two."
+    },
+    {
+      "key": "employee_bands",
+      "label": "Employees",
+      "type": "multi",
+      "applies": "web",
+      "choices": "catalog:web.employee_bands",
+      "all": "Any",
+      "forAgents": "'Any' removes the restriction. Several bands together mean any of them."
+    },
+    {
+      "key": "company_count",
+      "label": "How many companies",
+      "type": "count",
+      "applies": "both",
+      "choices": "catalog:company_counts",
+      "forAgents": "A whole number from 1 to 200. It is the number of different companies in the result, each with one or two contacts."
+    },
+    {
+      "key": "company_names",
+      "label": "Only these companies",
+      "type": "textarea",
+      "applies": "both",
+      "more": true,
+      "placeholder": "One company per line. Leave empty to let the search choose.",
+      "forAgents": "One company per line, exactly as the person wrote them. When this holds names, only these companies are assessed and none is replaced by another."
+    },
+    {
+      "key": "contact_levels",
+      "label": "Contact level",
+      "type": "multi",
+      "applies": "both",
+      "more": true,
+      "choices": "catalog:web.contact_levels",
+      "forAgents": "Only when the person asked for a level. N-1 reports to the CEO, N-2 one level below that, N-3 two below. Empty means the people who own the service, whatever their level."
+    },
+    {
+      "key": "specific_roles",
+      "label": "Specific roles",
+      "type": "text",
+      "applies": "both",
+      "more": true,
+      "placeholder": "Business Analyst, Project Manager",
+      "forAgents": "Job titles the person asked for, comma separated. They are looked for in addition to the service's usual owners."
+    },
+    {
+      "key": "skip_delivered",
+      "label": "Leave out companies already delivered for this service in the last 90 days",
+      "type": "toggle",
+      "applies": "database",
+      "more": true,
+      "forAgents": "true unless the person asks to see companies they were given before."
+    },
+    {
+      "key": "stop_after",
+      "label": "Deliver",
+      "type": "single",
+      "applies": "both",
+      "more": true,
+      "choices": [
+        {"value": "contacts", "label": "Companies with contacts"},
+        {"value": "companies", "label": "Companies only"}
+      ],
+      "forAgents": "companies only when the person explicitly asks for a company list without people."
+    }
+  ]
+}

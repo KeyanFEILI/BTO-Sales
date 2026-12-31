@@ -1,0 +1,42 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${PLUGIN_ROOT}/skills/prospect/scripts/hook_prompt.py\"",
+            "timeout": 20,
+            "commandWindows": "python \"${PLUGIN_ROOT}/skills/prospect/scripts/hook_prompt.py\""
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "WebSearch|WebFetch|.*[Ss]earch.*|.*[Ss]crape.*|.*[Ff]etch.*|.*get_page_text$|.*read_page$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${PLUGIN_ROOT}/skills/prospect/scripts/hook_source.py\"",
+            "timeout": 15,
+            "commandWindows": "python \"${PLUGIN_ROOT}/skills/prospect/scripts/hook_source.py\""
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "^(startup|resume)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${PLUGIN_ROOT}/hooks/update.py\"",
+            "commandWindows": "python \"${PLUGIN_ROOT}/hooks/update.py\"",
+            "timeout": 90
+          }
+        ]
+      }
+    ]
+  }
+}

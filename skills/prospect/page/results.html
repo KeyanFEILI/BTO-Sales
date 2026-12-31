@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BTO prospects</title>
+<!-- results.html: the finished search. The program pastes bto.css and the table's data in, so this file also
+     opens straight from the run's folder after the server is gone.
+
+     The same three rules as run.html (2026-12-23): the page never explains itself, never explains how the
+     program works, and is built from forms people already know. Here that means:
+     - The heading is the outcome. When the table is shorter than asked, the reason is the one sentence under it.
+     - A table with a Search box, a Copy button that answers "Copied", and two downloads. No sentence says how.
+     - A line opens like any expandable row. Inside is what the source says, its link, and the button Remove.
+     - A removed contact leaves the table, the copy and both files at once and is listed above with Undo.
+     - What holds for every line is said once above the table; what holds for some is a tag on those lines.
+     - Each action carries the sign people know for it: copy, download, a magnifier in the search box, a
+       warning triangle, a bin on Remove, an arrow on Undo, and the "in" mark on a link to a LinkedIn profile. -->
+<style>
+/*CSS*/
+  main { padding: 9vh 0 2rem; }
+  .request { min-height: 1.4rem; margin-bottom: .9rem; font-size: .875rem; color: var(--muted); }
+  .acts { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; margin-top: 2rem; }
+  .find { position: relative; margin-left: auto; }
+  .find .i { position: absolute; left: 1rem; top: 50%; margin-top: -.55em; color: var(--muted); pointer-events: none; }
+  .find input { font: inherit; font-size: .9rem; width: 17rem; height: 2.5rem; padding: 0 1.1rem 0 2.6rem; border: 0; border-radius: 999px; background: var(--sheet); color: inherit; box-shadow: inset 0 0 0 1px var(--rule); }
+  .find input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  #copy { min-width: 9.5rem; }
+  .said { min-height: 0; margin-top: .7rem; font-size: .9rem; color: var(--danger); }
+  .caution { margin-top: .9rem; font-size: .9rem; }
+  .caution .i, .said .i { color: var(--danger); margin-right: .5rem; }
+  .wrong { margin-top: .5rem; font-size: .9rem; color: var(--muted); }
+
+  .sheet { margin-top: 1rem; border-radius: 14px; background: var(--sheet); box-shadow: inset 0 0 0 1px var(--rule); overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; line-height: 1.5; }
+  th { padding: .85rem 1rem .7rem; text-align: left; font-size: .72rem; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+  td { padding: .65rem 1rem; vertical-align: top; border-top: 1px solid var(--rule-soft); overflow-wrap: anywhere; }
+  tr.company td { padding-top: 1.05rem; border-top: 1px solid var(--rule); }
+  tr.company b { font-weight: 650; margin-right: .7rem; }
+  tr.company span { color: var(--muted); font-size: .85rem; }
+  tr.person { cursor: pointer; transition: background .15s ease; }
+  tr.person:hover, tr.person.open { background: var(--rule-soft); }
+  td.who { min-width: 11rem; }
+  td.who a { font-weight: 550; text-decoration-color: var(--rule); text-underline-offset: .22em; }
+  td.who a:hover { text-decoration-color: var(--ink); }
+  /* the mark people know a LinkedIn profile by, in the page's own grey */
+  td.who a::after { content: "in"; display: inline-block; width: 1.15rem; height: 1.15rem; margin-left: .5rem; border-radius: 3px; background: var(--muted); color: var(--sheet); font: 700 .7rem/1.15rem system-ui, sans-serif; text-align: center; vertical-align: .08em; transition: background .15s ease; }
+  td.who a:hover::after { background: var(--ink); }
+  td.role { min-width: 12rem; }
+  td.angle { min-width: 16rem; color: var(--muted); }
+  td small, .tag { display: block; font-size: .78rem; color: var(--muted); }
+  td.num { white-space: nowrap; }
+  td.chev { width: 2.5rem; padding-right: .9rem; text-align: right; }
+  .chev button { width: 1.6rem; height: 1.6rem; border: 0; background: transparent; cursor: pointer; border-radius: 50%; }
+  .chev button::before { content: ""; display: block; width: .45rem; height: .45rem; margin: 0 auto .15rem; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); transform: rotate(45deg); transition: transform .15s ease; }
+  .chev button[aria-expanded=true]::before { transform: translateY(.2rem) rotate(-135deg); }
+  .chev button:focus-visible { outline: 2px solid var(--accent); }
+  tr.detail td { padding: .2rem 1rem 1.1rem; border-top: 0; background: var(--rule-soft); }
+  .evidence { max-width: 46rem; }
+  .evidence p { margin-top: .5rem; }
+  .evidence .k { color: var(--muted); font-size: .85rem; }
+  .evidence .k .i { margin-left: .3rem; font-size: .9em; }
+  .evidence .verdict { margin-top: .9rem; }
+  details { margin-top: 1.4rem; font-size: .9rem; }
+  details summary { cursor: pointer; color: var(--muted); width: fit-content; }
+  details summary:hover { color: var(--ink); }
+  details ul, details ol { margin: .6rem 0 0; padding-left: 1.2rem; max-width: 52rem; }
+  details li { margin: .3rem 0; }
+  .end { margin-top: 3rem; text-align: center; font-size: .9rem; color: var(--muted); }
+  @media (max-width: 30rem) { h1 { font-size: 1.6rem; } .find { margin-left: 0; width: 100%; } .find input { width: 100%; } }
+</style>
+</head>
+<body>
+<main class="view wide">
+  <p class="request" id="request"></p>
+  <h1 id="title"></h1>
+  <p class="lead" id="lead" hidden></p>
+  <div class="acts">
+    <button class="go main" id="copy" type="button"><i class="i i-copy" aria-hidden="true"></i><span>Copy table</span></button>
+    <a class="line" id="xlsx" href="results.xlsx" download><i class="i i-download" aria-hidden="true"></i>Excel</a>
+    <a class="line" id="csv" href="results.csv" download><i class="i i-download" aria-hidden="true"></i>CSV</a>
+    <label class="find" id="find" hidden><i class="i i-search" aria-hidden="true"></i><input type="search" id="filter" placeholder="Search" aria-label="Search the table"></label>
+  </div>
+  <p class="said" id="said" role="alert"></p>
+  <p class="caution" id="caution" hidden></p>
+  <p class="wrong" id="wrong" hidden></p>
+  <div class="sheet"><table id="table"></table></div>
+  <details id="notes" hidden><summary></summary><ul></ul></details>
+  <details id="sources" hidden><summary></summary><ol></ol></details>
+  <p class="end">To search again, go back to the chat.</p>
+</main>
+<p class="foot" id="foot"></p>
+<script>
+(() => {
+  let DATA = /*DATA*/null;
+  const $ = id => document.getElementById(id);
+  const el = (tag, attrs = {}, ...kids) => {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === 'class') node.className = v; else if (k === 'text') node.textContent = v; else node.setAttribute(k, v);
+    }
+    kids.forEach(kid => kid != null && node.append(kid));
+    return node;
+  };
+  const icon = name => el('i', { class: 'i i-' + name, 'aria-hidden': 'true' });
+  const link = (href, text) => el('a', { href, target: '_blank', rel: 'noopener noreferrer', text });
+  // Served by the run's own server, the page can record a verdict. Opened as a file, it can only show the table.
+  const LIVE = location.protocol.startsWith('http');
+  const only = DATA.companies_only;
+  const col = name => DATA.headers.indexOf(name), cell = (row, name) => row[col(name)];
+  const COPIED = only ? ['Company', 'Country', 'City', 'Sector', 'Revenue EUR', 'Year', 'Service', 'Sales angle']
+    : ['Company', 'Sector', 'Contact', 'Role', 'LinkedIn', 'Email', 'Sales angle'];
+  const label = name => only && name === 'Sales angle' ? 'Signal' : name;
+  const euros = v => v === '' ? '' : v >= 1e9 ? '€' + (v / 1e9).toLocaleString('en', { maximumFractionDigits: 2 }) + 'bn' : '€' + Math.round(v / 1e6).toLocaleString('en') + 'm';
+  const short = url => String(url).replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+  const say = text => $('said').replaceChildren(...(text ? [icon('alert'), text] : []));
+  const post = async (route, body) => (await fetch(route, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).json();
+  const open = new Set();   // the lines the person opened, kept when the table is drawn again
+
+  function head() {
+    $('request').textContent = DATA.request;
+    $('title').textContent = (DATA.companies < DATA.requested ? DATA.companies + ' of ' + DATA.requested : DATA.companies) + (DATA.companies === 1 && DATA.requested === 1 ? ' company' : ' companies')
+      + (only ? '' : ', ' + DATA.contacts + (DATA.contacts === 1 ? ' contact' : ' contacts'));
+    document.title = $('title').textContent + ' · BTO prospects';
+    $('lead').textContent = DATA.reason || '';
+    $('lead').hidden = !DATA.reason;
+    // What holds for every line is said once, here. What holds for some is marked on those lines.
+    const fresh = DATA.rows.filter(row => cell(row, 'Contact')), loose = fresh.filter(row => cell(row, 'Link') === 'not machine-checked').length;
+    $('caution').hidden = !loose;
+    $('caution').replaceChildren(icon('alert'), loose === fresh.length ? 'LinkedIn links are unverified. Check each profile before use.' : loose + (loose === 1 ? ' LinkedIn link is' : ' LinkedIn links are') + ' unverified.');
+    const marked = !only && loose > 0 && loose < fresh.length;
+    document.body.classList.toggle('mark-loose', marked);
+
+    const wrong = $('wrong');
+    wrong.textContent = '';
+    wrong.hidden = !(DATA.wrong || []).length;
+    if (!wrong.hidden) {
+      wrong.append('Removed: ');
+      DATA.wrong.forEach((person, i) => {
+        const back = el('button', { class: 'quiet', type: 'button' }, icon('undo'), 'Undo');
+        back.addEventListener('click', () => verdict('restore', person, back));
+        wrong.append(i ? ' · ' : '', person.name + ' (' + person.company + ') ', LIVE ? back : '');
+      });
+    }
+    const notes = DATA.notes.filter(note => !(DATA.reason && note.endsWith(DATA.reason)) && !note.includes('LinkedIn links are unverified'));
+    $('notes').hidden = !notes.length;
+    $('notes').querySelector('summary').textContent = 'Notes (' + notes.length + ')';
+    $('notes').querySelector('ul').replaceChildren(...notes.map(note => el('li', { text: note })));
+    $('sources').hidden = !DATA.sources.length;
+    $('sources').querySelector('summary').textContent = 'Sources (' + DATA.sources.length + ')';
+    $('sources').querySelector('ol').replaceChildren(...DATA.sources.map(source => el('li', { text: source.replace(/^\d+\.\s*/, '') })));
+    $('find').hidden = DATA.rows.length <= 12;
+    $('foot').textContent = DATA.version ? 'BTO prospecting ' + DATA.version : '';
+  }
+
+  function visible() {
+    const needle = $('filter').value.trim().toLowerCase();
+    return DATA.rows.filter(row => !needle || row.some(value => String(value).toLowerCase().includes(needle)));
+  }
+  const companyLine = row => [cell(row, 'Sector'), [cell(row, 'City'), cell(row, 'Country')].filter(Boolean).join(', '),
+    cell(row, 'Revenue EUR') === '' ? '' : euros(cell(row, 'Revenue EUR')) + (cell(row, 'Year') ? ' in ' + cell(row, 'Year') : '') + (cell(row, 'Revenue status') === 'estimated' ? ', an estimate' : '')]
+    .filter(Boolean).join(' · ');
+
+  function evidence(row) {
+    const box = el('div', { class: 'evidence' });
+    const several = new Set(DATA.rows.map(r => cell(r, 'Service'))).size > 1;
+    if (cell(row, 'What the source says')) box.append(el('p', { text: cell(row, 'What the source says') }));
+    if (cell(row, 'Role source')) box.append(el('p', { class: 'k' }, 'Source: ', el('a', { href: cell(row, 'Role source'), target: '_blank', rel: 'noopener noreferrer' }, short(cell(row, 'Role source')), icon('external')),
+      [cell(row, 'Checked on'), several && cell(row, 'Service')].filter(Boolean).map(text => ' · ' + text).join('')));
+    if (!only && LIVE) {
+      const no = el('button', { class: 'line', type: 'button' }, icon('trash'), 'Remove');
+      no.addEventListener('click', () => verdict('wrong', { name: cell(row, 'Contact'), linkedin: cell(row, 'LinkedIn') }, no));
+      box.append(el('p', { class: 'verdict' }, no));
+    }
+    return box;
+  }
+
+  function draw() {
+    // A column is there only when it holds something: a search that found no email address shows no email column.
+    const mails = !only && DATA.rows.some(row => cell(row, 'Email'));
+    const table = $('table'), rows = visible(), width = only ? 5 : mails ? 5 : 4;
+    table.textContent = '';
+    const heads = only ? ['Company', 'Sector', 'Place', 'Revenue', 'Signal'] : ['Contact', 'Role', mails ? 'Email' : null, 'Sales angle', ''].filter(v => v !== null);
+    table.append(el('tr', {}, ...heads.map(text => el('th', { text }))));
+    let previous = null;
+    for (const row of rows) {
+      const key = cell(row, 'Company') + '|' + cell(row, 'LinkedIn');
+      const more = el('button', { type: 'button', 'aria-expanded': 'false', 'aria-label': 'Source for ' + (cell(row, 'Contact') || cell(row, 'Company')) });
+      let tr;
+      if (only) {
+        tr = el('tr', { class: 'person' }, el('td', {}, el('b', { text: cell(row, 'Company') })), el('td', { text: cell(row, 'Sector') }),
+          el('td', { text: [cell(row, 'City'), cell(row, 'Country')].filter(Boolean).join(', ') }), el('td', { class: 'num', text: euros(cell(row, 'Revenue EUR')) }),
+          el('td', { class: 'angle' }, cell(row, 'Sales angle'), ' ', el('span', { class: 'chev' }, more)));
+      } else {
+        if (cell(row, 'Company') !== previous) {
+          table.append(el('tr', { class: 'company' }, el('td', { colspan: String(width) }, el('b', { text: cell(row, 'Company') }), el('span', { text: companyLine(row) }))));
+          previous = cell(row, 'Company');
+        }
+        const mail = String(cell(row, 'Email')), guessed = mail.includes(' (unverified');
+        tr = el('tr', { class: 'person' },
+          el('td', { class: 'who' }, cell(row, 'LinkedIn') ? link(cell(row, 'LinkedIn'), cell(row, 'Contact')) : cell(row, 'Contact'),
+            document.body.classList.contains('mark-loose') && cell(row, 'Link') === 'not machine-checked' ? el('small', { text: 'unverified' }) : null),
+          el('td', { class: 'role', text: cell(row, 'Role') }),
+          mails ? el('td', {}, mail.split(' (')[0], guessed ? el('small', { text: 'unverified' }) : null) : null,
+          el('td', { class: 'angle', text: cell(row, 'Sales angle') }), el('td', { class: 'chev' }, more));
+      }
+      const detail = el('tr', { class: 'detail' }, el('td', { colspan: String(width) }));
+      const set = on => {
+        on ? open.add(key) : open.delete(key);
+        more.setAttribute('aria-expanded', String(on)); tr.classList.toggle('open', on); detail.hidden = !on;
+        if (on && !detail.firstChild.firstChild) detail.firstChild.append(evidence(row));
+      };
+      tr.addEventListener('click', event => { if (!event.target.closest('a')) set(detail.hidden); });
+      table.append(tr, detail);
+      set(open.has(key));
+    }
+    if (!rows.length) table.append(el('tr', {}, el('td', { colspan: String(width), class: 'angle', text: DATA.rows.length ? 'No results' : 'No companies found' })));
+  }
+
+  // The person's verdict on one contact. The server writes the table and both files again and answers with the
+  // new table, so what is on screen, what is copied and what is downloaded always agree.
+  async function verdict(route, person, button) {
+    if (button.classList.contains('busy')) return;
+    button.classList.add('busy');
+    let answer;
+    try { answer = await post(route, { linkedin: person.linkedin }); }
+    catch (_) { answer = { ok: false, error: 'Connection lost. Nothing was changed.' }; }
+    button.classList.remove('busy');
+    if (!answer.ok) return say(answer.error);
+    DATA = answer.data;
+    say(''); head(); draw();
+  }
+
+  // A pressed button answers on the button itself: its sign turns into a tick for a moment.
+  function answered(button, sign, now, after) {
+    const mark = button.querySelector('.i'), word = button.querySelector('span');
+    mark.className = 'i i-check'; if (word) word.textContent = now;
+    clearTimeout(button.timer);
+    button.timer = setTimeout(() => { mark.className = 'i i-' + sign; if (word) word.textContent = after; }, 1800);
+  }
+  for (const id of ['xlsx', 'csv']) $(id).addEventListener('click', () => answered($(id), 'download'));
+  $('filter').addEventListener('input', draw);
+  $('copy').addEventListener('click', async () => {
+    const rows = visible();
+    const clean = value => String(value).replace(/[\t\r\n]+/g, ' ');
+    const text = [COPIED.map(label).join('\t'), ...rows.map(row => COPIED.map(name => clean(cell(row, name))).join('\t'))].join('\n');
+    const esc = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const html = '<table><tr>' + COPIED.map(name => '<th>' + esc(label(name)) + '</th>').join('') + '</tr>' + rows.map(row => '<tr>' + COPIED.map(name => {
+      const value = cell(row, name);
+      return '<td>' + (name === 'LinkedIn' && value ? '<a href="' + esc(value) + '">' + esc(value) + '</a>' : esc(value)) + '</td>';
+    }).join('') + '</tr>').join('') + '</table>';
+    let done = true;
+    try {
+      if (navigator.clipboard && window.ClipboardItem) {
+        await navigator.clipboard.write([new ClipboardItem({ 'text/plain': new Blob([text], { type: 'text/plain' }), 'text/html': new Blob([html], { type: 'text/html' }) })]);
+      } else {
+        await navigator.clipboard.writeText(text);
+      }
+    } catch (_) {
+      const area = Object.assign(document.createElement('textarea'), { value: text });
+      document.body.append(area); area.select();
+      done = document.execCommand('copy'); area.remove();
+    }
+    if (!done) return say('Copying is blocked in this browser. Use the Excel file.');
+    // The button answers, as copy buttons do everywhere.
+    const button = $('copy');
+    say(''); answered(button, 'copy', 'Copied', 'Copy table');
+    if (LIVE) post('took', {}).catch(() => {});
+  });
+
+  head();
+  draw();
+})();
+</script>
+</body>
+</html>

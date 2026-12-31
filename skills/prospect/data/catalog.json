@@ -1,0 +1,625 @@
+{
+ "version": "2.2.1",
+ "scope_note": "Adapted from the original BTO-Sales services.md. These are requester-supplied service names and responsibility-based buyer hypotheses, not an approved BTO delivery catalogue. Industry membership does not prove demand or AI Act applicability.",
+ "countries": [
+  "Germany",
+  "Austria",
+  "Switzerland",
+  "Barcelona"
+ ],
+ "company_counts": [
+  10,
+  25,
+  50,
+  100
+ ],
+ "industries": {
+  "Technology & Telecom": [
+   "software",
+   "informat",
+   "ict",
+   "telecom",
+   "telekom",
+   "technolog",
+   "computer",
+   "internet",
+   "it-dienst",
+   "it /",
+   "6210",
+   "6290"
+  ],
+  "Automotive": [
+   "automobil",
+   "automotive",
+   "autoZuliefer",
+   "kfz",
+   "motorr",
+   "nutzfahrzeug",
+   "2910"
+  ],
+  "Healthcare & Pharma": [
+   "pharma",
+   "gesund",
+   "mediz",
+   "biotech",
+   "arznei",
+   "kranken",
+   "health",
+   "2110",
+   "2120",
+   "4646"
+  ],
+  "Energy & Utilities": [
+   "energie",
+   "energy",
+   "strom",
+   "gas",
+   "mineral",
+   "versorgung",
+   "versorger",
+   "wasser",
+   "oil",
+   "solar",
+   "3512",
+   "3522",
+   "3600"
+  ],
+  "Financial Services": [
+   "bank",
+   "versicherung",
+   "insurance",
+   "financial",
+   "finanz",
+   "bezahlen"
+  ],
+  "Retail & Consumer": [
+   "handel",
+   "retail",
+   "detailhandel",
+   "nahrung",
+   "lebensmittel",
+   "food",
+   "getr",
+   "textil",
+   "bekleid",
+   "schuh",
+   "consumer",
+   "luxury",
+   "uhr",
+   "tabak",
+   "zucker",
+   "schokolade",
+   "sportartikel",
+   "4618",
+   "4621",
+   "4636",
+   "4639",
+   "4664",
+   "4671",
+   "4681",
+   "4685",
+   "4690",
+   "4711",
+   "4727",
+   "4755",
+   "4771",
+   "4781"
+  ],
+  "Transport & Logistics": [
+   "logistik",
+   "logistics",
+   "transport",
+   "verkehr",
+   "bahn",
+   "luftfahrt",
+   "luftverkehr",
+   "schifffahrt",
+   "post,",
+   "4912",
+   "4941",
+   "5110"
+  ],
+  "Manufacturing & Engineering": [
+   "maschinen",
+   "anlagen",
+   "elektro",
+   "metall",
+   "chemie",
+   "chemisch",
+   "kunststoff",
+   "stahl",
+   "automation",
+   "halbleiter",
+   "engineering",
+   "industri",
+   "papier",
+   "verpack",
+   "2011",
+   "2013",
+   "2016",
+   "2410",
+   "2514",
+   "2712"
+  ],
+  "Construction & Real Estate": [
+   "bau",
+   "immobil",
+   "real estate",
+   "construction",
+   "holz",
+   "4102",
+   "4211"
+  ],
+  "Business Services & Media": [
+   "dienstleistung",
+   "beratung",
+   "consult",
+   "audit",
+   "wirtschaftspr",
+   "medien",
+   "verlag",
+   "rundfunk",
+   "touris",
+   "hotel",
+   "reise",
+   "6910",
+   "7499",
+   "8299"
+  ],
+  "Other / Not specified": []
+ },
+ "services": {
+  "AI Act": {
+   "ask": "AI governance and AI Act compliance",
+   "search_words": "\"AI Governance\" OR \"Responsible AI\" OR \"AI Risk\" OR \"AI Compliance\" OR \"KI-Governance\"",
+   "scope": "AI governance and compliance needs connected to actual AI activities. Verify regulatory applicability before making any claim; a country or industry is insufficient.",
+   "roles": [
+    "Head of AI Governance",
+    "Head of Responsible AI",
+    "Head of AI Risk",
+    "Head of AI Compliance",
+    "Head of Model Risk",
+    "Head of AI",
+    "Chief AI Officer"
+   ],
+   "industry_roles": {
+    "Financial Services": [
+     "Head of Model Risk",
+     "Head of AI Governance"
+    ],
+    "Healthcare & Pharma": [
+     "Head of AI Governance",
+     "Head of Responsible AI"
+    ],
+    "Automotive": [
+     "Head of AI Governance",
+     "Head of AI Compliance"
+    ]
+   },
+   "secondary": [
+    "Head of Data Governance",
+    "Chief Data Officer",
+    "Head of Compliance",
+    "Data Protection Officer"
+   ],
+   "local_roles": {
+    "de": [
+     "Leiter KI-Governance",
+     "Leiter KI-Risikomanagement"
+    ],
+    "es": [
+     "Responsable de Gobierno de IA",
+     "Director de Inteligencia Artificial",
+     "Responsable de IA",
+     "Responsable d'Intel·ligència Artificial"
+    ],
+    "fr": [
+     "Responsable gouvernance IA",
+     "Directeur IA"
+    ],
+    "it": [
+     "Responsabile governance IA",
+     "Responsabile intelligenza artificiale"
+    ]
+   },
+   "signals": [
+    "AI",
+    "IA",
+    "KI",
+    "artificial intelligence",
+    "inteligencia artificial",
+    "intelligence artificielle",
+    "künstliche Intelligenz",
+    "machine learning",
+    "model risk",
+    "algorithmic",
+    "intelligenza artificiale",
+    "intel·ligència artificial"
+   ],
+   "company_signal": "A concrete AI system or use case run by this company, plus a current governance or compliance initiative. Check that an obligation really applies to this company and activity against European Commission or regulator material. The word AI in marketing, an EU address, or one job advert is not enough."
+  },
+  "Cybersecurity / Penetration Testing": {
+   "ask": "information security and cybersecurity",
+   "search_words": "CISO OR \"Information Security\" OR Cybersecurity OR \"IT Security\" OR Informationssicherheit",
+   "scope": "Cybersecurity, security assurance/testing and cyber risk ownership. Public contact research only; no scanning or penetration testing. Historical incidents alone do not establish current demand.",
+   "roles": [
+    "Head of Cybersecurity",
+    "Head of Information Security",
+    "Head of Application Security",
+    "Head of Security Assurance",
+    "Chief Information Security Officer",
+    "CISO"
+   ],
+   "industry_roles": {
+    "Manufacturing & Engineering": [
+     "Head of OT Security",
+     "Chief Information Security Officer"
+    ],
+    "Energy & Utilities": [
+     "Head of OT Security",
+     "Chief Information Security Officer"
+    ],
+    "Financial Services": [
+     "Chief Information Security Officer",
+     "Head of Cyber Risk"
+    ],
+    "Technology & Telecom": [
+     "Chief Information Security Officer",
+     "Head of Product Security"
+    ]
+   },
+   "secondary": [
+    "Head of Cyber Risk",
+    "Head of IT Risk",
+    "Head of Product Security"
+   ],
+   "local_roles": {
+    "de": [
+     "Leiter Informationssicherheit",
+     "Leiter IT-Sicherheit"
+    ],
+    "es": [
+     "Responsable de Ciberseguridad",
+     "Director de Seguridad de la Información"
+    ],
+    "fr": [
+     "Responsable cybersécurité",
+     "RSSI"
+    ],
+    "it": [
+     "Responsabile sicurezza informatica",
+     "Responsabile cybersecurity"
+    ]
+   },
+   "signals": [
+    "cybersecurity",
+    "cyber security",
+    "security assurance",
+    "application security",
+    "information security",
+    "CISO",
+    "cyber risk",
+    "OT security",
+    "product security",
+    "ciberseguridad",
+    "seguridad de la información",
+    "Informationssicherheit",
+    "IT-Sicherheit",
+    "cybersécurité",
+    "RSSI",
+    "sicurezza informatica",
+    "penetration testing"
+   ],
+   "company_signal": "A confirmed incident with its date and a current response, a security investment, a compliance requirement, or security hiring. An old incident alone is not current demand. Never infer an unreported breach or a testing budget. Public evidence only: no scanning, no testing."
+  },
+  "Data & AI Strategy": {
+   "ask": "data and AI",
+   "search_words": "Data Analytics AI",
+   "scope": "Data/AI strategy, platforms and transformation responsibilities. Do not infer a funded initiative, supplier dissatisfaction or a specific BTO delivery capability.",
+   "roles": [
+    "Head of Data",
+    "Head of AI",
+    "Head of Data and AI",
+    "Head of Analytics",
+    "Head of Data Strategy",
+    "Chief Data Officer",
+    "Chief AI Officer"
+   ],
+   "industry_roles": {
+    "Automotive": [
+     "Head of Data and AI"
+    ],
+    "Manufacturing & Engineering": [
+     "Head of Industrial AI"
+    ],
+    "Retail & Consumer": [
+     "Head of Analytics"
+    ],
+    "Financial Services": [
+     "Chief Data Officer",
+     "Head of Data Strategy"
+    ],
+    "Healthcare & Pharma": [
+     "Chief Data Officer",
+     "Head of Data and AI"
+    ],
+    "Technology & Telecom": [
+     "Head of Data Platforms"
+    ]
+   },
+   "secondary": [
+    "Head of Data Engineering",
+    "Head of Data Platforms",
+    "Head of Business Intelligence"
+   ],
+   "local_roles": {
+    "de": [
+     "Leiter Datenmanagement",
+     "Leiter KI"
+    ],
+    "es": [
+     "Director de Datos",
+     "Responsable de Analítica",
+     "Director de Inteligencia Artificial"
+    ],
+    "fr": [
+     "Directeur des données",
+     "Responsable data"
+    ],
+    "it": [
+     "Responsabile dati",
+     "Direttore dati"
+    ]
+   },
+   "signals": [
+    "data",
+    "analytics",
+    "AI",
+    "IA",
+    "KI",
+    "inteligencia artificial",
+    "artificial intelligence",
+    "business intelligence",
+    "datos",
+    "analítica",
+    "Datenmanagement",
+    "données",
+    "dati",
+    "machine learning"
+   ],
+   "company_signal": "A dated official data or AI programme, a platform rollout, or a team being built. Generic digital-transformation wording is not enough. Never claim the company is unhappy with a supplier."
+  },
+  "PMO / Project & Programme Management": {
+   "ask": "the IT PMO and project portfolio management",
+   "search_words": "PMO OR \"Project Portfolio\" OR \"Programme Management\" OR \"IT Transformation\"",
+   "scope": "IT PMO, business transformation PMO, project/programme governance and business analysis bridging IT and business. Require evidence of this remit. Exclude physical construction, civil engineering, plant installation and routine industrial/product engineering delivery alone. Companies in those sectors can qualify through their IT/business change programmes. Portfolio means projects/programmes; exclude investment, asset, fund, wealth and securities portfolios and ambiguous roles. These are research hypotheses, not a BTO delivery catalogue.",
+   "roles": [
+    "Head of IT PMO",
+    "Head of PMO",
+    "Head of Transformation",
+    "Head of Programme Management",
+    "Head of Business Analysis",
+    "Head of Project Portfolio Management"
+   ],
+   "industry_roles": {
+    "Financial Services": [
+     "Director of IT Transformation"
+    ],
+    "Technology & Telecom": [
+     "Head of IT PMO"
+    ],
+    "Manufacturing & Engineering": [
+     "Head of ERP Transformation"
+    ],
+    "Energy & Utilities": [
+     "IT Programme Director"
+    ],
+    "Transport & Logistics": [
+     "Head of Digital Transformation"
+    ]
+   },
+   "secondary": [
+    "PMO Manager",
+    "IT Programme Manager",
+    "Business Transformation Director",
+    "Lead Business Analyst"
+   ],
+   "local_roles": {
+    "de": [
+     "Leiter Projektmanagement",
+     "Leiter PMO"
+    ],
+    "es": [
+     "Director de PMO",
+     "Responsable de Transformación"
+    ],
+    "fr": [
+     "Directeur de programme",
+     "Responsable PMO"
+    ],
+    "it": [
+     "Responsabile PMO",
+     "Direttore di programma"
+    ]
+   },
+   "signals": [
+    "PMO",
+    "programme",
+    "program management",
+    "transformation",
+    "transformación",
+    "Projektmanagement",
+    "portfolio governance",
+    "business analysis",
+    "programme management",
+    "project management",
+    "project portfolio",
+    "program delivery",
+    "programa",
+    "proyectos",
+    "trasformazione"
+   ],
+   "company_signal": "A dated IT or business-transformation programme: an ERP, CRM or cloud migration, a new or growing PMO, several project-governance roles being hired together, a post-merger integration with real project coordination, a reported delay with a current recovery, or a tender for PMO support. Construction, civil engineering, plant installation and routine product engineering alone do not count."
+  }
+ },
+ "revenue_minimums": [
+  0,
+  100000000,
+  250000000,
+  500000000,
+  1000000000,
+  2000000000,
+  4000000000
+ ],
+ "revenue_maximums": [
+  250000000,
+  500000000,
+  1000000000,
+  2000000000,
+  4000000000,
+  null
+ ],
+ "defaults": {
+  "source": "database",
+  "services": [],
+  "locations": [
+   "Germany"
+  ],
+  "industries": [
+   "All industries"
+  ],
+  "geography": "",
+  "presence": "Both",
+  "min_revenue_eur": 100000000,
+  "max_revenue_eur": null,
+  "employee_bands": [
+   "Any"
+  ],
+  "company_count": 10,
+  "company_names": "",
+  "contact_levels": [],
+  "specific_roles": "",
+  "skip_delivered": true,
+  "stop_after": "contacts"
+ },
+ "legacy_revenue_ranges": {
+  "All recorded revenue": [
+   0,
+   null
+  ],
+  "EUR 100m–250m": [
+   100000000,
+   250000000
+  ],
+  "EUR 250m–500m": [
+   250000000,
+   500000000
+  ],
+  "EUR 500m–1bn": [
+   500000000,
+   1000000000
+  ],
+  "EUR 1bn–4bn": [
+   1000000000,
+   4000000000
+  ],
+  "EUR 4bn+": [
+   4000000000,
+   null
+  ]
+ },
+ "settings": {
+  "contacts_per_company": 2,
+  "batch_size": 5,
+  "first_round_factor": 2.5,
+  "max_checked_factor": 5,
+  "searches_per_company": 3,
+  "contact_fresh_days": 90,
+  "skip_delivered_days": 90,
+  "chat_table_max_rows": 40,
+  "max_company_count": 200,
+  "signal_max_words": 40,
+  "small_request": 25,
+  "batch_size_large": 8,
+  "round_max_briefs": 64,
+  "wide_from_factor": 3,
+  "first_round_factor_wide": 4.0,
+  "search_burst": 96,
+  "search_window": 20,
+  "batch_size_wide": 16,
+  "max_checked_factor_wide": 8
+ },
+ "seniority": {
+  "default": [
+   "Head",
+   "Director",
+   "Lead",
+   "\"Vice President\"",
+   "Chief"
+  ],
+  "de": [
+   "Leiter"
+  ],
+  "es": [
+   "Director",
+   "Responsable"
+  ],
+  "fr": [
+   "Directeur",
+   "Responsable"
+  ],
+  "it": [
+   "Responsabile",
+   "Direttore"
+  ]
+ },
+ "languages": {
+  "Barcelona": [
+   "es"
+  ],
+  "Switzerland": [
+   "de",
+   "fr",
+   "it"
+  ],
+  "default": [
+   "de"
+  ]
+ },
+ "web": {
+  "default_geography": "Luxembourg, Germany, Austria, Switzerland",
+  "presence": [
+   "Headquarters",
+   "Local office",
+   "Both"
+  ],
+  "employee_bands": {
+   "Under 250": [
+    0,
+    249
+   ],
+   "250–999": [
+    250,
+    999
+   ],
+   "1,000–4,999": [
+    1000,
+    4999
+   ],
+   "5,000–9,999": [
+    5000,
+    9999
+   ],
+   "10,000+": [
+    10000,
+    null
+   ]
+  },
+  "contact_levels": [
+   "C-suite",
+   "N-1",
+   "N-2",
+   "N-3"
+  ]
+ }
+}

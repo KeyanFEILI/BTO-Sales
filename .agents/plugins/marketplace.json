@@ -1,0 +1,20 @@
+{
+  "name": "bto-sales-marketplace",
+  "interface": {
+    "displayName": "BTO Sales Team"
+  },
+  "plugins": [
+    {
+      "name": "bto-sales",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

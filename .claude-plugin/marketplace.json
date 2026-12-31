@@ -1,0 +1,13 @@
+{
+  "name": "bto",
+  "owner": {
+    "name": "BTO"
+  },
+  "plugins": [
+    {
+      "name": "bto-sales",
+      "source": "./",
+      "description": "BTO sales prospecting: companies that may need a BTO service and the people who own that work there, as a checked table."
+    }
+  ]
+}

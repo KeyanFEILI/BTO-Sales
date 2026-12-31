@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BTO prospecting</title>
+<!-- run.html: the request, then the search's progress. The server pastes bto.css and the start data in.
+
+     Three rules every word and control on this page has to pass (2026-12-23):
+     1. The page never explains itself. A sentence may say what happens next in the person's work; it may never
+        say how to use a control. A control that needs a sentence is the wrong control.
+     2. The page never explains how the program works and never asks the person to know it: no "database",
+        "open web", "checked first" or "the chat picks it up". What the program can work out, it works out.
+     3. It is built from forms people already know: a step count, choice chips, a review screen with Change on
+        each line (a shop's checkout), a greyed button, the browser's own Back, a progress bar with Stop.
+
+     What follows from them:
+     - A view is one question and its answer. A new request is two questions and the review; a request the chat
+       filled in opens on the review, and one press starts it.
+     - The place decides everything the program needs to know about where to look. A place on BTO's list can be
+       narrowed by industry; any other place can be narrowed by employees. The page shows only what applies.
+     - A press on a greyed button is answered by the missing thing moving, not by a sentence.
+     - While the search runs: one number, one bar, the last five finds.
+     - A short action carries the sign people know for it (an arrow on Back and Continue, a magnifier on Find,
+       a square on Stop), and where the sign alone is known it stands alone (a pen for change). The signs are
+       in bto.css. -->
+<style>
+/*CSS*/
+  main { min-height: 100vh; padding: 11vh 0 10rem; }
+  /* where the person is: one short bar per question, filled up to this one */
+  .step { display: flex; align-items: center; gap: .35rem; height: 1.4rem; margin-bottom: .9rem; }
+  .step i { width: 1.75rem; height: 3px; border-radius: 999px; background: var(--rule); }
+  .step i.on { background: var(--ink); }
+  .step.plain { display: block; font-size: .875rem; color: var(--muted); }
+  .body { margin-top: 2.2rem; }
+  h1:focus { outline: none; }
+
+  /* the bar: the button's fixed place */
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 2.2rem 0 2rem; background: linear-gradient(to top, var(--ground) 72%, transparent); }
+  .bar .in { width: min(36rem, calc(100vw - 3rem)); margin: 0 auto; }
+  .bar .said { min-height: 1.5rem; margin-bottom: .7rem; font-size: .9rem; color: var(--danger); }
+  #stop-ask { display: inline-flex; align-items: center; gap: .9rem; }
+  .bar .acts { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3rem; }
+  .bar .acts.centre { justify-content: center; }
+  .bar #go { margin-left: auto; }
+
+  /* choices: a card where the choice is the whole question, a chip elsewhere. Chosen is ink, never the accent. */
+  .cards { display: grid; gap: .6rem; }
+  .card, .pill { position: relative; display: block; cursor: pointer; }
+  .card input, .pill input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .card > span { display: block; padding: 1rem 3rem 1rem 1.15rem; border-radius: 14px; background: var(--sheet); box-shadow: inset 0 0 0 1px var(--rule); font-weight: 600; transition: box-shadow .15s ease; }
+  .card > span::after { content: ""; position: absolute; right: 1.15rem; top: 50%; width: .9rem; height: .5rem; margin-top: -.45rem; border-left: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: rotate(-45deg); opacity: 0; transition: opacity .15s ease; }
+  .card:hover > span { box-shadow: inset 0 0 0 1px var(--muted); }
+  .card input:checked + span { box-shadow: inset 0 0 0 2px var(--ink); }
+  .card input:checked + span::after { opacity: 1; }
+  .card input:focus-visible + span, .pill input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .pills { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .pill > span { display: inline-flex; align-items: center; gap: .45rem; height: 2.5rem; padding: 0 1.1rem; border-radius: 999px; background: var(--sheet); box-shadow: inset 0 0 0 1px var(--rule); transition: background .15s ease, color .15s ease, box-shadow .15s ease; }
+  .pill:hover > span { box-shadow: inset 0 0 0 1px var(--muted); }
+  .pill input:checked + span { background: var(--ink); color: var(--ground); box-shadow: none; }
+  .check { display: flex; gap: .7rem; align-items: flex-start; cursor: pointer; }
+  .check input { width: 1.1rem; height: 1.1rem; margin: .28rem 0 0; accent-color: var(--ink); }
+  /* the answer to a press on a greyed button: what is missing moves */
+  .nudge { animation: nudge .4s ease; }
+  @keyframes nudge { 20% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 80% { transform: translateX(-3px); } }
+
+  .label { display: block; margin: 1.8rem 0 .6rem; font-size: .875rem; font-weight: 600; }
+  .label:first-child { margin-top: 0; }
+  .gap { margin-top: 1.4rem; }
+  input[type=text], input[type=number], textarea, select {
+    font: inherit; color: inherit; width: 100%; padding: .7rem .9rem; border: 0; border-radius: 12px; background: var(--sheet); box-shadow: inset 0 0 0 1px var(--rule);
+  }
+  input[type=text]:focus, input[type=number]:focus, textarea:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  textarea { min-height: 9rem; resize: vertical; }
+  /* a range with two handles, as on any price filter: the chosen range is read above it, the scale below it */
+  .range-value { min-height: 2rem; font-size: 1.3rem; font-weight: 600; letter-spacing: -.01em; }
+  .range-track { position: relative; height: 2rem; margin: 1.4rem .75rem 0; cursor: pointer; }
+  .range-track::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 4px; margin-top: -2px; border-radius: 999px; background: var(--rule); }
+  .range-track i { position: absolute; top: 50%; height: 4px; margin-top: -2px; border-radius: 999px; background: var(--ink); }
+  .range-track input { position: absolute; left: -.75rem; top: 0; width: calc(100% + 1.5rem); height: 2rem; margin: 0; padding: 0; background: transparent; -webkit-appearance: none; appearance: none; pointer-events: none; }
+  .range-track input:focus { outline: none; }
+  .range-track input::-webkit-slider-runnable-track { height: 2rem; background: transparent; }
+  .range-track input::-moz-range-track { height: 2rem; background: transparent; }
+  .range-track input::-webkit-slider-thumb { -webkit-appearance: none; pointer-events: auto; width: 1.5rem; height: 1.5rem; margin-top: .25rem; border-radius: 50%; background: var(--sheet); border: 2px solid var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.18); cursor: grab; transition: transform .12s ease; }
+  .range-track input::-moz-range-thumb { pointer-events: auto; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: var(--sheet); border: 2px solid var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.18); cursor: grab; }
+  .range-track input:active::-webkit-slider-thumb { cursor: grabbing; transform: scale(1.12); }
+  .range-track input:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .range-track input:focus-visible::-moz-range-thumb { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .range-scale { position: relative; height: 1.4rem; margin: .35rem .75rem 0; }
+  .range-scale span { position: absolute; top: 0; transform: translateX(-50%); font-size: .75rem; color: var(--muted); white-space: nowrap; cursor: pointer; }
+  .range-scale span:first-child { transform: translateX(-.75rem); }
+  .range-scale span:last-child { transform: translateX(calc(-100% + .75rem)); }
+  /* a text field that says what goes in it with a sign at its start */
+  .field { position: relative; }
+  .field .i { position: absolute; left: .95rem; top: 50%; margin-top: -.55em; color: var(--muted); pointer-events: none; }
+  .field input { padding-left: 2.7rem; }
+  input.other { width: 6.5rem; height: 2.5rem; border-radius: 999px; padding: 0 1.1rem; }
+
+  /* the review: each line opens its question */
+  .lines { border-radius: 14px; background: var(--sheet); box-shadow: inset 0 0 0 1px var(--rule); overflow: hidden; }
+  .line-row { display: grid; grid-template-columns: 8.2rem 1fr auto; gap: 1rem; align-items: baseline; width: 100%; padding: .72rem 1.15rem; border: 0; border-top: 1px solid var(--rule-soft); background: transparent; font: inherit; color: inherit; text-align: left; cursor: pointer; transition: background .15s ease; }
+  .line-row:first-child { border-top: 0; }
+  .line-row:hover, .line-row:focus-visible { background: var(--rule-soft); outline: none; }
+  .line-row .k { display: inline-flex; align-items: center; gap: .6rem; font-size: .875rem; color: var(--muted); }
+  .line-row .v { font-weight: 550; overflow-wrap: anywhere; }
+  .line-row .c { color: var(--muted); transition: color .15s ease; }
+  .line-row:hover .c, .line-row:focus-visible .c { color: var(--ink); }
+  .line-row.missing .v { color: var(--danger); font-weight: 400; }
+  .count { min-height: 3rem; margin-top: 1rem; font-size: .9rem; color: var(--muted); }
+  .count .bad { color: var(--danger); }
+  .count ul { margin: .3rem 0 0; padding-left: 1.1rem; }
+
+  /* the search running */
+  .track { height: 4px; margin-top: 2.2rem; border-radius: 999px; background: var(--rule); overflow: hidden; }
+  .track i { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--ink); transition: width .6s cubic-bezier(.2,.8,.2,1); }
+  .feed { list-style: none; margin: 2rem 0 0; padding: 0; min-height: 11rem; }
+  .feed li { display: flex; gap: .7rem; align-items: baseline; padding: .45rem 0; border-top: 1px solid var(--rule-soft); }
+  .feed .i { color: var(--ok); align-self: center; }
+  .feed li:first-child { border-top: 0; }
+  .feed li.new { animation: viewin .5s cubic-bezier(.2,.8,.2,1); }
+  .feed b { font-weight: 600; flex: none; max-width: 55%; }
+  .feed span { color: var(--muted); font-size: .9rem; }
+  @media (max-width: 30rem) { h1 { font-size: 1.6rem; } .line-row { grid-template-columns: 7.4rem 1fr auto; gap: .6rem; } main { padding-top: 7vh; } }
+</style>
+</head>
+<body>
+<main>
+  <section class="view" id="ask">
+    <div class="step" id="step" role="img"></div>
+    <h1 id="title" tabindex="-1"></h1>
+    <div class="body" id="body"></div>
+  </section>
+
+  <section class="view" id="run" hidden>
+    <div class="step plain" id="p-request"></div>
+    <h1 id="p-title" tabindex="-1">Starting the search</h1>
+    <p class="lead" id="p-lead">The results appear here when the search is done.</p>
+    <div class="track"><i id="p-bar"></i></div>
+    <ul class="feed" id="p-feed" aria-live="polite"></ul>
+  </section>
+</main>
+
+<div class="bar">
+  <div class="in">
+    <p class="said" id="said" role="alert"></p>
+    <div class="acts" id="acts">
+      <button class="quiet" id="back" type="button"><i class="i i-left" aria-hidden="true"></i>Back</button>
+      <button class="go" id="go" type="button">Continue</button>
+    </div>
+    <div class="acts centre" id="stop-acts" hidden>
+      <button class="quiet" id="stop" type="button"><i class="i i-stop" aria-hidden="true"></i>Stop and show results</button>
+      <span id="stop-ask" hidden><button class="line" id="stop-yes" type="button"><i class="i i-stop" aria-hidden="true"></i>Stop</button><button class="quiet" id="stop-no" type="button">Keep searching</button></span>
+      <span class="small muted" id="stop-said" hidden><i class="spin" aria-hidden="true"></i> Stopping…</span>
+    </div>
+  </div>
+</div>
+<p class="foot" id="foot"></p>
+
+<script>
+(() => {
+  const BOOT = /*BOOT*/null;
+  const $ = id => document.getElementById(id);
+  const el = (tag, attrs = {}, ...kids) => {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === 'class') node.className = v; else if (k === 'text') node.textContent = v; else node.setAttribute(k, v);
+    }
+    kids.forEach(kid => kid != null && node.append(kid));
+    return node;
+  };
+  const icon = name => el('i', { class: 'i i-' + name, 'aria-hidden': 'true' });
+  const C = BOOT.choices;
+  const money = v => v >= 1e9 ? '€' + (v / 1e9) + 'bn' : '€' + (v / 1e6) + 'm';
+  const num = n => Number(n).toLocaleString('en');
+  $('foot').textContent = 'BTO prospecting ' + BOOT.version;
+
+  // ---- the answers -------------------------------------------------------------------------------------------
+  // `elsewhere` is a place that is not on BTO's list, `byName` a request for named companies. The server never
+  // gets a "where to look" answer the person did not give: `request()` derives it from the place.
+  let answers, elsewhere, byName, edited = false, prefillAt = 0, sending = false, problem = '';
+  function adopt(prefill) {
+    answers = Object.assign({}, BOOT.defaults, prefill || {});
+    answers.services = answers.services || [];
+    elsewhere = !!prefill && prefill.source === 'web';
+    // What is searched is always on the screen: a request for another place that names none shows the program's usual ones.
+    if (elsewhere && !String(answers.geography || '').trim()) answers.geography = (prefill.locations || []).join(', ') || C.default_geography;
+    if (Array.isArray(answers.company_names)) answers.company_names = answers.company_names.join('\n');
+    byName = named().length > 0;
+  }
+  function named() { return String(answers.company_names || '').split(/[\n;]+/).map(s => s.trim()).filter(Boolean); }
+  const bands = () => (answers.employee_bands || []).filter(b => b !== 'Any');
+  function request() {
+    const out = Object.assign({}, answers, { source: elsewhere ? 'web' : 'database' });
+    if (!elsewhere) Object.assign(out, { geography: '', presence: 'Both', employee_bands: ['Any'] });
+    if (!byName) out.company_names = '';
+    return out;
+  }
+  const placeMissing = () => elsewhere ? !String(answers.geography || '').trim() : !(answers.locations || []).length;
+  const missing = () => !answers.services.length ? 'services' : placeMissing() ? 'place' : byName && !named().length ? 'companies' : '';
+
+  // ---- small builders ----------------------------------------------------------------------------------------
+  // A group of choices is built once per view. A press changes the inputs that are there; nothing is drawn again,
+  // so the page does not jump and the keyboard keeps its place.
+  function group(kind, name, items, chosen, onPick, cards) {
+    const wrap = el('div', { class: cards ? 'cards' : 'pills', role: kind === 'radio' ? 'radiogroup' : 'group' });
+    for (const item of items) {
+      const input = el('input', { type: kind, name, value: String(item.value) });
+      input.checked = chosen(item.value);
+      input.addEventListener('change', () => { onPick(item.value, input.checked, wrap); touched(); });
+      wrap.append(el('label', { class: cards ? 'card' : 'pill' }, input, el('span', {}, item.icon ? icon(item.icon) : null, item.label)));
+    }
+    return wrap;
+  }
+  const sync = (wrap, chosen) => wrap.querySelectorAll('input[type=checkbox],input[type=radio]').forEach(i => { i.checked = chosen(i.value); });
+  function many(key, values, all, allLabel) {
+    return group('checkbox', key, (all ? [{ value: all, label: allLabel || all }] : []).concat(values.filter(v => v !== all).map(v => ({ value: v, label: v }))),
+      v => (answers[key] || []).includes(v),
+      (value, on, wrap) => {
+        let next = new Set(answers[key] || []);
+        on ? next.add(value) : next.delete(value);
+        if (all) {
+          if (value === all && on) next = new Set([all]); else if (on) next.delete(all);
+          if (!next.size) next = new Set([all]);
+        }
+        answers[key] = [...next];
+        sync(wrap, v => answers[key].includes(v));
+      });
+  }
+  function textField(key, tag, placeholder, label) {
+    const input = el(tag, { placeholder, 'aria-label': label });
+    if (tag === 'input') input.type = 'text';
+    input.value = answers[key] || '';
+    input.addEventListener('input', () => { answers[key] = input.value; touched(); });
+    return input;
+  }
+
+  // A range with two handles. `marks` are the names of the stops, left to right; the handles rest on stops only
+  // and never cross. A press on the line moves the nearer handle there.
+  function range(marks, low, high, text, onChange) {
+    const last = marks.length - 1;
+    const handle = (name, at) => { const i = el('input', { type: 'range', min: '0', max: String(last), step: '1', 'aria-label': name }); i.value = at; return i; };
+    const from = handle('From', low), to = handle('To', high), fill = el('i'), value = el('div', { class: 'range-value', 'aria-live': 'polite' });
+    const track = el('div', { class: 'range-track' }, fill, from, to);
+    const draw = () => {
+      const lo = +from.value, hi = +to.value;
+      fill.style.left = 100 * lo / last + '%'; fill.style.right = 100 * (last - hi) / last + '%';
+      value.textContent = text(lo, hi);
+      from.setAttribute('aria-valuetext', marks[lo]); to.setAttribute('aria-valuetext', marks[hi]);
+      // With both handles at the right end only the left one can move, so it lies on top there.
+      from.style.zIndex = lo >= last - 1 ? '2' : '';
+    };
+    const moved = () => { draw(); onChange(+from.value, +to.value); touched(); };
+    from.addEventListener('input', () => { if (+from.value >= +to.value) from.value = +to.value - 1; moved(); });
+    to.addEventListener('input', () => { if (+to.value <= +from.value) to.value = +from.value + 1; moved(); });
+    const scale = el('div', { class: 'range-scale' }, ...marks.map((mark, i) => { const s = el('span', { text: mark }); s.style.left = 100 * i / last + '%'; return s; }));
+    const wrap = el('div', { class: 'range' }, value, track, scale);
+    // A press on the line, beside its ends or on a name of the scale moves the nearer handle to that stop.
+    wrap.addEventListener('click', event => {
+      const box = track.getBoundingClientRect();
+      if (event.target === from || event.target === to || event.clientY < box.top) return;
+      const at = Math.round(last * Math.min(1, Math.max(0, (event.clientX - box.left) / box.width)));
+      const lo = +from.value, hi = +to.value;
+      if (Math.abs(at - lo) <= Math.abs(at - hi)) from.value = Math.min(at, hi - 1); else to.value = Math.max(at, lo + 1);
+      moved();
+    });
+    draw();
+    return wrap;
+  }
+  // Revenue and employees are both a range, said the same way in the review and above the handles.
+  const revenueText = (low, high) => high === null ? (low ? 'From ' + money(low) : 'Any') : low ? money(low) + ' – ' + money(high) : 'Up to ' + money(high);
+  const EDGES = C.web.employee_edges.concat(null);   // the lower end of each employee band, then "no limit"
+  function employeeSpan() {
+    const mine = bands().map(band => C.web.employee_bands.indexOf(band)).filter(i => i >= 0).sort((x, y) => x - y);
+    if (!mine.length) return [0, EDGES.length - 1];
+    return mine.every((v, i) => !i || v === mine[i - 1] + 1) ? [mine[0], mine[mine.length - 1] + 1] : null;   // null: bands with a gap between them
+  }
+  const employeesText = (lo, hi) => EDGES[hi] === null ? (lo ? 'From ' + num(EDGES[lo]) : 'Any') : lo ? num(EDGES[lo]) + ' – ' + num(EDGES[hi] - 1) : 'Under ' + num(EDGES[hi]);
+
+  // ---- the views ---------------------------------------------------------------------------------------------
+  const PATH = ['services', 'place', 'review'];
+  const VIEWS = {
+    services: {
+      title: 'What are you selling?',
+      body: box => box.append(group('checkbox', 'services', C.services.map(name => ({ value: name, label: name })),
+        v => answers.services.includes(v),
+        (value, on) => { answers.services = on ? answers.services.concat(value) : answers.services.filter(s => s !== value); }, true)),
+    },
+    place: {
+      title: 'Where should the companies be?',
+      body: box => {
+        const OTHER = 'Other';
+        const other = el('div', { class: 'gap' },
+          el('div', { class: 'field' }, icon('pin'), textField('geography', 'input', 'Country, region or city', 'Country, region or city')),
+          el('span', { class: 'label', text: 'Presence' }),
+          group('radio', 'presence', [{ value: 'Both', label: 'Any' }, { value: 'Headquarters', label: 'Headquarters' }, { value: 'Local office', label: 'Local office' }],
+            v => answers.presence === v, value => { answers.presence = value; }));
+        other.hidden = !elsewhere;
+        box.append(group('checkbox', 'place', C.countries.map(v => ({ value: v, label: v })).concat({ value: OTHER, label: OTHER, icon: 'plus' }),
+          v => v === OTHER ? elsewhere : !elsewhere && (answers.locations || []).includes(v),
+          (value, on, wrap) => {
+            // The two kinds of place do not mix: choosing one empties the other, so nothing is searched that is not on screen.
+            const before = elsewhere ? [] : (answers.locations || []);
+            if (value === OTHER) { elsewhere = on; answers.locations = []; }
+            else { elsewhere = false; answers.locations = on ? [...new Set(before.concat(value))] : before.filter(p => p !== value); }
+            sync(wrap, v => v === OTHER ? elsewhere : !elsewhere && answers.locations.includes(v));
+            other.hidden = !elsewhere;
+            if (elsewhere) other.querySelector('input').focus();
+          }), other);
+      },
+    },
+    industry: { title: 'Industry', body: box => box.append(many('industries', C.industries, 'All industries', 'All')) },
+    employees: {
+      title: 'Employees',
+      body: box => {
+        const span = employeeSpan() || [0, EDGES.length - 1], names = C.web.employee_bands;
+        box.append(range(EDGES.map(v => v === null ? 'No limit' : num(v)), span[0], span[1], employeesText,
+          (lo, hi) => { answers.employee_bands = lo === 0 && hi === names.length ? ['Any'] : names.slice(lo, hi); }));
+      },
+    },
+    revenue: {
+      title: 'Annual revenue',
+      body: box => {
+        const stops = [...new Set([0, ...C.revenue_minimums, ...C.revenue_maximums, answers.min_revenue_eur, answers.max_revenue_eur].filter(v => v !== null))].sort((x, y) => x - y).concat(null);
+        box.append(range(stops.map(v => v === null ? 'No limit' : v ? money(v) : '€0'), stops.indexOf(answers.min_revenue_eur), stops.indexOf(answers.max_revenue_eur),
+          (lo, hi) => revenueText(stops[lo], stops[hi]), (lo, hi) => { answers.min_revenue_eur = stops[lo]; answers.max_revenue_eur = stops[hi]; }));
+      },
+    },
+    companies: {
+      title: 'Companies',
+      body: box => {
+        const other = el('input', { type: 'number', class: 'other', min: '1', max: String(C.max_company_count), placeholder: 'Other', 'aria-label': 'Another number of companies' });
+        if (!C.company_counts.includes(answers.company_count)) other.value = answers.company_count;
+        const pills = group('radio', 'company_count', C.company_counts.map(v => ({ value: v, label: String(v) })), v => answers.company_count === v,
+          value => { answers.company_count = value; other.value = ''; });
+        other.addEventListener('input', () => {
+          const n = parseInt(other.value, 10);
+          if (n > 0) { answers.company_count = Math.min(n, C.max_company_count); sync(pills, () => false); touched(); }
+        });
+        pills.append(other);
+        const names = textField('company_names', 'textarea', 'One company per line', 'Company names');
+        const show = () => { pills.hidden = byName; names.hidden = !byName; };
+        box.append(group('radio', 'how', [{ value: 'number', label: 'A number', icon: 'hash' }, { value: 'names', label: 'Specific companies', icon: 'list' }], v => (v === 'names') === byName,
+          value => { byName = value === 'names'; show(); if (byName) names.focus(); }), el('div', { class: 'gap' }, pills, names));
+        show();
+      },
+    },
+    contacts: {
+      title: 'Contacts',
+      body: box => {
+        const none = el('input', { type: 'checkbox' });
+        none.checked = answers.stop_after === 'companies';
+        none.addEventListener('change', () => { answers.stop_after = none.checked ? 'companies' : 'contacts'; touched(); });
+        box.append(el('span', { class: 'label', text: 'Level' }), many('contact_levels', C.web.contact_levels),
+          el('span', { class: 'label', text: 'Job titles' }), textField('specific_roles', 'input', 'Business Analyst, Project Manager', 'Job titles'),
+          el('div', { class: 'gap' }, el('label', { class: 'check' }, none, el('span', { text: 'Companies only, no contacts' }))));
+      },
+    },
+    review: {
+      title: 'Your search',
+      body: box => {
+        const lines = el('div', { class: 'lines' });
+        for (const line of requestLines()) {
+          // The pen is the whole instruction: the line is a button, and its label says "change" to a screen reader.
+          const row = el('button', { class: 'line-row' + (line.missing ? ' missing' : ''), type: 'button', 'data-view': line.view, title: 'Change', 'aria-label': line.label + ': ' + line.value + '. Change' },
+            el('span', { class: 'k' }, icon(line.icon), line.label), el('span', { class: 'v', text: line.value }), el('span', { class: 'c' }, icon('pen')));
+          row.addEventListener('click', () => open(line.view, true));
+          lines.append(row);
+        }
+        box.append(lines, el('div', { class: 'count', id: 'count' }));
+        count();
+      },
+    },
+  };
+
+  function requestLines() {
+    const a = answers, names = named(), high = a.max_revenue_eur, low = a.min_revenue_eur;
+    const place = elsewhere ? String(a.geography || '').trim() + (a.presence === 'Headquarters' ? ' · headquarters' : a.presence === 'Local office' ? ' · local office' : '') : (a.locations || []).join(', ');
+    const who = a.stop_after === 'companies' ? 'None'
+      : [(a.contact_levels || []).join(', '), String(a.specific_roles || '').trim()].filter(Boolean).join(' · ') || 'Decision-makers';
+    return [
+      { view: 'services', icon: 'briefcase', label: 'Service', value: a.services.join(', ') || 'Choose', missing: !a.services.length },
+      { view: 'place', icon: 'pin', label: 'Place', value: placeMissing() ? 'Choose' : place, missing: placeMissing() },
+      elsewhere ? { view: 'employees', icon: 'users', label: 'Employees', value: employeeSpan() ? employeesText(...employeeSpan()) : bands().join(', ') }
+        : { view: 'industry', icon: 'factory', label: 'Industry', value: (a.industries || []).includes('All industries') ? 'All' : (a.industries || []).join(', ') },
+      { view: 'revenue', icon: 'euro', label: 'Revenue', value: revenueText(low, high) },
+      { view: 'companies', icon: 'building', label: 'Companies', value: !byName ? String(a.company_count) : !names.length ? 'Choose' : names.length <= 2 ? names.join(', ') : names.length + ' named', missing: byName && !names.length },
+      { view: 'contacts', icon: 'user', label: 'Contacts', value: who },
+    ];
+  }
+
+  // ---- moving between views ----------------------------------------------------------------------------------
+  // Each view is an entry in the browser's history, so the browser's own Back does what the page's Back does.
+  let view = '', backTo = '', first = true, depth = 0;
+  function open(name, fromReview, keep) {
+    view = name; backTo = fromReview ? 'review' : '';
+    const v = VIEWS[name], at = PATH.indexOf(name), box = $('body');
+    const step = $('step'), shown = !backTo && at >= 0;
+    step.replaceChildren(...(shown ? PATH.map((_, i) => el('i', { class: i <= at ? 'on' : '' })) : []));
+    step.setAttribute('aria-label', shown ? 'Step ' + (at + 1) + ' of ' + PATH.length : '');
+    $('title').textContent = v.title;
+    box.textContent = '';
+    v.body(box);
+    say('');
+    const go = $('go');
+    go.replaceChildren(...(name === 'review' ? [icon('search'), 'Find prospects'] : backTo ? [icon('check'), 'Done'] : ['Continue', icon('right')]));
+    go.classList.toggle('main', name === 'review');
+    $('back').hidden = !!backTo || at <= 0;
+    rest();
+    if (!keep) { if (!first) depth++; history[first ? 'replaceState' : 'pushState']({ view: name, fromReview: !!fromReview, depth }, ''); }
+    // The first view is there when the page opens; later ones ease in, and the heading is announced.
+    const stage = $('ask');
+    if (!first) { stage.classList.remove('in'); void stage.offsetWidth; stage.classList.add('in'); $('title').focus({ preventScroll: true }); window.scrollTo(0, 0); }
+    first = false;
+  }
+  window.addEventListener('popstate', event => {
+    if (!event.state || !event.state.view || isRunning) return;
+    depth = event.state.depth || 0;
+    open(event.state.view, event.state.fromReview, true);
+  });
+  // A request the chat filled in opens on the review with no earlier view behind it; Back then opens the one before.
+  function back() {
+    if (depth > 0) return history.back();
+    open(PATH[Math.max(0, PATH.indexOf(view) - 1)], false, true);
+    history.replaceState({ view, fromReview: false, depth: 0 }, '');
+  }
+
+  // A greyed button still takes the press. The press is answered by what is missing moving, not by a sentence.
+  const lacking = () => view === 'review' ? !!(missing() || problem) : view === 'services' ? !answers.services.length : view === 'place' ? placeMissing()
+    : view === 'companies' ? byName && !named().length : false;
+  function rest() { $('go').classList.toggle('rest', lacking()); }
+  function nudge() {
+    const lack = missing();
+    const node = view !== 'review' ? $('body').firstElementChild : lack ? document.querySelector('.line-row[data-view=' + lack + ']') : $('count');
+    if (!node) return;
+    node.classList.remove('nudge'); void node.offsetWidth; node.classList.add('nudge');
+  }
+  const say = text => $('said').replaceChildren(...(text ? [icon('alert'), ' ' + text] : []));
+  function touched() { edited = true; say(''); rest(); }
+
+  $('back').addEventListener('click', back);
+  $('go').addEventListener('click', () => {
+    if (sending) return;
+    if (lacking()) return nudge();
+    if (view !== 'review') return backTo ? back() : open(PATH[PATH.indexOf(view) + 1]);
+    send();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && !$('ask').hidden && !/^(TEXTAREA|BUTTON|SELECT)$/.test(event.target.tagName)) { event.preventDefault(); $('go').click(); }
+  });
+
+  async function post(route, body) {
+    const response = await fetch(route, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    return response.json();
+  }
+
+  // ---- how many companies the request matches, as any filter shows its number of results ------------------------
+  let ticket = 0;
+  async function count() {
+    const mine = ++ticket;
+    problem = '';
+    if (missing()) return rest();
+    let data;
+    try { data = await post('count', request()); } catch (_) { return; }
+    const box = $('count');
+    if (mine !== ticket || view !== 'review' || !box) return;
+    box.textContent = '';
+    const notes = el('ul');
+    if (!data.ok) problem = data.error;
+    else if (data.source !== 'web' && (data.named || []).length) {
+      for (const n of data.named) {
+        if (n.outcome === 'excluded') notes.append(el('li', { text: n.company + ' ' + n.reason }));
+        if (n.outcome === 'ambiguous') notes.append(el('li', { text: '“' + n.name + '” could be ' + n.candidates.join(' or ') }));
+      }
+    } else if (data.source !== 'web') {
+      if (!data.matched || !data.available) problem = 'No companies match';
+      else box.append((data.available < answers.company_count ? 'Only ' : '') + num(data.matched) + (data.matched === 1 ? ' company matches' : ' companies match'));
+    }
+    if (problem) box.append(el('span', { class: 'bad', text: problem }));
+    // Shown only when it changes something: companies this person already got from an earlier search.
+    if (data.ok && data.source !== 'web' && (data.left_out_delivered || !answers.skip_delivered)) {
+      const flip = el('button', { class: 'quiet', type: 'button' }, icon(answers.skip_delivered ? 'eye' : 'eye-off'), answers.skip_delivered ? 'Show' : 'Hide');
+      flip.addEventListener('click', () => { answers.skip_delivered = !answers.skip_delivered; edited = true; count(); });
+      box.append(box.childNodes.length ? ' · ' : '', answers.skip_delivered ? num(data.left_out_delivered) + ' from your earlier searches hidden ' : 'Including your earlier searches ', flip);
+    }
+    if (notes.children.length) box.append(notes);
+    rest();
+  }
+
+  // ---- sending, then the search running ----------------------------------------------------------------------
+  async function send() {
+    sending = true;
+    $('go').classList.add('busy');
+    let data;
+    try { data = await post('submit', request()); } catch (_) { data = { ok: false, error: 'Connection lost. Go back to the chat and type “start again”.' }; }
+    sending = false;
+    $('go').classList.remove('busy');
+    if (!data.ok) return say(data.error);
+    running(true);
+  }
+
+  let isRunning = false, sentAt = 0;
+  function running(arrived) {
+    if (isRunning) return;
+    isRunning = true; sentAt = Date.now();
+    $('ask').hidden = true; $('acts').hidden = true; say('');
+    $('run').hidden = false; $('stop-acts').hidden = false;
+    // Eased in when the person just pressed the button; simply there when the page is opened on a running search.
+    if (arrived) { $('run').classList.add('in'); $('p-title').focus({ preventScroll: true }); window.scrollTo(0, 0); }
+  }
+  const stopStage = stage => { $('stop').hidden = stage !== 'offer'; $('stop-ask').hidden = stage !== 'ask'; $('stop-said').hidden = stage !== 'said'; };
+  $('stop').addEventListener('click', () => stopStage('ask'));
+  $('stop-no').addEventListener('click', () => stopStage('offer'));
+  $('stop-yes').addEventListener('click', async () => { stopStage('said'); try { await post('stop', {}); } catch (_) { /* the poll below reports a lost connection */ } });
+
+  const WAIT = 'The results appear here when the search is done.', CHAT = 'Go back to the chat and type “continue”.';
+  const seen = new Set();
+  let feedDrawn = false, failed = 0, polls = 0;
+  function progress(data) {
+    $('p-request').textContent = data.summary || '';
+    if (data.status === 'form') {
+      // Sent, and nothing has started on it. After a while the page says what the person can do about that.
+      if (Date.now() - sentAt > 25000) { $('p-title').textContent = 'The search has not started'; $('p-lead').textContent = CHAT; }
+      return;
+    }
+    const checking = data.companies_only || (data.web && !data.companies.length);
+    // More companies are researched than were asked for, to allow for misses. The count never passes what was asked.
+    const got = Math.min(data.requested, checking ? data.qualified : data.covered);
+    $('p-title').textContent = data.paused ? 'Paused at ' + got + ' of ' + data.requested : got + ' of ' + data.requested + ' companies found';
+    $('p-bar').style.width = Math.min(100, 100 * got / Math.max(1, data.requested)) + '%';
+    $('p-lead').textContent = data.paused ? 'Answer in the chat to continue.' : WAIT;
+    if (data.stopping) stopStage('said');
+    // The last few finds, newest first. A find that was there when the page opened does not move.
+    const feed = $('p-feed');
+    for (const company of data.companies) {
+      if (company.state !== 'found' || seen.has(company.name)) continue;
+      seen.add(company.name);
+      feed.prepend(el('li', { class: feedDrawn ? 'new' : '' }, icon('check'), el('b', { text: company.name }), el('span', { text: company.people.join(', ') })));
+    }
+    while (feed.children.length > 5) feed.lastChild.remove();
+    feedDrawn = true;
+  }
+
+  async function poll() {
+    let data;
+    try { data = await (await fetch('state')).json(); failed = 0; }
+    catch (_) {
+      if (++failed >= 3) {
+        if (!isRunning) say('Connection lost. Go back to the chat and type “start again”.');
+        else { $('p-title').textContent = 'Connection lost'; $('p-lead').textContent = 'Nothing is lost. ' + CHAT; $('stop-acts').hidden = true; }
+      }
+      return setTimeout(poll, 3000);
+    }
+    if (data.status === 'done') { location.replace('results'); return; }
+    if (data.status === 'form' && !data.submitted) {
+      // The chat can fill the request in after the page opened. It never overwrites what the person changed.
+      if (data.prefill && data.prefill_at !== prefillAt && !edited) {
+        const had = prefillAt; prefillAt = data.prefill_at;
+        if (had || JSON.stringify(data.prefill) !== JSON.stringify(BOOT.prefill)) { adopt(data.prefill); open(missing() ? PATH[0] : 'review'); }
+      }
+      polls++;
+      return setTimeout(poll, 1500);
+    }
+    running(polls > 0);
+    progress(data);
+    polls++;
+    setTimeout(poll, 1500);
+  }
+
+  adopt(BOOT.prefill);
+  open(BOOT.prefill && !missing() ? 'review' : 'services');
+  poll();
+})();
+</script>
+</body>
+</html>
