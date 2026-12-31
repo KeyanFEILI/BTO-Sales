@@ -15,7 +15,7 @@ import urllib.request
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from . import db, plan, store
+from . import db, plan, render, store
 from .brief import normalise, summary
 from . import checks
 from .core import BTO, Refused, catalog, fields, now_iso, page_file, read_json, version, write_json
@@ -118,6 +118,12 @@ def make_handler(run, token, touched):
                     write_json(run.folder / "stop.json", {"at": now_iso()})
                     run.log("stop-asked")
                     return self._send(200, {"ok": True})
+                if route == "export":
+                    body = self._body()
+                    name, content = render.download(read_json(run.folder / "results.json"), body["format"], body["selected"])
+                    run.log("taken", how=body["format"])
+                    return self._send(200, content, "application/octet-stream",
+                                      {"Content-Disposition": f'attachment; filename="{name}"'})
                 if route == "took":
                     run.log("taken", how="copy")
                     return self._send(200, {"ok": True})

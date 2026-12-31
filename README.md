@@ -94,3 +94,18 @@ and save returned web results locally during active prospect research.
 
 For maintainers, release on main. Keep the three plugin versions and
 skills/prospect/data/catalog.json in sync. Run the tests before pushing.
+
+## Select and export contacts
+
+On the live results page, tick contacts or select all visible rows. Selections survive
+a refresh in the same tab. Search does not clear hidden selections. Clear selection
+restores the original behavior: Copy uses visible rows, Excel and CSV use all rows.
+Removing a person deselects them. Undo restores the row without selecting it.
+
+Export to HubSpot downloads a ZIP locally. Use either CSV or Excel from each
+nonempty group. Review names, domains, revenue in EUR, source links and field
+mappings before importing. Map custom fields or skip them. Import contains the
+contacts with a unique sourced email. Enrichment holds missing, inferred and
+repeated emails for review. No CRM data is read or written. The export cannot
+check for existing HubSpot contacts. Standalone HTML files retain the original
+full downloads without the live selection controls.

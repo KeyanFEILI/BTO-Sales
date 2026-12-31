@@ -10,7 +10,7 @@
      The same three rules as run.html (2026-12-23): the page never explains itself, never explains how the
      program works, and is built from forms people already know. Here that means:
      - The heading is the outcome. When the table is shorter than asked, the reason is the one sentence under it.
-     - A table with a Search box, a Copy button that answers "Copied", and two downloads. No sentence says how.
+     - A table with a Search box, a Copy button that answers "Copied", and downloads. No sentence says how.
      - A line opens like any expandable row. Inside is what the source says, its link, and the button Remove.
      - A removed contact leaves the table, the copy and both files at once and is listed above with Undo.
      - What holds for every line is said once above the table; what holds for some is a tag on those lines.
@@ -68,6 +68,10 @@
   details li { margin: .3rem 0; }
   .end { margin-top: 3rem; text-align: center; font-size: .9rem; color: var(--muted); }
   @media (max-width: 30rem) { h1 { font-size: 1.6rem; } .find { margin-left: 0; width: 100%; } .find input { width: 100%; } }
+  .pick { width: 2rem; padding-right: 0; }
+  .pick input { accent-color: var(--accent); width: 1rem; height: 1rem; cursor: pointer; }
+  #selection { font-size: .9rem; color: var(--muted); margin: .7rem 0; }
+  #hubspot:disabled { opacity: .5; cursor: default; }
 </style>
 </head>
 <body>
@@ -79,8 +83,10 @@
     <button class="go main" id="copy" type="button"><i class="i i-copy" aria-hidden="true"></i><span>Copy table</span></button>
     <a class="line" id="xlsx" href="results.xlsx" download><i class="i i-download" aria-hidden="true"></i>Excel</a>
     <a class="line" id="csv" href="results.csv" download><i class="i i-download" aria-hidden="true"></i>CSV</a>
+    <button class="line" id="hubspot" type="button" hidden disabled><i class="i i-download" aria-hidden="true"></i><span>Export to HubSpot</span></button>
     <label class="find" id="find" hidden><i class="i i-search" aria-hidden="true"></i><input type="search" id="filter" placeholder="Search" aria-label="Search the table"></label>
   </div>
+  <div id="selection" hidden><span id="count" aria-live="polite"></span> <button class="quiet" type="button" id="clear">Clear selection</button></div>
   <p class="said" id="said" role="alert"></p>
   <p class="caution" id="caution" hidden></p>
   <p class="wrong" id="wrong" hidden></p>
@@ -175,13 +181,56 @@
     return box;
   }
 
+  const selectable = LIVE && !only;
+  const idOf = row => cell(row, 'LinkedIn');
+  const storage = 'bto-picks:' + location.pathname;
+  let picks = new Set();
+  if (selectable) {
+    try { picks = new Set(JSON.parse(sessionStorage.getItem(storage) || '[]')); } catch {}
+  }
+  const picked = () => DATA.rows.filter(row => picks.has(idOf(row)));
+  function syncSelection() {
+    const rows = picked(), mails = new Map();
+    for (const row of rows) {
+      const mail = String(cell(row, 'Email')).trim().toLowerCase();
+      if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) mails.set(mail, !mails.has(mail));
+    }
+    const ready = [...mails.values()].filter(Boolean).length;
+    const boxes = [...document.querySelectorAll('td.pick input')];
+    for (const box of boxes) box.checked = picks.has(box.value);
+    const all = $('pickAll'), n = boxes.filter(box => box.checked).length;
+    all.disabled = !boxes.length;
+    all.checked = n > 0 && n === boxes.length;
+    all.indeterminate = n > 0 && n < boxes.length;
+    $('clear').hidden = $('hubspot').disabled = !rows.length;
+    $('hubspot').hidden = $('selection').hidden = !DATA.rows.length;
+    $('count').textContent = rows.length + ' of ' + DATA.rows.length + ' selected' +
+      (rows.length ? ' · ' + ready + ' unique emails · ' + (rows.length - ready) + ' for enrichment' +
+      (rows.length > n ? ' · ' + (rows.length - n) + ' hidden by search' : '') : '');
+    try { sessionStorage.setItem(storage, JSON.stringify([...picks])); } catch {}
+  }
+  function checkbox(id, label, keys) {
+    const box = el('input', {type: 'checkbox', 'aria-label': label});
+    if (id) box.value = id; else box.id = 'pickAll';
+    box.onchange = () => {
+      for (const key of keys) box.checked ? picks.add(key) : picks.delete(key);
+      syncSelection();
+    };
+    return box;
+  }
+  $('clear').onclick = () => { picks.clear(); syncSelection(); };
+
   function draw() {
     // A column is there only when it holds something: a search that found no email address shows no email column.
     const mails = !only && DATA.rows.some(row => cell(row, 'Email'));
-    const table = $('table'), rows = visible(), width = only ? 5 : mails ? 5 : 4;
+    const table = $('table'), rows = visible(), width = (only || mails ? 5 : 4) + Number(selectable);
     table.textContent = '';
     const heads = only ? ['Company', 'Sector', 'Place', 'Revenue', 'Signal'] : ['Contact', 'Role', mails ? 'Email' : null, 'Sales angle', ''].filter(v => v !== null);
     table.append(el('tr', {}, ...heads.map(text => el('th', { text }))));
+    if (selectable) {
+      picks = new Set(picked().map(idOf));
+      table.firstChild.prepend(el('th', {class: 'pick'}, checkbox('', 'Select all visible contacts', rows.map(idOf))));
+    }
     let previous = null;
     for (const row of rows) {
       const key = cell(row, 'Company') + '|' + cell(row, 'LinkedIn');
@@ -204,16 +253,18 @@
           mails ? el('td', {}, mail.split(' (')[0], guessed ? el('small', { text: 'unverified' }) : null) : null,
           el('td', { class: 'angle', text: cell(row, 'Sales angle') }), el('td', { class: 'chev' }, more));
       }
+      if (selectable) tr.prepend(el('td', {class: 'pick'}, checkbox(idOf(row), 'Select ' + cell(row, 'Contact'), [idOf(row)])));
       const detail = el('tr', { class: 'detail' }, el('td', { colspan: String(width) }));
       const set = on => {
         on ? open.add(key) : open.delete(key);
         more.setAttribute('aria-expanded', String(on)); tr.classList.toggle('open', on); detail.hidden = !on;
         if (on && !detail.firstChild.firstChild) detail.firstChild.append(evidence(row));
       };
-      tr.addEventListener('click', event => { if (!event.target.closest('a')) set(detail.hidden); });
+      tr.addEventListener('click', event => { if (!event.target.closest('a, .pick')) set(detail.hidden); });
       table.append(tr, detail);
       set(open.has(key));
     }
+    if (selectable) syncSelection();
     if (!rows.length) table.append(el('tr', {}, el('td', { colspan: String(width), class: 'angle', text: DATA.rows.length ? 'No results' : 'No companies found' })));
   }
 
@@ -238,10 +289,27 @@
     clearTimeout(button.timer);
     button.timer = setTimeout(() => { mark.className = 'i i-' + sign; if (word) word.textContent = after; }, 1800);
   }
-  for (const id of ['xlsx', 'csv']) $(id).addEventListener('click', () => answered($(id), 'download'));
+  for (const id of ['xlsx', 'csv', 'hubspot']) $(id).addEventListener('click', async event => {
+    const button = $(id);
+    if (!picks.size && id !== 'hubspot') return answered(button, 'download');
+    event.preventDefault();
+    if (!picks.size || button.classList.contains('busy')) return;
+    button.classList.add('busy');
+    try {
+      const response = await fetch('export', {method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({format: id, selected: [...picks]})});
+      if (!response.ok || !response.headers.get('Content-Disposition')) throw Error();
+      const href = URL.createObjectURL(await response.blob());
+      el('a', {href, download: id === 'hubspot' ? 'hubspot.zip' : 'selected.' + id}).click();
+      setTimeout(() => URL.revokeObjectURL(href), 30000);
+      answered(button, 'download', 'Downloaded', 'Export to HubSpot');
+      say('');
+    } catch { say('Export failed. Refresh the results page and try again.'); }
+    finally { button.classList.remove('busy'); }
+  });
   $('filter').addEventListener('input', draw);
   $('copy').addEventListener('click', async () => {
-    const rows = visible();
+    const rows = picks.size ? picked() : visible();
     const clean = value => String(value).replace(/[\t\r\n]+/g, ' ');
     const text = [COPIED.map(label).join('\t'), ...rows.map(row => COPIED.map(name => clean(cell(row, name))).join('\t'))].join('\n');
     const esc = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

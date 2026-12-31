@@ -266,6 +266,41 @@ class Pages(unittest.TestCase):
     def table(self):
         return json.loads((Path(self.run_folder) / "results.json").read_text(encoding="utf-8"))
 
+    def test_selected_exports(self):
+        import csv
+        import io
+        import zipfile
+        from btolib import render
+        data = self.table()
+        rows = data["rows"][:5]
+        idx = data["headers"].index
+        ids = [row[idx("LinkedIn")] for row in rows]
+        for row, email in zip(rows, ["a@example.org", "", "a@b.org (unverified, inferred)", "B@example.org", "b@example.org"]):
+            row[idx("Email")] = email
+        rows[0][idx("Sales angle")] = "=1+2"
+        rows[0][idx("Contact")] = "Dr. Jane Doe"
+        data["domains"][ids[0]] = render.domain("https://www.example.org/page")
+        def read(content):
+            return list(csv.reader(io.StringIO(content.decode("utf-8-sig"))))
+        self.assertEqual(len(read(render.download(data, "csv", ids[:1])[1])), 2)
+        with zipfile.ZipFile(io.BytesIO(render.download(data, "hubspot", ids)[1])) as archive:
+            self.assertEqual(set(archive.namelist()), {"import.csv", "import.xlsx", "enrichment.csv", "enrichment.xlsx"})
+            header, person = read(archive.read("import.csv"))
+            self.assertEqual(person[:3], ["Jane", "Doe", "a@example.org"])
+            self.assertEqual(person[header.index("Company domain name")], "example.org")
+            self.assertIn("'=1+2", person)
+            review = read(archive.read("enrichment.csv"))
+            self.assertEqual([r[2] for r in review[1:]], ["", "", "", ""])
+            with zipfile.ZipFile(io.BytesIO(archive.read("import.xlsx"))) as book:
+                self.assertIsNone(book.testzip())
+                self.assertNotIn(b"<f>", book.read("xl/worksheets/sheet1.xml"))
+        for keys in ([], ["missing"], ids[:1] + ["missing"]):
+            with self.assertRaises(ValueError):
+                render.download(data, "csv", keys)
+        for key, group in zip(ids, ["import", "enrichment"]):
+            with zipfile.ZipFile(io.BytesIO(render.download(data, "hubspot", [key])[1])) as archive:
+                self.assertEqual(set(archive.namelist()), {group + ".csv", group + ".xlsx"})
+
     def test_both_pages_carry_the_shared_stylesheet_and_their_data(self):
         for page in (self.get(""), self.get("results")):
             self.assertNotIn("/*CSS*/", page)

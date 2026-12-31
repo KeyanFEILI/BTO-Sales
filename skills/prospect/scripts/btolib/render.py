@@ -3,7 +3,12 @@
 `final` decides which companies and people make the table. The table functions turn that
 into the chat table, a spreadsheet and the data for the results page.
 """
+from collections import Counter
 import csv
+import io
+import re
+from urllib.parse import urlsplit
+from zipfile import ZipFile, ZIP_DEFLATED
 
 from .core import money, norm, setting
 
@@ -152,22 +157,77 @@ def full_rows(rows):
     return table
 
 
+def spreadsheet(fmt, headers, rows):
+    if fmt == "csv":
+        out = io.StringIO(newline="")
+        writer = csv.writer(out)
+        writer.writerow(headers)
+        for row in rows:
+            # Keep untrusted spreadsheet values literal.
+            writer.writerow(["'" + v if isinstance(v, str) and v.lstrip().startswith(("=", "+", "-", "@")) else v for v in row])
+        return out.getvalue().encode("utf-8-sig")
+    from .xlsx import write_xlsx
+    out = io.BytesIO()
+    write_xlsx(out, headers, rows, link_column=headers.index("LinkedIn" if headers == FULL else "LinkedIn URL"),
+               widths=FULL_WIDTHS if headers == FULL else None)
+    return out.getvalue()
+
+
 def write_files(run, rows, formats=("csv",)):
     table = full_rows(rows)
     paths = {}
-    if "csv" in formats:
-        paths["csv"] = run.folder / "results.csv"
-        with paths["csv"].open("w", encoding="utf-8-sig", newline="") as handle:
-            writer = csv.writer(handle)
-            writer.writerow(FULL)
-            for line in table:
-                # A cell starting with = + - @ would run as a formula in a spreadsheet.
-                writer.writerow(["'" + v if isinstance(v, str) and v.lstrip().startswith(("=", "+", "-", "@")) else v for v in line])
-    if "xlsx" in formats:
-        from .xlsx import write_xlsx
-        paths["xlsx"] = run.folder / "results.xlsx"
-        write_xlsx(paths["xlsx"], FULL, [[str(v) for v in line] for line in table], link_column=FULL.index("LinkedIn"), widths=FULL_WIDTHS)
+    for fmt in formats:
+        paths[fmt] = run.folder / ("results." + fmt)
+        paths[fmt].write_bytes(spreadsheet(fmt, FULL, table))
     return paths
+
+
+HUB = ["First Name", "Last Name", "Email", "Job Title", "LinkedIn URL", "Company name",
+       "Company domain name", "Industry", "City", "Country/Region", "Annual revenue (EUR)",
+       "Revenue status", "BTO service", "Sales angle", "Research date", "Role source", "Link verification"]
+
+
+def domain(site):
+    site = (site or "").strip()
+    try:
+        host = urlsplit(site if "://" in site else "//" + site).hostname or ""
+    except ValueError:
+        return ""
+    host = host.removeprefix("www.")
+    return host if re.fullmatch(r"[\w.-]+\.[a-z]{2,}", host) else ""
+
+
+def download(data, fmt, selected):
+    if fmt not in ("csv", "xlsx", "hubspot") or not isinstance(selected, list) or not selected:
+        raise ValueError("Invalid export")
+    keys = set(selected)
+    rows = [r for r in data["rows"] if r[FULL.index("LinkedIn")] in keys]
+    if data["companies_only"] or not all(keys) or len(rows) != len(keys):
+        raise ValueError("Results changed. Refresh the page.")
+    if fmt != "hubspot":
+        return "selected." + fmt, spreadsheet(fmt, FULL, rows)
+
+    groups = {"import": [], "enrichment": []}
+    emails = Counter(row[FULL.index("Email")].strip().casefold() for row in rows)
+    for row in rows:
+        r = dict(zip(FULL, row))
+        name = re.sub(r"^(?:(?:Dr|Prof|Mr|Mrs|Ms)\.?\s+)+", "", r["Contact"], flags=re.I)
+        first, _, last = name.strip().partition(" ")
+        email = r["Email"].strip()
+        ready = re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email) and emails[email.casefold()] == 1
+        target = groups["import" if ready else "enrichment"]
+        target.append([first, last, email if ready else "", r["Role"], r["LinkedIn"], r["Company"],
+                       data["domains"].get(r["LinkedIn"], ""), r["Sector"], r["City"], r["Country"],
+                       r["Revenue EUR"], r["Revenue status"], r["Service"], r["Sales angle"],
+                       r["Checked on"], r["Role source"], r["Link"]] + ([] if ready else [email]))
+    out = io.BytesIO()
+    with ZipFile(out, "w", ZIP_DEFLATED) as archive:
+        for group, records in groups.items():
+            if records:
+                headers = HUB if group == "import" else HUB + ["Email for review"]
+                for ext in ("csv", "xlsx"):
+                    archive.writestr(group + "." + ext, spreadsheet(ext, headers, records))
+    return "hubspot.zip", out.getvalue()
 
 
 def notes(run, rows, counts):
@@ -215,6 +275,7 @@ def page_data(run, rows, counts, note_lines):
     return {
         "request": counts["summary"], "requested": run.brief["company_count"], "companies": len(rows),
         "contacts": sum(len(row["people"]) for row in rows), "notes": note_lines, "sources": source_list(rows),
+        "domains": {p["linkedin_url"]: domain(row["company"].get("website")) for row in rows for p in row["people"]},
         "headers": FULL, "rows": full_rows(rows), "companies_only": run.brief["stop_after"] == "companies",
         "reason": counts["reason"] if len(rows) < run.brief["company_count"] else "",
         "wrong": sorted(wrong.values(), key=lambda item: (item["company"], item["name"])),
