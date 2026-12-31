@@ -1,6 +1,6 @@
 {
   "name": "bto-sales",
-  "version": "2.2.1",
+  "version": "2.2.2",
   "description": "Find companies that may need a BTO service and the people who own that work there, each with a LinkedIn profile that was actually seen, delivered as a table.",
   "author": {
     "name": "BTO"
