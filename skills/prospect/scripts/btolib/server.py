@@ -15,7 +15,7 @@ import urllib.request
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from . import db, plan, render, store
+from . import db, integrations, plan, render, store
 from .brief import normalise, summary
 from . import checks
 from .core import BTO, Refused, catalog, fields, now_iso, page_file, read_json, version, write_json
@@ -37,6 +37,8 @@ def _choices():
 
 def make_handler(run, token, touched):
     prefix = f"/{token}/"
+
+    lock = threading.Lock()
 
     class Handler(BaseHTTPRequestHandler):
         server_version = "BTOSales"
@@ -79,6 +81,8 @@ def make_handler(run, token, touched):
                 page = page_file("run.html")
                 run.log("page-opened")
                 return self._send(200, page.replace("/*BOOT*/null", json.dumps(boot, ensure_ascii=False).replace("</", "<\\/")), "text/html; charset=utf-8")
+            if route == "connections":
+                return self._send(200, integrations.connections())
             if route == "state":
                 data = plan.progress(Run(run.folder))  # a fresh read: other processes write the run's files
                 prefill_path = run.folder / "prefill.json"
@@ -118,6 +122,19 @@ def make_handler(run, token, touched):
                     write_json(run.folder / "stop.json", {"at": now_iso()})
                     run.log("stop-asked")
                     return self._send(200, {"ok": True})
+                if route in integrations.KEYS:
+                    if (self.headers.get("Origin") != "http://" + self.headers["Host"]
+                            or self.headers.get_content_type() != "application/json"):
+                        return self._send(403, {"error": "Use the live results page."})
+                    url = self._body()["linkedin"]
+                    try:
+                        with lock:
+                            result = integrations.act(Run(run.folder), route, url)
+                    except Refused:
+                        raise
+                    except (KeyError, TypeError, ValueError, AttributeError, OSError):
+                        raise Refused("Action interrupted. Check the provider before retrying.") from None
+                    return self._send(200, {"ok": True, **result})
                 if route == "export":
                     body = self._body()
                     name, content = render.download(read_json(run.folder / "results.json"), body["format"], body["selected"])
@@ -130,19 +147,20 @@ def make_handler(run, token, touched):
                 if route in ("wrong", "restore"):
                     # The person's verdict on one contact, given on the results page. The table and both files are
                     # written again at once, so what they copy or download never holds a person they threw out.
-                    fresh = Run(run.folder)
-                    if fresh.state["status"] != "done":
-                        raise Refused("The search is not finished yet.")
-                    profile = checks.profile_key(str(self._body().get("linkedin") or ""))
-                    if route == "wrong":
-                        hit = plan.mark_wrong(fresh, profile, "marked wrong on the results page")
-                    else:
-                        hit = plan.restore(fresh, profile)
-                    if not hit:
-                        raise Refused("That person is not in this search.")
-                    fresh.log("rejected" if route == "wrong" else "restored", by="page")
-                    plan.render_again(fresh)
-                    return self._send(200, {"ok": True, "data": read_json(run.folder / "results.json")})
+                    with lock:
+                        fresh = Run(run.folder)
+                        if fresh.state["status"] != "done":
+                            raise Refused("The search is not finished yet.")
+                        profile = checks.profile_key(str(self._body().get("linkedin") or ""))
+                        if route == "wrong":
+                            hit = plan.mark_wrong(fresh, profile, "marked wrong on the results page")
+                        else:
+                            hit = plan.restore(fresh, profile)
+                        if not hit:
+                            raise Refused("That person is not in this search.")
+                        fresh.log("rejected" if route == "wrong" else "restored", by="page")
+                        plan.render_again(fresh)
+                        return self._send(200, {"ok": True, "data": read_json(run.folder / "results.json")})
                 if route == "shutdown":
                     self._send(200, {"ok": True})
                     threading.Thread(target=self.server.shutdown, daemon=True).start()

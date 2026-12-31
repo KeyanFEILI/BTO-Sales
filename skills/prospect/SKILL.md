@@ -43,7 +43,7 @@ Use `python3` where `python` is not found. The program never goes online. You do
 
 ## What this skill never does
 
-It sends no message to a prospect and changes no CRM. It does not log in to LinkedIn, scrape pages, or use paid data sources. It does not invent a person, a title, an address or a need: a company where nobody can be verified is reported as such.
+Research sends no messages, changes no CRM and uses no paid data source. It does not log in to LinkedIn or scrape pages. Only the user may click Enrich with Apollo (may use credits) or Sync to HubSpot (writes contacts) on the live page. Never trigger either action during research or request credentials in chat. It does not invent a person, a title, an address or a need: a company where nobody can be verified is reported as such.
 
 ## Speaking to the person
 

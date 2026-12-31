@@ -32,7 +32,7 @@ researchers out at once. The briefs hold the searches back so that at most 96 st
 companies gives each company three searches. When the host refuses searches anyway, the
 program answers `state: paused` and loses nothing.
 
-It uses the host's built-in web search only. It never logs in to LinkedIn, never opens a
+Prospect research uses the host's built-in web search only. It never logs in to LinkedIn, never opens a
 linkedin.com page and never uses a paid data source.
 
 ## Install
@@ -102,10 +102,33 @@ a refresh in the same tab. Search does not clear hidden selections. Clear select
 restores the original behavior: Copy uses visible rows, Excel and CSV use all rows.
 Removing a person deselects them. Undo restores the row without selecting it.
 
-Export to HubSpot downloads a ZIP locally. Use either CSV or Excel from each
-nonempty group. Review names, domains, revenue in EUR, source links and field
-mappings before importing. Map custom fields or skip them. Import contains the
-contacts with a unique sourced email. Enrichment holds missing, inferred and
-repeated emails for review. No CRM data is read or written. The export cannot
-check for existing HubSpot contacts. Standalone HTML files retain the original
-full downloads without the live selection controls.
+## Optional account connections
+
+Both buttons start disabled. Set each credential independently in the environment
+of the local results server through an approved secret manager. Restart the host
+and open a new live search after setup. Never put secrets in chat, the repository,
+the handover PDF or the results page. The button checks for a configured key.
+The provider verifies access on use. Static HTML files cannot sync.
+
+- **Enrich with Apollo** requires BTO_APOLLO_API_KEY with access to
+  [People Enrichment](https://docs.apollo.io/reference/people-enrichment).
+  Each eligible lookup sends a LinkedIn URL and may spend credits. Existing
+  sourced emails are skipped. A verified business email must match the profile
+  and employer domain. When the website is absent, Apollo's employer name must
+  also match. Saved emails appear in local results, exports and contact history.
+- **Sync to HubSpot** requires BTO_HUBSPOT_TOKEN for the intended portal with
+  crm.objects.contacts.read and crm.objects.contacts.write. An admin must first
+  create a single-line text **contact** property with internal name
+  bto_linkedin_url and require unique values. Backfill existing profiles using
+  https://www.linkedin.com/in/lowercase-slug before enabling. Check CRM workflows
+  for automatic outreach. Test in a sandbox first. The button searches contacts
+  by profile, available sourced email and name plus employer. It creates contacts
+  or fills empty fields for a clear match. It sends name, employer, job title,
+  profile and available sourced email. It skips inferred emails and flags conflicts.
+  It does not create companies or start outreach itself. A search can miss older
+  records without matching identifiers. Avoid simultaneous edits during sync.
+
+Review the selection before clicking. Clear any filter hiding selected contacts.
+Each action processes that selection once, in order, and never starts the other
+service. No background sync or automatic retries. If interrupted, check the last
+contact in the provider before retrying. Completed actions are not rolled back.

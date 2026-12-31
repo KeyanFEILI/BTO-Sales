@@ -256,15 +256,67 @@ class Pages(unittest.TestCase):
         with urllib.request.urlopen(self.base + route, timeout=5) as response:
             return response.read().decode("utf-8")
 
-    def post(self, route, body):
+    def post(self, route, body, origin=False):
         import urllib.request
         request = urllib.request.Request(self.base + route, data=json.dumps(body).encode("utf-8"), method="POST",
-                                         headers={"Content-Type": "application/json"})
+                                         headers={"Content-Type": "application/json", **({"Origin": self.base.split("/tok")[0]} if origin else {})})
         with urllib.request.urlopen(request, timeout=20) as response:
             return json.loads(response.read().decode("utf-8"))
 
     def table(self):
         return json.loads((Path(self.run_folder) / "results.json").read_text(encoding="utf-8"))
+
+    def test_account_actions(self):
+        from unittest.mock import patch
+        from urllib.error import HTTPError
+        from btolib import integrations as api
+        data = self.table()
+        row = dict(zip(data["headers"], data["rows"][0]))
+        url = row["LinkedIn"]
+        body = {"linkedin": url, "email": "ignore@example.org"}
+        with patch.dict(os.environ, BTO_HUBSPOT_TOKEN="fixture", BTO_APOLLO_API_KEY=""), patch.object(api, "request") as call:
+            self.assertEqual(json.loads(self.get("connections")), {"hubspot": True, "apollo": False})
+            with self.assertRaises(HTTPError) as error:
+                self.post("hubspot", body)
+            self.assertEqual(error.exception.code, 403)
+            self.assertFalse(self.post("apollo", body, True)["ok"])
+            self.assertFalse(self.post("hubspot", {"linkedin": "missing"}, True)["ok"])
+            call.assert_not_called()
+            call.side_effect = [{"total": 0, "results": []}, {"id": "42"}]
+            answer = self.post("hubspot", body, True)
+            self.assertEqual(answer.get("message"), "Created", answer)
+            fields = call.call_args.args[2]["properties"]
+            self.assertNotIn("ignore@example.org", fields.values())
+            hit = {"id": "42", "properties": dict(fields, jobtitle="Keep")}
+            match = {"total": 1, "results": [hit]}
+            call.side_effect = [match, {"id": "42"}]
+            self.assertIn("Filled", api.sync("fixture", row, "work@example.org"))
+            self.assertEqual(call.call_args.args[2], {"properties": {"email": "work@example.org"}})
+            hit["properties"]["company"] = "Different"
+            call.side_effect = [match, {"total": 2, "results": [hit, hit]}]
+            self.assertIn("review", api.sync("fixture", row, ""))
+            self.assertIn("review", api.sync("fixture", row, ""))
+            person = {"email": "work@example.org", "email_status": "verified", "linkedin_url": url}
+            call.side_effect = None
+            call.return_value = {"person": person}
+            self.assertEqual(api.enrich("fixture", url, "example.org", row["Company"]), person["email"])
+            self.assertIsNone(api.enrich("fixture", url, "different.org", row["Company"]))
+            person["email_status"] = "guessed"
+            self.assertIsNone(api.enrich("fixture", url, "example.org", row["Company"]))
+            person.update(email_status="verified", linkedin_url="https://linkedin.com/in/other")
+            self.assertIsNone(api.enrich("fixture", url, "example.org", row["Company"]))
+
+            os.environ.update(BTO_HUBSPOT_TOKEN="", BTO_APOLLO_API_KEY="fixture")
+            domain = data["domains"][url] or "example.org"
+            person.update(linkedin_url=url, email="work@" + domain,
+                          organization={"name": row["Company"], "primary_domain": domain})
+            self.assertIsNone(api.enrich("fixture", url, "", "Other employer"))
+            answer = self.post("apollo", body, True)
+            self.assertEqual(answer.get("message"), "Verified work email added", answer.get("error"))
+            self.assertIn(person["email"], self.table()["rows"][0])
+            call.reset_mock()
+            self.assertEqual(self.post("apollo", body, True)["message"], "Existing email")
+            call.assert_not_called()
 
     def test_selected_exports(self):
         import csv
@@ -275,31 +327,17 @@ class Pages(unittest.TestCase):
         rows = data["rows"][:5]
         idx = data["headers"].index
         ids = [row[idx("LinkedIn")] for row in rows]
-        for row, email in zip(rows, ["a@example.org", "", "a@b.org (unverified, inferred)", "B@example.org", "b@example.org"]):
-            row[idx("Email")] = email
         rows[0][idx("Sales angle")] = "=1+2"
-        rows[0][idx("Contact")] = "Dr. Jane Doe"
-        data["domains"][ids[0]] = render.domain("https://www.example.org/page")
         def read(content):
             return list(csv.reader(io.StringIO(content.decode("utf-8-sig"))))
         self.assertEqual(len(read(render.download(data, "csv", ids[:1])[1])), 2)
-        with zipfile.ZipFile(io.BytesIO(render.download(data, "hubspot", ids)[1])) as archive:
-            self.assertEqual(set(archive.namelist()), {"import.csv", "import.xlsx", "enrichment.csv", "enrichment.xlsx"})
-            header, person = read(archive.read("import.csv"))
-            self.assertEqual(person[:3], ["Jane", "Doe", "a@example.org"])
-            self.assertEqual(person[header.index("Company domain name")], "example.org")
-            self.assertIn("'=1+2", person)
-            review = read(archive.read("enrichment.csv"))
-            self.assertEqual([r[2] for r in review[1:]], ["", "", "", ""])
-            with zipfile.ZipFile(io.BytesIO(archive.read("import.xlsx"))) as book:
-                self.assertIsNone(book.testzip())
-                self.assertNotIn(b"<f>", book.read("xl/worksheets/sheet1.xml"))
+        self.assertIn("'=1+2", read(render.download(data, "csv", ids[:1])[1])[1])
+        with zipfile.ZipFile(io.BytesIO(render.download(data, "xlsx", ids)[1])) as book:
+            self.assertIsNone(book.testzip())
+            self.assertNotIn(b"<f>", book.read("xl/worksheets/sheet1.xml"))
         for keys in ([], ["missing"], ids[:1] + ["missing"]):
             with self.assertRaises(ValueError):
                 render.download(data, "csv", keys)
-        for key, group in zip(ids, ["import", "enrichment"]):
-            with zipfile.ZipFile(io.BytesIO(render.download(data, "hubspot", [key])[1])) as archive:
-                self.assertEqual(set(archive.namelist()), {group + ".csv", group + ".xlsx"})
 
     def test_both_pages_carry_the_shared_stylesheet_and_their_data(self):
         for page in (self.get(""), self.get("results")):

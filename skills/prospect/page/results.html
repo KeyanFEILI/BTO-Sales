@@ -71,7 +71,7 @@
   .pick { width: 2rem; padding-right: 0; }
   .pick input { accent-color: var(--accent); width: 1rem; height: 1rem; cursor: pointer; }
   #selection { font-size: .9rem; color: var(--muted); margin: .7rem 0; }
-  #hubspot:disabled { opacity: .5; cursor: default; }
+  #hubspot:disabled, #apollo:disabled { opacity: .5; cursor: default; }
 </style>
 </head>
 <body>
@@ -83,10 +83,12 @@
     <button class="go main" id="copy" type="button"><i class="i i-copy" aria-hidden="true"></i><span>Copy table</span></button>
     <a class="line" id="xlsx" href="results.xlsx" download><i class="i i-download" aria-hidden="true"></i>Excel</a>
     <a class="line" id="csv" href="results.csv" download><i class="i i-download" aria-hidden="true"></i>CSV</a>
-    <button class="line" id="hubspot" type="button" hidden disabled><i class="i i-download" aria-hidden="true"></i><span>Export to HubSpot</span></button>
+    <button class="line" id="apollo" type="button" hidden disabled>Enrich with Apollo</button>
+    <button class="line" id="hubspot" type="button" hidden disabled>Sync to HubSpot</button>
     <label class="find" id="find" hidden><i class="i i-search" aria-hidden="true"></i><input type="search" id="filter" placeholder="Search" aria-label="Search the table"></label>
   </div>
   <div id="selection" hidden><span id="count" aria-live="polite"></span> <button class="quiet" type="button" id="clear">Clear selection</button></div>
+  <p id="activity" role="status" hidden></p>
   <p class="said" id="said" role="alert"></p>
   <p class="caution" id="caution" hidden></p>
   <p class="wrong" id="wrong" hidden></p>
@@ -189,6 +191,9 @@
     try { picks = new Set(JSON.parse(sessionStorage.getItem(storage) || '[]')); } catch {}
   }
   const picked = () => DATA.rows.filter(row => picks.has(idOf(row)));
+  const actions = { apollo: 'Enrich with Apollo', hubspot: 'Sync to HubSpot' };
+  const outcomes = new Map();
+  let configured = {}, busy = false;
   function syncSelection() {
     const rows = picked(), mails = new Map();
     for (const row of rows) {
@@ -202,11 +207,17 @@
     all.disabled = !boxes.length;
     all.checked = n > 0 && n === boxes.length;
     all.indeterminate = n > 0 && n < boxes.length;
-    $('clear').hidden = $('hubspot').disabled = !rows.length;
-    $('hubspot').hidden = $('selection').hidden = !DATA.rows.length;
+    $('clear').hidden = !rows.length;
+    $('selection').hidden = !DATA.rows.length;
+    for (const [id, label] of Object.entries(actions)) {
+      $(id).hidden = !DATA.rows.length;
+      $(id).disabled = busy || !configured[id] || !rows.length || rows.length > n;
+      $(id).textContent = label + (!configured[id] ? ' (not configured)' : id === 'apollo' ? ' (uses credits)' : '');
+      $(id).title = rows.length > n ? 'Clear the filter to review all selected contacts' : '';
+    }
     $('count').textContent = rows.length + ' of ' + DATA.rows.length + ' selected' +
       (rows.length ? ' · ' + ready + ' unique emails · ' + (rows.length - ready) + ' for enrichment' +
-      (rows.length > n ? ' · ' + (rows.length - n) + ' hidden by search' : '') : '');
+      (rows.length > n ? ' · ' + (rows.length - n) + ' hidden by search - clear filter to sync or enrich' : '') : '');
     try { sessionStorage.setItem(storage, JSON.stringify([...picks])); } catch {}
   }
   function checkbox(id, label, keys) {
@@ -248,6 +259,7 @@
         const mail = String(cell(row, 'Email')), guessed = mail.includes(' (unverified');
         tr = el('tr', { class: 'person' },
           el('td', { class: 'who' }, cell(row, 'LinkedIn') ? link(cell(row, 'LinkedIn'), cell(row, 'Contact')) : cell(row, 'Contact'),
+            outcomes.has(idOf(row)) ? el('small', { text: outcomes.get(idOf(row)) }) : null,
             document.body.classList.contains('mark-loose') && cell(row, 'Link') === 'not machine-checked' ? el('small', { text: 'unverified' }) : null),
           el('td', { class: 'role', text: cell(row, 'Role') }),
           mails ? el('td', {}, mail.split(' (')[0], guessed ? el('small', { text: 'unverified' }) : null) : null,
@@ -271,7 +283,7 @@
   // The person's verdict on one contact. The server writes the table and both files again and answers with the
   // new table, so what is on screen, what is copied and what is downloaded always agree.
   async function verdict(route, person, button) {
-    if (button.classList.contains('busy')) return;
+    if (busy || button.classList.contains('busy')) return;
     button.classList.add('busy');
     let answer;
     try { answer = await post(route, { linkedin: person.linkedin }); }
@@ -289,9 +301,9 @@
     clearTimeout(button.timer);
     button.timer = setTimeout(() => { mark.className = 'i i-' + sign; if (word) word.textContent = after; }, 1800);
   }
-  for (const id of ['xlsx', 'csv', 'hubspot']) $(id).addEventListener('click', async event => {
+  for (const id of ['xlsx', 'csv']) $(id).addEventListener('click', async event => {
     const button = $(id);
-    if (!picks.size && id !== 'hubspot') return answered(button, 'download');
+    if (!picks.size) return answered(button, 'download');
     event.preventDefault();
     if (!picks.size || button.classList.contains('busy')) return;
     button.classList.add('busy');
@@ -300,9 +312,9 @@
         body: JSON.stringify({format: id, selected: [...picks]})});
       if (!response.ok || !response.headers.get('Content-Disposition')) throw Error();
       const href = URL.createObjectURL(await response.blob());
-      el('a', {href, download: id === 'hubspot' ? 'hubspot.zip' : 'selected.' + id}).click();
+      el('a', {href, download: 'selected.' + id}).click();
       setTimeout(() => URL.revokeObjectURL(href), 30000);
-      answered(button, 'download', 'Downloaded', 'Export to HubSpot');
+      answered(button, 'download', 'Downloaded', '');
       say('');
     } catch { say('Export failed. Refresh the results page and try again.'); }
     finally { button.classList.remove('busy'); }
@@ -336,6 +348,40 @@
     if (LIVE) post('took', {}).catch(() => {});
   });
 
+  if (selectable) {
+    fetch('connections').then(r => r.json()).then(flags => {
+      configured = flags;
+      syncSelection();
+    }).catch(() => say('Cannot check account settings. Reopen live results.'));
+    for (const id of Object.keys(actions)) $(id).onclick = async () => {
+      if (busy || $(id).disabled) return;
+      const targets = picked().map(idOf), status = $('activity');
+      busy = true;
+      status.hidden = false;
+      syncSelection();
+      let done = 0;
+      try {
+        for (const linkedin of targets) {
+          status.textContent = actions[id] + ' - ' + (done + 1) + ' of ' + targets.length;
+          const answer = await post(id, { linkedin });
+          if (!answer.ok) {
+            status.textContent = 'Stopped after ' + done + ' of ' + targets.length + '. ' + answer.error;
+            return;
+          }
+          if (answer.data) DATA = answer.data;
+          outcomes.set(linkedin, actions[id] + ' - ' + answer.message);
+          done++;
+        }
+        status.textContent = actions[id] + ' - checked ' + done + '. See each contact for the outcome.';
+      } catch {
+        status.textContent = 'Interrupted after ' + done + '. Check the account before retrying.';
+      } finally {
+        busy = false;
+        head();
+        draw();
+      }
+    };
+  }
   head();
   draw();
 })();
