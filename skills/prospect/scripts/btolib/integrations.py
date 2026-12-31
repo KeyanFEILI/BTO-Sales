@@ -3,7 +3,7 @@ import json
 import os
 import re
 from urllib.error import HTTPError
-from urllib.parse import quote
+from urllib.parse import quote, urlencode
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from . import checks, plan
@@ -39,8 +39,8 @@ def request(url, headers, body, method="POST"):
 
 
 def enrich(key, url, domain, company):
-    result = request("https://api.apollo.io/api/v1/people/match", {"X-Api-Key": key},
-                     {"linkedin_url": url, "reveal_personal_emails": False, "reveal_phone_number": False})
+    query = urlencode({"linkedin_url": url, "reveal_personal_emails": "false", "reveal_phone_number": "false"})
+    result = request("https://api.apollo.io/api/v1/people/match?" + query, {"X-Api-Key": key}, {})
     person = result.get("person") or {}
     email = person.get("email")
     if person.get("email_status") != "verified" or not email:

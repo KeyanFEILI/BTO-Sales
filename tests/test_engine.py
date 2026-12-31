@@ -300,6 +300,12 @@ class Pages(unittest.TestCase):
             call.side_effect = None
             call.return_value = {"person": person}
             self.assertEqual(api.enrich("fixture", url, "example.org", row["Company"]), person["email"])
+            from urllib.parse import parse_qs, urlsplit
+            endpoint, headers, payload = call.call_args.args
+            self.assertEqual(parse_qs(urlsplit(endpoint).query), {
+                "linkedin_url": [url], "reveal_personal_emails": ["false"], "reveal_phone_number": ["false"]})
+            self.assertEqual(headers, {"X-Api-Key": "fixture"})
+            self.assertEqual(payload, {})
             self.assertIsNone(api.enrich("fixture", url, "different.org", row["Company"]))
             person["email_status"] = "guessed"
             self.assertIsNone(api.enrich("fixture", url, "example.org", row["Company"]))
